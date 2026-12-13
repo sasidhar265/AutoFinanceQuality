@@ -18,12 +18,19 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.fixture(scope="module")
-def workspace_url(tmp_path_factory):
+def workspace_url(tmp_path_factory, request):
     directory = tmp_path_factory.mktemp("workspace-browser")
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
     environment = os.environ | {"QUALITY_UI_TEST_DIRECTORY": str(directory)}
+    if getattr(request, "param", None) == "learn":
+        from app.services.accepted_outputs import AcceptedOutputService
+        from tests.integration.test_accepted_outputs import acceptance_request
+
+        environment["KNOWLEDGE_DIRECTORY"] = str(directory / "knowledge")
+        environment["KNOWLEDGE_SEMANTIC_ENABLED"] = "false"
+        AcceptedOutputService(directory / "output").accept(acceptance_request())
     with (directory / "server.log").open("w") as output:
         process = subprocess.Popen(
             [
@@ -73,7 +80,9 @@ def workspace_url(tmp_path_factory):
 def live_page(workspace_url):
     playwright = pytest.importorskip("playwright.sync_api")
     with playwright.sync_playwright() as runtime:
-        browser = runtime.chromium.launch()
+        browser = runtime.chromium.launch(
+            executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
+        )
         context = browser.new_context(viewport={"width": 1440, "height": 1000})
         page = context.new_page()
         errors = []
@@ -428,7 +437,7 @@ def test_settings_preview_isolation_overlay_and_save(live_page, width):
     assert page.locator("html").get_attribute("data-theme") == initial_display
     page.locator("#save-personal-theme").click()
     assert page.locator("html").get_attribute("data-theme") == next_theme
-    assert page.evaluate("localStorage.getItem('quality-lifecycle-studio-theme')") == next_theme
+    assert page.evaluate("localStorage.getItem('autofinancequality-theme')") == next_theme
     page.locator(f'[data-theme-option="{initial_theme}"]').click()
     page.locator("#save-personal-theme").click()
     assert page.locator("html").get_attribute("data-theme") == initial_display
@@ -558,7 +567,7 @@ def test_brand_geometry_stays_consistent_across_workspace_pages(live_page, width
     output = io.BytesIO()
     Image.new("RGB", (1254, 1254), "teal").save(output, format="PNG")
     branding = Appearance(
-        title="QualiForge AI",
+        title="Auto Finance Quality",
         subtitle="Building software quality through intelligent agents",
         logo="data:image/png;base64," + base64.b64encode(output.getvalue()).decode(),
         font_size=font_size,
@@ -756,7 +765,8 @@ def test_settings_custom_domain_profile_selection(live_page):
     )
     page.goto(url + "/")
     page.wait_for_function(
-        "() => document.getElementById('workspace-domain-profile').textContent === 'Service quality domain'"
+        "() => document.querySelector('[data-active-domain]').textContent"
+        " === 'Service quality domain'"
     )
     assert not page.locator("#finance-explore").is_visible()
     assert not page.locator(".finance-context-settings").is_visible()
@@ -904,8 +914,8 @@ def test_knowledge_categories_and_source_views(live_page, width):
         "Memory",
         "Agent behavior",
     ]
-    assert board.locator(".knowledge-tool-card").count() == 9
-    assert board.locator(".knowledge-tool-card .knowledge-tool-icon").count() == 9
+    assert board.locator(".knowledge-tool-card").count() == 11
+    assert board.locator(".knowledge-tool-card .knowledge-tool-icon").count() == 11
     sidebar = page.locator("#knowledge-navigation")
     assert sidebar.locator(".nav-parent, .nav-children").count() == 0
     assert sidebar.locator("a").count() == 1
@@ -926,7 +936,7 @@ def test_knowledge_categories_and_source_views(live_page, width):
     assert board.get_by_role("link", name="Skills", exact=True).is_visible()
     page.locator("#knowledge-board-search").press("Escape")
     page.get_by_role("button", name="All tools", exact=True).click()
-    assert board.locator(".knowledge-tool-card").count() == 9
+    assert board.locator(".knowledge-tool-card").count() == 11
     board.get_by_role("link", name="Services", exact=True).click()
     page.wait_for_url(url + "/documentation#knowledge-services")
     assert page.locator("#knowledge-services").is_visible()
@@ -1060,14 +1070,22 @@ def test_requirements_source_and_test_options_survive_navigation(live_page, widt
     page.locator("#add-requirement-source").click()
     with page.expect_file_chooser() as picker:
         page.locator("#upload-zone").click()
-    page.route("**/api/workflow/requirements/document", lambda route: route.fulfill(
-        status=422, json={"detail": "Fixture document cannot be read."},
-    ))
+    page.route(
+        "**/api/workflow/requirements/document",
+        lambda route: route.fulfill(
+            status=422,
+            json={"detail": "Fixture document cannot be read."},
+        ),
+    )
     picker.value.set_files(
         {"name": "context.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 fixture"}
     )
+    assert generation_requests == []
+    page.locator("#review-brd-task").click()
     page.wait_for_url(url + "/?view=brd-validation")
-    page.wait_for_function("() => document.getElementById('ba-status').textContent.includes('Fixture document')")
+    page.wait_for_function(
+        "() => document.getElementById('ba-status').textContent.includes('Fixture document')"
+    )
     page.get_by_role("button", name="Edit requirements").click()
     request_text = "Use the supplied application requirements and acceptance criteria for testing."
     page.locator("#description").fill(request_text)
@@ -1125,7 +1143,9 @@ def test_requirements_jira_import_and_story_generation(live_page):
     assert received == []
     page.get_by_role("tab", name="Stories").click()
     page.locator("#stage-stories").click()
-    page.wait_for_function("() => document.getElementById('story-cards').textContent.includes('ST-001')")
+    page.wait_for_function(
+        "() => document.getElementById('story-cards').textContent.includes('ST-001')"
+    )
     assert len(received) == 1
     assert received[0]["llm_model"] == "codex"
     assert received[0]["generation_target"] == "automation"
@@ -1144,7 +1164,10 @@ def test_requirements_test_choice_persists_on_reload(live_page):
     page.locator("#output-target").select_option("automation")
     page.locator("#manual-testing-type").select_option("ui")
     page.wait_for_function("""() => {
-        const draft = JSON.parse(sessionStorage.getItem('quality-workspace-draft:v1:ui.admin'));
+        const key = Object.keys(sessionStorage).find(
+            name => name.startsWith('quality-workspace-draft:v1:ui.admin')
+        );
+        const draft = key && JSON.parse(sessionStorage.getItem(key));
         return draft?.controls['manual-testing-type'] === 'ui'
             && draft?.controls['output-target'] === 'automation';
     }""")
@@ -1162,11 +1185,15 @@ def test_direct_test_request_prefills_partial_test_plan(live_page):
     ready_workspace_provider(page)
     page.route(
         "**/api/workflow/intent",
-        lambda route: route.fulfill(json={
-            "workflow": "clarify", "summary": "The requested output is automated tests.",
-            "questions": ["Which testing type should this coverage use?"],
-            "generation_target": "automation", "testing_type": None,
-        }),
+        lambda route: route.fulfill(
+            json={
+                "workflow": "clarify",
+                "summary": "The requested output is automated tests.",
+                "questions": ["Which testing type should this coverage use?"],
+                "generation_target": "automation",
+                "testing_type": None,
+            }
+        ),
     )
     page.goto(url + "/")
     page.locator("#description").fill("Generate automated tests for this requirement.")
@@ -1227,7 +1254,7 @@ def test_requirements_review_failure_keeps_input_editable(live_page):
 
 
 def test_requirements_review_results_remain_scrollable(live_page):
-    from test_business_analyst import assessment
+    from tests.unit.test_business_analyst import assessment
 
     page, url = live_page
     ready_workspace_provider(page)
@@ -1265,3 +1292,29 @@ def test_requirements_review_results_remain_scrollable(live_page):
     page.wait_for_function("() => !document.getElementById('ba-report').hidden")
     assert page.locator("#ba-report").is_visible()
     assert page.evaluate("document.documentElement.scrollHeight > innerHeight")
+
+
+@pytest.mark.parametrize("workspace_url", ["learn"], indirect=True)
+def test_learn_from_accepted_automation_case(live_page):
+    page, url = live_page
+    page.set_default_timeout(8000)
+    page.goto(url + "/knowledge-agents")
+    wait_ready(page)
+    page.locator("#ka-learn-button").click()
+    page.locator("#ka-learn-case option").nth(1).wait_for(state="attached")
+    assert page.locator("#ka-learn-files").is_disabled()
+    page.locator("#ka-learn-case").select_option(index=1)
+    page.locator("#ka-learn-files").set_input_files(
+        {"name": "Recovery.cs", "mimeType": "text/plain", "buffer": b"public class Recovery {}"}
+    )
+    page.locator("#ka-learn-next").click()
+    page.locator("#ka-editor").wait_for(state="visible")
+    content = page.locator('#ka-form [name="knowledge"]').input_value()
+    assert "TC-001" not in content and "TC-002" in content and "Recovery.cs" in content
+    assert page.locator("#ka-stages :checked").count() == 1
+    assert page.locator("#ka-stages :checked").input_value() == "automation"
+    page.locator('#ka-form [type="submit"]').click()
+    page.locator(".ka-card").wait_for()
+    assert "Not published" in page.locator(".ka-card").inner_text()
+    review_and_publish(page)
+    assert "Published v1" in page.locator(".ka-card").inner_text()

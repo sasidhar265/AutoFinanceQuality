@@ -7,7 +7,9 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from app.recovery import backup_database, restore_database, write_private_json
+from app.core.config import Settings
+from app.recovery import write_private_json
+from app.repositories import persistence
 from app.utils.audit_integrity import verify_audit
 
 
@@ -39,6 +41,7 @@ def readiness_report(database: Path, checkpoint: Path | None = None) -> dict[str
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("storage-plan")
     for name in ("backup", "restore"):
         command = commands.add_parser(name)
         command.add_argument("source", type=Path)
@@ -52,10 +55,12 @@ def main() -> None:
     readiness.add_argument("--checkpoint", type=Path)
     args = parser.parse_args()
     try:
-        if args.command == "backup":
-            result = backup_database(args.source, args.destination)
+        if args.command == "storage-plan":
+            result = persistence.provider.storage_plan(Settings())
+        elif args.command == "backup":
+            result = persistence.provider.recovery().backup_database(args.source, args.destination)
         elif args.command == "restore":
-            result = restore_database(args.source, args.destination)
+            result = persistence.provider.recovery().restore_database(args.source, args.destination)
         else:
             result = readiness_report(args.database, args.checkpoint)
             if args.command == "audit":

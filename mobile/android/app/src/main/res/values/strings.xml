@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Auto Finance Quality</string>
-    <string name="title_activity_main">Auto Finance Quality</string>
+    <string name="app_name">AutoFinanceQuality</string>
+    <string name="title_activity_main">AutoFinanceQuality</string>
     <string name="package_name">com.autofinancequality.mobile</string>
     <string name="custom_url_scheme">com.autofinancequality.mobile</string>
 </resources>

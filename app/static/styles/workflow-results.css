@@ -183,6 +183,7 @@
 .stage-panel .story-accept {
   margin-left: 8px;
 }
+#scenario-review-progress,
 #story-review-progress,
 #stage-execution-reason {
   padding: 12px 16px;
@@ -400,4 +401,52 @@
   #stage-panel-4 .scenario-case-group {
     padding: 10px;
   }
+}
+
+.case-finder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+.case-finder :is(input, select) {
+  flex: 1 1 12rem;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  padding: 9px 12px;
+  min-height: 44px;
+  font-size: 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--surface);
+}
+.case-finder #case-filter {
+  appearance: auto;
+}
+.case-finder #case-search {
+  flex-grow: 2;
+}
+#case-selection-count,
+#case-no-match,
+#approval-feedback {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+#case-selection-count {
+  font-weight: 600;
+}
+#approval-feedback,
+#case-no-match {
+  background: var(--surface-soft);
+  border-left: 3px solid var(--primary);
+  padding: 12px;
+  overflow-wrap: anywhere;
 }

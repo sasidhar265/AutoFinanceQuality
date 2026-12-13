@@ -19,7 +19,7 @@ automation/
   generators/      Pack generators, layout and contract validation
   templates/       Source templates and approved data for generated packs
   frameworks/
-    repository/    Executable C# ReqnRoll suite that tests TestPilotAI
+    repository/    Executable C# ReqnRoll suite that tests AutoFinanceQuality
 mobile/
   android/         Android project
   ios/             iOS project

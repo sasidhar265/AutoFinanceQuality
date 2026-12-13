@@ -1,4 +1,4 @@
-# TestPilotAI architecture audit
+# AutoFinanceQuality architecture audit
 
 This document records the original audit batch. See the [repository layout](architecture.md#repository-layout) for current paths.
 

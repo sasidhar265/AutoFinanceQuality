@@ -11,11 +11,20 @@ public abstract class BasePage(IWebDriver driver, BrowserSettingsModel settings)
 {
     protected IWebDriver Driver { get; } = driver;
     protected WaitUtility Wait { get; } = new(driver, settings.WaitTimeoutSeconds);
-    public abstract string RelativePath { get; }
-    protected abstract IReadOnlyDictionary<string, Func<IWebElement>> ControlElements { get; }
+    public abstract string RelativePath
+    {
+        get;
+    }
+    protected abstract IReadOnlyDictionary<string, Func<IWebElement>> ControlElements
+    {
+        get;
+    }
     [FindsBy(How = How.CssSelector, Using = "h1,h2,h3")]
     protected IList<IWebElement> Headings { get; set; } = null!;
-    protected abstract IReadOnlyDictionary<string, Action> NavigationActions { get; }
+    protected abstract IReadOnlyDictionary<string, Action> NavigationActions
+    {
+        get;
+    }
     protected NavigationComponent Navigation { get; } = new(driver, settings);
     public string Title => Driver.Title;
     public string Url => Driver.Url;
@@ -45,7 +54,10 @@ public abstract class BasePage(IWebDriver driver, BrowserSettingsModel settings)
     }
     protected bool IsVisible(Func<IWebElement> resolve)
     {
-        try { return resolve().Displayed; }
+        try
+        {
+            return resolve().Displayed;
+        }
         catch (NoSuchElementException) { return false; }
         catch (StaleElementReferenceException) { return false; }
     }

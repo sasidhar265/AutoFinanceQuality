@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings, get_settings
 from app.main import app
 from app.services import automation_reports
+from app.services.appearance import Appearance
 from app.services.automation_reports import generate_report, report_path
 from app.services.dashboard import DashboardStore
 
@@ -110,6 +111,8 @@ async def test_allure_single_html_and_redacted_native_results(tmp_path, monkeypa
 
     async def spawn(*command, **kwargs):
         captured["command"] = command
+        assert "API_AUTH_TOKEN" not in kwargs["env"]
+        assert "APP_PASSWORD" not in kwargs["env"]
         sanitized = Path(command[2])
         data = (sanitized / "test-result.json").read_text()
         assert "secret-value" not in data
@@ -269,6 +272,8 @@ def test_bdd_chart_history_download_and_run_without_suite():
         if path == "/progress" or path.startswith("/static/"):
             file = static / ("index.html" if path == "/progress" else path.removeprefix("/static/"))
             route.fulfill(body=file.read_bytes(), content_type=mimetypes.guess_type(file)[0])
+        elif path == "/api/appearance":
+            route.fulfill(json=Appearance().model_dump(mode="json"))
         elif path == "/api/automation/history":
             route.fulfill(json={"history": history, "active": [], "scope": "BDD history"})
         elif path == "/api/automation/run":

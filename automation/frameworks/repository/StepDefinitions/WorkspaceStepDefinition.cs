@@ -23,6 +23,20 @@ public sealed class WorkspaceStepDefinition
         Assert.That(context.Api.Response!.StatusCode, Is.EqualTo(HttpStatusCode.OK));
     }
 
+    [When("I request the {string} operations endpoint without credentials")]
+    public async Task RequestOperationsEndpoint(string name)
+    {
+        using var request = OperationsRequestBuilder.AnonymousGet(name);
+        await context.Api.RequestAsync(request);
+    }
+
+    [Then("the operations response flag {string} is true")]
+    public void AssertOperationsFlag(string flag)
+    {
+        using var json = JsonDocument.Parse(context.Api.ResponseBody);
+        Assert.That(json.RootElement.GetProperty(flag).GetBoolean(), Is.True);
+    }
+
     [When("I request the health endpoint")]
     public async Task RequestHealth()
     {

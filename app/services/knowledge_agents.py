@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal, cast
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -16,6 +16,13 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.core.auth import SESSION_COOKIE, session_username
 from app.core.config import Settings, get_settings
 from app.core.model_policy import CODEX_MODEL, COPILOT_MODEL
+from app.repositories import persistence
+from app.services import historical_knowledge
+from app.services.knowledge_retrieval import retrieve
+from app.services.semantic_knowledge import VERSION, similarities
+
+if TYPE_CHECKING:
+    from app.repositories.file_knowledge import FileKnowledgeStore
 
 Stage = Literal[
     "business_analysis", "requirements", "stories", "scenarios", "test_cases", "automation"
@@ -65,6 +72,25 @@ class KnowledgeAgentError(ValueError):
 
 def now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def check_context_limit(candidate: KnowledgeDefinition, active: list[dict[str, Any]]) -> None:
+    for stage in set(candidate.stages):
+        context = [
+            item
+            for item in active
+            if item["profile"] == candidate.profile and stage in item["stages"]
+        ]
+        size = sum(len(item["knowledge"]) + len(item["instructions"]) for item in context)
+        if (
+            len(context) >= 20
+            or size + len(candidate.knowledge) + len(candidate.instructions) > 48000
+        ):
+            raise KnowledgeAgentError(
+                409,
+                "Publishing exceeds this workflow stage's knowledge context limit. "
+                "Withdraw an unused agent first",
+            )
 
 
 class KnowledgeAgentStore:
@@ -216,22 +242,7 @@ class KnowledgeAgentStore:
                     (agent_id,),
                 )
             ]
-            for stage in set(candidate.stages):
-                context = [
-                    item
-                    for item in active
-                    if item["profile"] == candidate.profile and stage in item["stages"]
-                ]
-                size = sum(len(item["knowledge"]) + len(item["instructions"]) for item in context)
-                if (
-                    len(context) >= 20
-                    or size + len(candidate.knowledge) + len(candidate.instructions) > 48000
-                ):
-                    raise KnowledgeAgentError(
-                        409,
-                        "Publishing exceeds this workflow stage's knowledge context limit. "
-                        "Withdraw an unused agent first",
-                    )
+            check_context_limit(candidate, active)
             connection.execute(
                 "UPDATE knowledge_revisions SET status='published' WHERE agent_id=? AND revision=?",
                 (agent_id, revision),
@@ -297,12 +308,16 @@ class KnowledgeAgentStore:
 
 def active_contributors(settings: Settings, stage: str) -> list[dict[str, Any]]:
     documents = []
-    for item in KnowledgeAgentStore(settings.user_database_path).inventory():
+    for item in persistence.provider.knowledge(settings).inventory():
         published = item["published"]
         if not published:
             continue
         definition = published["definition"]
-        if definition["profile"] == settings.agent_profile and stage in definition["stages"]:
+        if (
+            definition["profile"] == settings.agent_profile
+            and stage in definition["stages"]
+            and historical_knowledge.eligible(settings, definition)
+        ):
             documents.append(
                 {
                     "id": item["id"],
@@ -315,7 +330,44 @@ def active_contributors(settings: Settings, stage: str) -> list[dict[str, Any]]:
     return documents
 
 
-def published_reference_sources(settings: Settings, stage: str) -> list[dict[str, str]]:
+def semantic_scores(
+    settings: Settings,
+    stage: str,
+    documents: list[dict[str, Any]],
+    query: str,
+    *,
+    duplicates: bool = False,
+) -> dict[str, float] | None:
+    if not settings.knowledge_semantic_enabled or settings.knowledge_directory is None:
+        return None
+    try:
+        return similarities(
+            settings.knowledge_directory,
+            settings.agent_profile,
+            stage,
+            documents,
+            query,
+            duplicates=duplicates,
+        )
+    except (ImportError, OSError, RuntimeError, ValueError) as error:
+        raise KnowledgeAgentError(
+            503,
+            "Semantic retrieval unavailable. Check dependencies, MiniLM cache and index access.",
+        ) from error
+
+
+def retrieved_contributors(settings: Settings, stage: str, query: str) -> list[dict[str, Any]]:
+    documents = active_contributors(settings, stage)
+    if settings.knowledge_directory is not None and query:
+        return retrieve(
+            documents, query, semantic=semantic_scores(settings, stage, documents, query)
+        )
+    return documents
+
+
+def published_reference_sources(
+    settings: Settings, stage: str, query: str = ""
+) -> list[dict[str, str]]:
     return [
         {
             "id": item["source_id"],
@@ -325,12 +377,12 @@ def published_reference_sources(settings: Settings, stage: str) -> list[dict[str
             "owner": item["reviewed_by"],
             "content": item["knowledge"] + "\nSource: " + item["source_reference"],
         }
-        for item in active_contributors(settings, stage)
+        for item in retrieved_contributors(settings, stage, query)
     ]
 
 
-def published_context(settings: Settings, stage: str) -> str:
-    documents = active_contributors(settings, stage)
+def published_context(settings: Settings, stage: str, query: str = "") -> str:
+    documents = retrieved_contributors(settings, stage, query)
     if not documents:
         return ""
     from app.core.observability import publish_lifecycle_event
@@ -359,9 +411,14 @@ def published_context(settings: Settings, stage: str) -> str:
 def published_fingerprint(settings: Settings) -> str:
     active = [
         {"id": item["id"], "published": item["published"]}
-        for item in KnowledgeAgentStore(settings.user_database_path).inventory()
+        for item in persistence.provider.knowledge(settings).inventory()
         if item["published"]
+        and historical_knowledge.eligible(settings, item["published"]["definition"])
     ]
+    if settings.knowledge_directory is not None:
+        active.append(
+            {"retrieval": VERSION if settings.knowledge_semantic_enabled else "exact-bm25-v1"}
+        )
     return hashlib.sha256(json.dumps(active, sort_keys=True).encode()).hexdigest()
 
 
@@ -369,17 +426,59 @@ def actor(request: Request, settings: Settings) -> str:
     return session_username(request.cookies.get(SESSION_COOKIE, ""), settings) or "service-admin"
 
 
-def store(settings: Settings) -> KnowledgeAgentStore:
-    return KnowledgeAgentStore(settings.user_database_path)
+def store(settings: Settings) -> "KnowledgeAgentStore | FileKnowledgeStore":
+    return persistence.provider.knowledge(settings)
 
 
 Config = Annotated[Settings, Depends(get_settings)]
+
+
+class HistoryPreview(BaseModel):
+    reference: str = Field(max_length=300)
+    automation: bool = False
+    include_data: bool = False
+
+
+@router.get("/api/admin/knowledge-agents/accepted-cases")
+def accepted_cases(settings: Config) -> list[dict[str, Any]]:
+    if settings.knowledge_directory is None:
+        return []
+    return list(historical_knowledge.candidates(settings))
+
+
+@router.post("/api/admin/knowledge-agents/accepted-cases/preview")
+def preview_case(selection: HistoryPreview, settings: Config) -> dict[str, Any]:
+    try:
+        return historical_knowledge.preview(
+            settings, selection.reference, selection.automation, selection.include_data
+        )
+    except (OSError, ValueError) as error:
+        raise KnowledgeAgentError(
+            409, "The accepted case is unavailable or has changed. Reload the list."
+        ) from error
+
+
+def check_source(settings: Settings, definition: dict[str, Any]) -> None:
+    if not historical_knowledge.eligible(settings, definition):
+        raise KnowledgeAgentError(
+            409, "Check the accepted case, active profile and allowed stages."
+        )
+
+
+def check_revision(settings: Settings, agent_id: str, revision: int) -> None:
+    for item in store(settings).history(agent_id)["revisions"]:
+        if item["revision"] == revision:
+            check_source(settings, item["definition"])
+            return
+    raise KnowledgeAgentError(404, "Revision not found")
 
 
 @router.get("/api/knowledge-agents")
 async def list_knowledge_agents(settings: Config) -> dict[str, Any]:
     return {
         "agents": store(settings).inventory(),
+        "semantic_enabled": settings.knowledge_semantic_enabled,
+        "history_enabled": settings.knowledge_directory is not None,
         "stages": STAGES,
         "profile": settings.agent_profile,
         "model_policy": {"codex": CODEX_MODEL, "copilot": COPILOT_MODEL},
@@ -427,6 +526,7 @@ async def validate_knowledge_import(payload: dict[str, Any], settings: Config) -
 async def create_knowledge_agent(
     definition: KnowledgeDefinition, request: Request, settings: Config
 ) -> dict[str, Any]:
+    check_source(settings, definition.model_dump())
     return store(settings).draft(definition, actor(request, settings))
 
 
@@ -434,12 +534,43 @@ async def create_knowledge_agent(
 async def update_knowledge_agent(
     agent_id: str, update: DraftUpdate, request: Request, settings: Config
 ) -> dict[str, Any]:
+    check_source(settings, update.model_dump())
     return store(settings).draft(
         KnowledgeDefinition.model_validate(update.model_dump(exclude={"expected_revision"})),
         actor(request, settings),
         agent_id,
         update.expected_revision,
     )
+
+
+@router.post("/api/admin/knowledge-agents/{agent_id}/duplicates")
+def duplicate_candidates(
+    agent_id: str, action: RevisionAction, settings: Config
+) -> list[dict[str, Any]]:
+    """Flag similar published references without changing approval or indexing the draft."""
+    if not settings.knowledge_semantic_enabled:
+        return []
+    revision = store(settings).history(agent_id)["revisions"][0]
+    if revision["revision"] != action.revision or revision["status"] != "draft":
+        raise KnowledgeAgentError(409, "Reload the latest draft before checking duplicates")
+    draft = revision["definition"]
+    scoped = settings.model_copy(update={"agent_profile": draft["profile"]})
+    matches = {}
+    for stage in sorted(set(draft["stages"])):
+        documents = active_contributors(scoped, stage)
+        scores = (
+            semantic_scores(scoped, stage, documents, draft["knowledge"], duplicates=True) or {}
+        )
+        for document in documents:
+            key = document["source_id"]
+            score = scores.get(key, 0.0)
+            if document["id"] != agent_id and score >= 0.85:
+                matches[key] = {
+                    "source_id": key,
+                    "name": document["name"],
+                    "similarity": round(score, 3),
+                }
+    return sorted(matches.values(), key=lambda item: (-item["similarity"], item["source_id"]))
 
 
 @router.post("/api/admin/knowledge-agents/{agent_id}/review")
@@ -453,6 +584,7 @@ async def review_knowledge_agent(
 async def publish_knowledge_agent(
     agent_id: str, action: RevisionAction, request: Request, settings: Config
 ) -> dict[str, Any]:
+    check_revision(settings, agent_id, action.revision)
     return store(settings).publish(agent_id, action.revision, actor(request, settings))
 
 
@@ -460,6 +592,7 @@ async def publish_knowledge_agent(
 async def rollback_knowledge_agent(
     agent_id: str, action: RevisionAction, request: Request, settings: Config
 ) -> dict[str, Any]:
+    check_revision(settings, agent_id, action.revision)
     return store(settings).publish(
         agent_id, action.revision, actor(request, settings), rollback=True
     )

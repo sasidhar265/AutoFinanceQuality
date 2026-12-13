@@ -7,7 +7,8 @@ Do not assume that every input asks for stories or that mentioning a URL asks fo
 
 - website-framework: the user wants a new automation framework for a supplied website,
   including paraphrases such as "I need a reusable C# Selenium setup for this site".
-  Direct generation currently supports Selenium, C#, ReqnRoll BDD and page objects only.
+  Direct generation supports Selenium with C# and ReqnRoll BDD, or Playwright with
+  one explicit language (C#, Java, TypeScript or JavaScript). Both use page objects.
   Ask for a missing target URL or an unsupported/ambiguous stack. Do not reinterpret an
   explicitly requested unsupported stack as Selenium. Explain that the current pack covers
   observed public page structure; authenticated/business journeys need more requirements.

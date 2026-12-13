@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 import pytest
 from pydantic import TypeAdapter
 
+from app.services.appearance import Appearance
 from app.services.finance_calculations import CalculationInput, calculate
 from app.services.finance_domain import load_domain_pack
 
@@ -28,6 +29,8 @@ def test_domain_catalogue_and_calculation_ui():
                 "knowledge.html" if path == "/knowledge" else path.removeprefix("/static/")
             )
             request.fulfill(body=file.read_bytes(), content_type=mimetypes.guess_type(file)[0])
+        elif path == "/api/appearance":
+            request.fulfill(json=Appearance().model_dump(mode="json"))
         elif path == "/api/finance/domain-pack":
             request.fulfill(json=pack.model_dump() | {"reference_only": True})
         elif path == "/api/finance/calculations":
@@ -60,20 +63,22 @@ def test_domain_catalogue_and_calculation_ui():
         pw.expect(page.locator("h1")).to_have_text("Saved outputs")
         pw.expect(page.locator(".graph-card")).to_be_hidden()
         pw.expect(page.locator(".finance-calculator")).to_be_hidden()
-        page.locator(".nav-parent", has_text="Auto finance").click()
-        page.get_by_role("link", name="Project knowledge & rules", exact=True).click()
-        pw.expect(page.locator("h1")).to_have_text("Project knowledge & rules")
+        page.locator("#knowledge-navigation a").click()
+        page.get_by_role("link", name="Business view", exact=True).click()
+        pw.expect(page.locator("h1")).to_have_text("Business view")
         pw.expect(page.locator(".finance-calculator")).to_be_hidden()
-        pw.expect(page.locator('a[aria-current="page"]')).to_have_text("Project knowledge & rules")
+        pw.expect(page.locator('#knowledge-navigation a[aria-current="page"]')).to_contain_text(
+            "Knowledge"
+        )
         pw.expect(page.locator("#finance-products li")).to_have_count(7)
         pw.expect(page.locator("#finance-journeys li")).to_have_count(7)
-        page.locator(".nav-parent", has_text="Knowledge").click()
+        page.locator("#knowledge-navigation a").click()
         page.get_by_role("link", name="Knowledge graph", exact=True).click()
         pw.expect(page.locator("h1")).to_have_text("Knowledge graph")
         pw.expect(page.locator("#finance-products")).to_be_hidden()
-        pw.expect(page.locator(".graph-node")).to_have_count(15)
+        pw.expect(page.locator(".graph-node")).to_have_count(17)
         pw.expect(page.locator("#graph-source")).to_have_value("live")
-        page.locator(".nav-parent", has_text="Auto finance").click()
+        page.locator("#knowledge-navigation a").click()
         page.get_by_role("link", name="Calculation checks", exact=True).click()
         pw.expect(page.locator("h1")).to_have_text("Calculation checks")
         pw.expect(page.locator(".graph-card")).to_be_hidden()
@@ -95,10 +100,7 @@ def test_domain_catalogue_and_calculation_ui():
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         page.locator("#sidebar-toggle").click()
-        pw.expect(page.locator(".nav-parent", has_text="Auto finance")).to_have_attribute(
-            "aria-expanded", "true"
-        )
-        pw.expect(page.get_by_role("link", name="Calculation checks", exact=True)).to_be_visible()
+        pw.expect(page.locator('#knowledge-navigation a[aria-current="page"]')).to_be_visible()
         page.keyboard.press("Escape")
         pw.expect(page.locator("#sidebar-toggle")).to_have_attribute("aria-expanded", "false")
         assert not errors, errors

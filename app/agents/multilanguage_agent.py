@@ -6,11 +6,12 @@ import re
 from pathlib import PurePosixPath
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.agents import AgentKind, FunctionalAgentDescriptor
 from app.agents.agent_instructions import load_agent_instructions
 from app.agents.artifact_runner import ArtifactGenerationRunner
+from app.agents.context_converter_agent import ContextConverterAgent
 from app.agents.implementation_approval import (
     implementation_approval_policy,
     require_implementation_approval,
@@ -42,8 +43,23 @@ LANGUAGES = {
 }
 
 
+PLAYWRIGHT_DEPENDENCIES = {
+    "csharp": "Microsoft.Playwright",
+    "java": "com.microsoft.playwright",
+    "javascript": "playwright",
+    "typescript": "playwright",
+}
+
+
 class LanguageRequest(StepDefinitionRequest):
     language: Language = "csharp"
+    automation_tool: Literal["Playwright"] | None = None
+
+    @model_validator(mode="after")
+    def supported_browser(self) -> "LanguageRequest":
+        if self.automation_tool and self.language not in PLAYWRIGHT_DEPENDENCIES:
+            raise ValueError("Unsupported Playwright language")
+        return self
 
 
 class ArtifactFile(BaseModel):
@@ -53,6 +69,7 @@ class ArtifactFile(BaseModel):
 
 class LanguageArtifact(BaseModel):
     language: Language
+    automation_tool: Literal["Playwright"] | None = None
     framework: str
     files: list[ArtifactFile] = Field(min_length=1, max_length=100)
     coverage: list[StepCoverage] = Field(default_factory=list)
@@ -117,7 +134,11 @@ class MultiLanguageAgent:
         standards("automation")  # Read shared policy for each generation; no stale cached policy.
         if request.language == "csharp":
             artifact = ReqnRollStepDefinitionAgent(self.settings).generate_bindings(request)
-            return LanguageArtifact(**(artifact.model_dump() | {"language": "csharp"}))
+            return LanguageArtifact(
+                **artifact.model_dump(exclude={"language"}),
+                language="csharp",
+                automation_tool=request.automation_tool,
+            )
         bodies: list[str] = []
         coverage: list[StepCoverage] = []
         seen: dict[str, str] = {}
@@ -164,6 +185,7 @@ class MultiLanguageAgent:
             content += "}\n"
         return LanguageArtifact(
             language=request.language,
+            automation_tool=request.automation_tool,
             framework=LANGUAGES[request.language][1],
             files=[
                 ArtifactFile(
@@ -195,11 +217,20 @@ class MultiLanguageAgent:
         return artifact
 
     async def _generate(self, request: LanguageRequest) -> LanguageArtifact:
+        if request.automation_tool:
+            cases = [
+                c
+                for c in request.suite.test_cases
+                if c.execution_mode == ExecutionMode.AUTOMATION and c.gherkin
+            ]
+            request = request.model_copy(
+                update={"suite": request.suite.model_copy(update={"test_cases": cases})}
+            )
         baseline = self.bindings(request)
         publish_lifecycle_event(
             "Automation pack", "pack_stage", "running", "Generating and validating implementations"
         )
-        if request.language == "csharp":
+        if request.language == "csharp" and not request.automation_tool:
             result = await ReqnRollStepDefinitionAgent(self.settings).generate(request)
             artifact = LanguageArtifact(**(result.model_dump() | {"language": "csharp"}))
             return artifact
@@ -213,11 +244,31 @@ class MultiLanguageAgent:
             + quotation_instructions()
             + implementation_approval_policy()
         )
+        if request.automation_tool:
+            instructions += (
+                "\nUse Playwright for browser automation with the selected BDD framework. "
+                f"Include {PLAYWRIGHT_DEPENDENCIES[request.language]} in the dependency manifest. "
+                "For C# use Automation.csproj with ReqnRoll and NUnit. Preserve step attributes "
+                "and method names, using async Task for asynchronous bindings. "
+                "Use scenario-scoped browser contexts, Hooks for setup and cleanup, Pages/ for "
+                "page objects, Pages/Components/ for controls and Services/ for assertions. "
+                "Read PLAYWRIGHT_BASE_URL at runtime. Use approved locators or require named "
+                "runtime settings for missing locators. Fail clearly on missing configuration. "
+                "Document settings, browser installation and BDD commands in README.md. "
+                "The app supplies Features/<Category>/<Category>.feature files. Discover them "
+                "recursively and support category filters without Gherkin tags. "
+                "No website inspection. Use only approved automation scenarios."
+            )
         definition = StructuredAgentDefinition(
             output_model=LanguageArtifact,
             timeout_error="Automation pack generation timed out.",
             empty_error="No automation files returned.",
             invalid_error="Invalid automation pack.",
+            knowledge_query="\n".join(
+                case.title
+                for case in request.suite.test_cases
+                if case.execution_mode == ExecutionMode.AUTOMATION and case.gherkin
+            ),
         )
         return await ArtifactGenerationRunner(self.settings).generate_structured(
             definition,
@@ -293,7 +344,7 @@ def validate_pack(
             raise ValueError("Quotation packs must include the typed fluent " + required_builder)
     code = "\n".join(f.content for f in artifact.files if f.path.endswith(extension))
     if not code or re.search(
-        r"NotImplementedError|PendingException|\bpending\b|\bTODO\b|\bFIXME\b|"
+        r"NotImplementedError|PendingStepException|PendingException|\bpending\b|\bTODO\b|\bFIXME\b|"
         r"throw new Error\([\"']Implement|raise NotImplemented|\bpass\s*$",
         code,
         re.M | re.I,
@@ -312,7 +363,7 @@ def validate_pack(
         for file in baseline.files
         for line in file.content.splitlines()
         if re.match(
-            r"^\s*(?:@(?:given|when|then|Given|When|Then)\(|"
+            r"^\s*(?:\[(?:Given|When|Then)\(|@(?:given|when|then|Given|When|Then)\(|"
             r"(?:Given|When|Then)\()",
             line,
         )
@@ -320,6 +371,7 @@ def validate_pack(
     if any(line not in code for line in registrations):
         raise ValueError("Pack must preserve the baseline step registrations and patterns")
     required = {
+        "csharp": "Automation.csproj",
         "java": "pom.xml",
         "python": "requirements.txt",
         "javascript": "package.json",
@@ -328,6 +380,21 @@ def validate_pack(
     }
     if not any(f.path == required[request.language] for f in artifact.files):
         raise ValueError("Pack must include its dependency manifest: " + required[request.language])
+    if request.automation_tool:
+        files = {f.path: f.content for f in artifact.files}
+        dependency = PLAYWRIGHT_DEPENDENCIES[request.language]
+        manifest = files[required[request.language]]
+        if dependency not in manifest or dependency not in code:
+            raise ValueError(f"Include and use {dependency} in the Playwright pack")
+        if "PLAYWRIGHT_BASE_URL" not in code or "PLAYWRIGHT_BASE_URL" not in files.get(
+            "README.md", ""
+        ):
+            raise ValueError("Read and document PLAYWRIGHT_BASE_URL at runtime")
+        if not any(
+            path.startswith("Pages/") and path.endswith("Page" + extension) for path in files
+        ):
+            raise ValueError("Playwright requires a page object in Pages/")
+    artifact.automation_tool = request.automation_tool
     for file in artifact.files:
         if file.path.lower().endswith(".json"):
             try:
@@ -373,6 +440,17 @@ def validate_pack(
     # Supply approved features/data each time so regeneration cannot retain stale input.
     artifact.files = [f for f in artifact.files if not f.path.endswith(".feature")]
     assets = shared_assets(request.suite)
+    if request.automation_tool:
+        del assets["Features/generated.feature"]
+        for category in sorted({case.category for case in request.suite.test_cases}):
+            name = category.value.title()
+            cases = [case for case in request.suite.test_cases if case.category == category]
+            group = request.suite.model_copy(
+                update={"test_cases": cases, "feature_name": f"{request.suite.feature_name} {name}"}
+            )
+            assets[f"Features/{name}/{name}.feature"] = (
+                ContextConverterAgent()._feature(group).decode()
+            )
     if request.language == "python":
         assets["Reqnroll/run.py"] = (TEMPLATES / "run.py").read_text()
         for file in artifact.files:

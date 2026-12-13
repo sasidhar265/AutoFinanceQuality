@@ -52,7 +52,7 @@ public sealed class DomainProfileService : IDisposable
         var body = DomainProfileRequestBuilder.Definition();
         var variants = new Dictionary<string, Action<JsonObject>>
         {
-            ["builtin"] = item => item["id"] = "testpilot",
+            ["builtin"] = item => item["id"] = "autofinancequality",
             ["model"] = item => item["model"] = "account-default",
             ["baseline"] = item => item["baseline"] = new JsonObject { ["sources"] = new JsonArray(new JsonObject { ["id"] = "incomplete-source" }) }
         };

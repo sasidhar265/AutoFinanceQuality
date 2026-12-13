@@ -84,7 +84,7 @@ def test_runtime_policy_is_last_and_is_not_duplicated_between_provider_adapters(
 
 def test_direct_suite_provider_prompt_receives_shared_guardrails():
     request = GenerateRequest(description="Check application access and recovery requirements")
-    instructions = system_prompt(request, "testpilot", Settings(_env_file=None))
+    instructions = system_prompt(request, "autofinancequality", Settings(_env_file=None))
     for name in policy.GUARDRAIL_FILES:
         assert policy._instruction_body(policy.GUARDRAIL_DIRECTORY / name) in instructions
 

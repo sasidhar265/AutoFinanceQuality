@@ -1,12 +1,14 @@
 /* Theme preferences are managed in Settings and applied across the workspace. */
 (() => {
-  const storageKey = "quality-lifecycle-studio-theme";
-  const legacyStorageKey = "testpilot-theme";
+  const storageKey = "autofinancequality-theme";
+  const legacyStorageKeys = ["quality-lifecycle-studio-theme", "testpilot-theme"];
   const allowedThemes = new Set(["light", "dark", "system"]);
   const systemTheme = matchMedia("(prefers-color-scheme: dark)");
   function readPreference() {
     try {
-      const saved = localStorage.getItem(storageKey) || localStorage.getItem(legacyStorageKey);
+      const saved =
+        localStorage.getItem(storageKey) ||
+        legacyStorageKeys.map((key) => localStorage.getItem(key)).find((value) => value);
       return allowedThemes.has(saved) ? saved : "system";
     } catch {
       return "system";
@@ -33,7 +35,7 @@
       if (!allowedThemes.has(value)) return false;
       try {
         localStorage.setItem(storageKey, value);
-        localStorage.removeItem(legacyStorageKey);
+        legacyStorageKeys.forEach((key) => localStorage.removeItem(key));
       } catch {
         return false;
       }
@@ -46,7 +48,7 @@
     if (preferredTheme === "system") apply();
   });
   window.addEventListener("storage", (event) => {
-    if (event.key === storageKey || event.key === legacyStorageKey || event.key === null) {
+    if (event.key === storageKey || legacyStorageKeys.includes(event.key) || event.key === null) {
       preferredTheme = readPreference();
       apply();
     }

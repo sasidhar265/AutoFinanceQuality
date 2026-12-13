@@ -11,15 +11,15 @@ Apply lifecycle material only when explicitly requested; quotation scope remains
 
 ## Product distinctions and approval questions
 
-| Product | Reference model | Information required from Product and Finance |
-| --- | --- | --- |
-| HP | Purchase-oriented instalment finance; ownership conditions belong to the agreement | Financed balance, payment timing, rate method, fees and ownership prerequisites |
-| PCP | Regular instalments and an optional final ownership payment; distinguish GFV from current vehicle valuation | GFV source/version, return conditions, purchase fee, mileage and end-of-term options |
-| LP | Finance with a balloon/final amount affecting the regular instalments | Whether the final amount is mandatory, refinancing assumptions, residual risk and ownership terms |
-| PCH | Personal rental arrangement; distinguish rental from credit repayment | Initial rental profile, service inclusions, mileage, return condition and tax treatment |
-| BCH | Business contract hire; preserve net, VAT and gross components where applicable | Customer eligibility, rental schedule, maintenance and component tax treatment |
-| PFL | Project-defined personal finance lease | Approved legal/product definition, residual exposure, final rental and disposal arrangements |
-| BFL | Project-defined business finance lease | Approved product definition, residual/final rental, disposal treatment and customer obligations |
+| Product | Reference model                                                                                             | Information required from Product and Finance                                                     |
+| ------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| HP      | Purchase-oriented instalment finance; ownership conditions belong to the agreement                          | Financed balance, payment timing, rate method, fees and ownership prerequisites                   |
+| PCP     | Regular instalments and an optional final ownership payment; distinguish GFV from current vehicle valuation | GFV source/version, return conditions, purchase fee, mileage and end-of-term options              |
+| LP      | Finance with a balloon/final amount affecting the regular instalments                                       | Whether the final amount is mandatory, refinancing assumptions, residual risk and ownership terms |
+| PCH     | Personal rental arrangement; distinguish rental from credit repayment                                       | Initial rental profile, service inclusions, mileage, return condition and tax treatment           |
+| BCH     | Business contract hire; preserve net, VAT and gross components where applicable                             | Customer eligibility, rental schedule, maintenance and component tax treatment                    |
+| PFL     | Project-defined personal finance lease                                                                      | Approved legal/product definition, residual exposure, final rental and disposal arrangements      |
+| BFL     | Project-defined business finance lease                                                                      | Approved product definition, residual/final rental, disposal treatment and customer obligations   |
 
 ## Shared concepts
 

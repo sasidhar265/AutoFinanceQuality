@@ -1,4 +1,5 @@
 import json
+from contextlib import closing
 
 import pytest
 from pydantic import ValidationError
@@ -117,13 +118,14 @@ def test_profiles_reject_stale_edits_and_protect_builtins(configuration, profile
     with pytest.raises(KnowledgeAgentError, match="changed"):
         storage.save(profile, "other-reviewer")
     with pytest.raises(KnowledgeAgentError, match="Built-in"):
-        storage.save(profile.model_copy(update={"id": "testpilot"}), "reviewer")
+        storage.save(profile.model_copy(update={"id": "autofinancequality"}), "reviewer")
     storage.activate(
         ProfileSelection(profile=profile.id, expected_revision=0), configuration.agent_profile
     )
     with pytest.raises(KnowledgeAgentError, match="changed"):
         storage.activate(
-            ProfileSelection(profile="testpilot", expected_revision=0), configuration.agent_profile
+            ProfileSelection(profile="autofinancequality", expected_revision=0),
+            configuration.agent_profile,
         )
     with pytest.raises(KnowledgeAgentError, match="another profile"):
         storage.delete(profile.id, 1, configuration.agent_profile)
@@ -143,6 +145,22 @@ def test_profile_validation_does_not_allow_model_overrides_or_false_approval(
     invalid = profile.model_copy(update={"baseline": {"sources": [{"id": "SOURCE"}]}})
     with pytest.raises(KnowledgeAgentError, match="baseline JSON is invalid"):
         DomainProfileStore(configuration.user_database_path).save(invalid, "reviewer")
+
+
+def test_renamed_builtin_profile_preserves_saved_selection(configuration):
+    legacy_id = "testpilot"
+    canonical_id = "autofinancequality"
+    assert Settings(_env_file=None, agent_profile=legacy_id).agent_profile == canonical_id
+
+    storage = DomainProfileStore(configuration.user_database_path)
+    with closing(storage.connect()) as connection, connection:
+        connection.execute("INSERT INTO domain_selection VALUES (1, ?, 7)", (legacy_id,))
+
+    assert storage.selection(configuration.agent_profile) == {
+        "profile": canonical_id,
+        "revision": 7,
+    }
+    assert effective_settings(configuration).agent_profile == canonical_id
 
 
 def test_builtin_domains_isolate_rules_and_start_without_approved_policy(configuration):

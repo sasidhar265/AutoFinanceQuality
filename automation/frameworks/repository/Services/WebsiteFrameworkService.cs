@@ -3,6 +3,7 @@ using System.Text.Json;
 using NUnit.Framework;
 using QualityLifecycle.Automation.Builders;
 namespace QualityLifecycle.Automation.Services;
+
 public sealed class WebsiteFrameworkService(ApiService api)
 {
     public async Task Build(string fixture)

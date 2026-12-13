@@ -125,7 +125,8 @@ def principal_role(request: Request, settings: Settings) -> str | None:
     if (
         settings.api_auth_token_value
         and scheme.casefold() == "bearer"
-        and hmac.compare_digest(token, settings.api_auth_token_value)
+        and token.isascii()
+        and hmac.compare_digest(token.encode(), settings.api_auth_token_value.encode())
     ):
         return "admin"  # The configured service token remains a privileged integration credential.
     if not settings.browser_login_enabled and not settings.api_auth_token_value:

@@ -105,7 +105,7 @@ def test_markdown_policy_requests_specflow_outlines_and_examples() -> None:
             output_format="bdd",
             generation_target="automation",
         ),
-        profile="testpilot",
+        profile="autofinancequality",
     )
 
     assert "copy-ready SpecFlow Gherkin" in prompt
@@ -165,7 +165,7 @@ def test_manual_specialist_prompt_restricts_execution_mode() -> None:
         GenerateRequest(
             description="Explore the sign-in experience manually.", generation_target="manual"
         ),
-        profile="testpilot",
+        profile="autofinancequality",
     )
 
     assert "Produce only cases whose `execution_mode` is `manual`" in prompt
@@ -177,7 +177,7 @@ def test_system_prompt_loads_repository_markdown_agent_policies() -> None:
             description="Generate automated sign-in coverage for the customer portal.",
             generation_target="automation",
         ),
-        profile="testpilot",
+        profile="autofinancequality",
     )
 
     assert "You are DecisionAgent" in prompt
@@ -262,7 +262,7 @@ def test_prompt_maps_requested_qa_labels_to_canonical_schema() -> None:
             description="Generate API cases with Requirement ID and HTTP Status fields.",
             generation_target="automation",
         ),
-        profile="testpilot",
+        profile="autofinancequality",
     )
 
     assert "Test Case ID to `id`" in prompt

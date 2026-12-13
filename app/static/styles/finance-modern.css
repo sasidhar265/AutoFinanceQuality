@@ -213,9 +213,9 @@ body {
 }
 .finance-visual svg {
   position: relative;
-  width: 115%;
-  max-width: none;
-  margin-left: -5%;
+  width: 100%;
+  max-width: 500px;
+  justify-self: center;
   filter: drop-shadow(0 0 26px #4fd3c21a);
 }
 .finance-orbit {

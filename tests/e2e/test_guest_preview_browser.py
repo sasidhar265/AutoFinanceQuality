@@ -49,19 +49,30 @@ def test_guest_preview_hides_evidence_and_does_not_fetch_customer_data(width):
             elif path == "/api/workflow/guest-generation":
                 assert request.request.method == "POST"
                 assert "requirements.pdf" in request.request.post_data
-                request.fulfill(json={
-                    "stories": [{
-                        "id": "ST-001",
-                        "title": "Save a draft",
-                        "narrative": "A user can save a draft.",
-                        "acceptance_criteria": ["The saved draft can be reopened."],
-                    }],
-                    "test_cases": [{
-                        "story_id": "ST-001",
-                        "title": "Reopen a saved draft",
-                        "steps": [{"action": "Open the draft", "expected_result": "The draft loads"}],
-                    }],
-                })
+                request.fulfill(
+                    json={
+                        "stories": [
+                            {
+                                "id": "ST-001",
+                                "title": "Save a draft",
+                                "narrative": "A user can save a draft.",
+                                "acceptance_criteria": ["The saved draft can be reopened."],
+                            }
+                        ],
+                        "test_cases": [
+                            {
+                                "story_id": "ST-001",
+                                "title": "Reopen a saved draft",
+                                "steps": [
+                                    {
+                                        "action": "Open the draft",
+                                        "expected_result": "The draft loads",
+                                    },
+                                ],
+                            }
+                        ],
+                    }
+                )
             else:
                 mobile_route(request)
 
@@ -80,7 +91,7 @@ def test_guest_preview_hides_evidence_and_does_not_fetch_customer_data(width):
         pw.expect(page.locator("#stage-cases")).to_be_disabled()
         page.get_by_role("tab", name="Requirements").click()
         pw.expect(page.get_by_role("heading", name="Describe your task")).to_be_visible()
-        overview = page.get_by_role("region", name="About TestPilotAI")
+        overview = page.get_by_role("region", name="About AutoFinanceQuality")
         pw.expect(overview).to_be_visible()
         pw.expect(overview).to_contain_text("Automation and execution")
         pw.expect(overview).to_contain_text("5 stories and 10 manual test cases")

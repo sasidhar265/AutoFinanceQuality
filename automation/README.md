@@ -34,7 +34,7 @@ pwsh automation/frameworks/repository/bin/Debug/net8.0/playwright.ps1 install ch
 dotnet test automation/frameworks/repository/QualityLifecycle.Automation.csproj --filter TestCategory=ui
 ```
 
-`QUALITY_LIFECYCLE_BASE_URL` defaults to `http://127.0.0.1:8000`. Security scenarios require authenticated access to be configured. The in-app runner uses
+`QUALITY_LIFECYCLE_BASE_URL` defaults to `http://127.0.0.1:8000`. Security scenarios require authenticated access to be configured. The development runner uses
 `API_AUTH_TOKEN` when available; otherwise it authenticates the configured
 `APP_USERNAME`/`APP_PASSWORD` and supplies a signed `API_SESSION_COOKIE` to the BDD process.
 Request builders attach credentials only to authenticated requests. The negative security
@@ -67,8 +67,7 @@ Render runs target the service's public HTTPS URL; `ALLOWED_HOSTS` must include 
 and `localhost` as well as the public hostname. Existing Render services must apply the
 updated environment values from `render.yaml` and redeploy the image. Local build
 outputs are excluded from the Docker context to keep restored paths platform-correct.
-The validation API scenario supplies the configured bearer token; the security scenario
-intentionally omits it.
+The validation scenario supplies the configured session or token. The negative authentication scenario omits both.
 
 Pass/fail/not-run counts represent test scenarios (outline example rows are separate tests).
 Not run uses TRX `NotExecuted` outcomes, not skipped individual steps after a scenario failure.
@@ -149,27 +148,28 @@ This verifies the code-generation API boundary. Execute the returned pack separa
 its discovered Gherkin scenarios against `API_BASE_URL`; repository API results are not generated
 suite execution evidence.
 
-## Running installed packs on Render
+## Production BDD checks
 
-The Docker deployment builds the repository project once. `AUTOMATION_SKIP_BUILD=true`
-uses those binaries until a generated C# pack is installed. Installation marks the project
-as requiring a build; the next BDD run restores dependencies and builds the current sources
-before executing them. The marker remains after build or startup failures so retries cannot
-silently fall back to the previous assembly. Existing feature files are retained.
+The web runner executes the prebuilt project with `--no-build --no-restore --filter TestCategory=production-smoke`.
+This covers two UI, four API and three security scenarios. Its report carries the scope
+`production-smoke`. The full suite includes account creation and profile edits and belongs
+in an isolated test environment.
 
-If a Render run fails, open its saved runner output in Progress & execution. A build/restore
-failure, failed scenario, and Allure report failure are separate outcomes. Check that
-`QUALITY_LIFECYCLE_BASE_URL` points to your service's public HTTPS URL and that the deployed Docker
-image contains the .NET SDK, browser dependencies, and Allure. Changes to the Docker image
-or application source require a deployment before they affect the hosted runner.
+1. Enable browser login with `APP_PASSWORD` and `SESSION_SECRET`. Create a dedicated managed
+   account with the Automation tester role and set `AUTOMATION_RUNNER_USERNAME` to its username.
+2. Configure `QUALITY_LIFECYCLE_BASE_URL` with the public HTTPS origin. Add the exact host to
+   `ALLOWED_HOSTS`. Keep the loopback hosts for container readiness.
+3. Redeploy the image and select **Run BDD tests**. Check the discovered counts and the report.
+   A pending build marker requires a clean deployment. The runner session expires within the
+   configured execution timeout plus 30 seconds, capped at the normal session lifetime.
+   Disabling the managed account revokes access.
 
-Production login and guest cookies have the Secure flag. Running the guest scenarios
-against internal HTTP loses the guest session: protected requests return 401/303 instead
-of the expected 403. Keep production security enabled and use HTTPS for BDD execution.
-For older Render configurations that still specify loopback HTTP, the runner uses Render's
-`RENDER_EXTERNAL_URL` automatically when it is a valid HTTPS origin. Explicit remote test
-targets and local development URLs are preserved. If you renamed the Render service,
-update the configured public URL and `ALLOWED_HOSTS` to match.
+Production keeps generated C# packs available for download. Review the bundle and use
+[Generated suite execution](../.github/workflows/generated-suite.yml) with an isolated
+test target and restricted environment secrets. The hosted app does not install or execute
+these packs. Local development keeps its existing installation and rebuild workflow.
+The container keeps application code and prebuilt tests read-only. Its writable directories
+hold user data, output, shared agent rules and test reports.
 
 ## Microsoft User Secrets in local development
 
@@ -265,7 +265,6 @@ The current implementation was executed against an isolated full FastAPI test ap
 presentation contracts.
 The local report is `TestResults/Reports/knowledge-agents/knowledge-agents.trx`.
 
-
 `Features/DomainProfiles.feature` covers creating and activating custom profiles,
 protected built-ins, baseline/model validation, stale updates and anonymous access.
 Its matching DomainProfile bindings, HttpClient service, request builder, model,
@@ -290,7 +289,6 @@ Set `QUALITY_LIFECYCLE_BASE_URL` and `API_AUTH_TOKEN` as above. These runs exerc
 the repository API application; they do not establish results for separately generated
 customer packs or external AI providers.
 
-
 ## Direct website framework routing
 
 `Features/WebsiteFramework.feature` exercises `/api/agent/run` with the supplied CareerPilot
@@ -308,7 +306,6 @@ QUALITY_LIFECYCLE_BASE_URL=http://127.0.0.1:8001 dotnet test automation/framewor
 This verifies the application API. Generated Selenium packs must also be executed separately
 in their target environment; repository results do not establish that they pass.
 
-
 ## Prompt interpretation
 
 `Features/PromptIntent.feature` exercises the real structured AI intent endpoint using
@@ -320,8 +317,7 @@ Run with `--filter FullyQualifiedName~UnderstandTheRequestedTaskOutcome`. Mocked
 checks verify dispatch and provider propagation separately; they do not establish live
 model availability or live classification results.
 
-
-Generated website packs now expose named Pages/*Page.cs classes, shared components,
+Generated website packs now expose named Pages/\*Page.cs classes, shared components,
 category feature folders, native appearance-selection cases and NUnit category metadata.
 The live framework API scenario asserts those files and the returned suite/page manifest.
 Generated browser tests run in their own project and target environment; their TRX reports

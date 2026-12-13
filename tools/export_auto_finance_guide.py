@@ -169,7 +169,7 @@ def main() -> None:
         writer.add_metadata(
             {
                 "/Title": "UK Auto Finance Domain Guide",
-                "/Author": "Auto Finance Quality",
+                "/Author": "AutoFinanceQuality",
                 "/Subject": "UK products, vehicle-to-contract journey and domain knowledge graph",
                 "/SourceSHA256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
             }

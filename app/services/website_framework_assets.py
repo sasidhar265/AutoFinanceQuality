@@ -22,7 +22,9 @@ def safe_name(text: str) -> str:
     return " ".join(text.split())[:180]
 
 
-def page_assets(inspection: WebsiteInspection) -> tuple[dict[str, str], list[dict[str, str]]]:
+def page_assets(
+    inspection: WebsiteInspection, *, playwright: bool = False
+) -> tuple[dict[str, str], list[dict[str, str]]]:
     files: dict[str, str] = {}
     cases: list[dict[str, str]] = []
     pages = []
@@ -34,6 +36,10 @@ def page_assets(inspection: WebsiteInspection) -> tuple[dict[str, str], list[dic
     def add(
         category: str, page_id: str, kind: str, expected: str, title: str, **extra: str
     ) -> None:
+        if playwright:
+            extra["url"] = page.url
+            if "selectorKey" in extra:
+                extra["selector"] = selectors[extra.pop("selectorKey")]
         counters[category] += 1
         cases.append(
             {
@@ -57,6 +63,7 @@ def page_assets(inspection: WebsiteInspection) -> tuple[dict[str, str], list[dic
         pages.append({"pageId": page_id, "className": name, "url": page.url})
         registry.append(f"            [{json.dumps(page_id)}] = () => new {name}(driver, settings)")
         locators, members, methods, keys = [], [], [], set()
+        selectors: dict[str, str] = {}
         for index, control in enumerate(page.controls, 1):
             selector = control.get("selector")
             if not selector:
@@ -73,6 +80,7 @@ def page_assets(inspection: WebsiteInspection) -> tuple[dict[str, str], list[dic
             if key in keys:
                 key += str(index)
             keys.add(key)
+            selectors[key] = selector
             members.append(
                 f"    [FindsBy(How = How.CssSelector, Using = {json.dumps(selector)})]\n"
                 f"    private IWebElement {key} {{ get; set; }} = null!;"

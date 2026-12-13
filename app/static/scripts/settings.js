@@ -248,7 +248,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       throw new Error("Logo must be no larger than 500 KB. Choose a smaller image.");
     // Some file pickers omit MIME types or return image/jpg. Verify the image bytes instead.
     const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-    const matches = (values, offset = 0) => values.every((value, index) => bytes[index + offset] === value);
+    const matches = (values, offset = 0) =>
+      values.every((value, index) => bytes[index + offset] === value);
     const mime = matches([137, 80, 78, 71, 13, 10, 26, 10])
       ? "image/png"
       : matches([255, 216, 255])
@@ -256,7 +257,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         : matches([82, 73, 70, 70]) && matches([87, 69, 66, 80], 8)
           ? "image/webp"
           : null;
-    if (!mime) throw new Error("Choose a PNG, JPEG or WebP image. Other image formats are not supported.");
+    if (!mime)
+      throw new Error("Choose a PNG, JPEG or WebP image. Other image formats are not supported.");
     const encoded = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -269,10 +271,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       await image.decode();
     } catch {
-      throw new Error("This image could not be opened. Export it as PNG, JPEG or WebP and try again.");
+      throw new Error(
+        "This image could not be opened. Export it as PNG, JPEG or WebP and try again.",
+      );
     }
     if (Math.max(image.width, image.height) > 2048)
-      throw new Error(`Logo is ${image.width} × ${image.height} pixels. Resize it to at most 2048 × 2048 pixels and try again.`);
+      throw new Error(
+        `Logo is ${image.width} × ${image.height} pixels. Resize it to at most 2048 × 2048 pixels and try again.`,
+      );
     return nextLogo;
   }
   document.getElementById("settings-logo").addEventListener("change", (event) => {
@@ -316,7 +322,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
         if (messages.length) return messages.join("; ");
       }
-    } catch { /* A proxy or unavailable server may return a non-JSON response. */ }
+    } catch {
+      /* A proxy or unavailable server may return a non-JSON response. */
+    }
     return response.status === 413
       ? "The server rejected the upload size. Choose an image no larger than 500 KB."
       : response.status === 401 || response.status === 403

@@ -62,10 +62,10 @@ the upload limit because multipart requests include framing.
 ## Health and verification
 
 - `GET /api/live` is a process-only liveness probe.
-- `GET /api/ready` checks configuration, the selected agent profile, and local memory access
-  without consuming a Copilot premium request.
-- `GET /api/health` reports the fixed runtime ID, authentication mode, memory entry count, and
-  Jira configuration.
+- `GET /api/ready` checks configuration, the selected agent profile, writable storage, enabled
+  memory and the external worker when configured. A failed check returns HTTP 503.
+- Anonymous `GET /api/health` reports availability and runtime identity. Authorized callers
+  also see provider and workspace information.
 - `GET /api/generation/{request_id}/events?after={sequence}` returns bounded, incremental agent
   lifecycle events for the matching correlation ID. Events contain agent/action/status summaries,
   never the submitted requirement, generated test data, or credentials.
@@ -84,6 +84,65 @@ Run one application process per container while SQLite memory is enabled. For ho
 replace repository-local memory with an approved managed data service or disable memory; do not
 share a SQLite file between replicas. Centralize JSON stdout logs and alert on readiness failures,
 HTTP 5xx/429/503 rates, latency, Copilot failures, Jira failures, and disk capacity.
+
+## Runtime monitoring
+
+Set `METRICS_TOKEN` to a separate random value of at least 32 visible ASCII characters.
+The Render blueprint generates it for new installations. A blank token disables scraping.
+Keep the token out of shared TOML, browser code and logs. Configure the ingress to forward
+the scraper bearer unchanged on this path. Supply the token through a mounted secret file.
+Adapt this Prometheus example to the deployment and load [the alert rules](../monitoring/alerts.yml).
+
+```yaml
+rule_files:
+  - /etc/prometheus/alerts.yml
+scrape_configs:
+  - job_name: autofinancequality
+    scheme: https
+    metrics_path: /api/operations/metrics
+    scrape_interval: 15s
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/afq_metrics_token
+    static_configs:
+      - targets: ["quality.example.org"]
+```
+
+Use one scrape target per web process. Configure notification routing in your monitoring
+system and test delivery before promotion. Check `up`, server errors, capacity rejections
+and probe latency per instance. The HTTP histogram includes request queue time. Labels
+group requests into web, API, automation, workflow and probe traffic. Scrapes are excluded.
+Job counts describe retained rows, so they can decrease as old jobs expire. External worker
+health is 1 for a heartbeat within 30 seconds, 0 for stale or missing, and -1 in managed mode.
+The external worker writes every five seconds. Start it with the same persistent directory
+as the web service before routing traffic. Check disk permissions and worker logs before
+resubmitting interrupted jobs. Managed workers start on demand. A healthy web probe cannot
+confirm that a subsequent browser or .NET launch will succeed.
+
+## Deployment validation
+
+CI starts the built image with production settings and disposable credentials, then runs
+the checks below and the prebuilt ReqnRoll smoke suite. All nine expected scenarios must
+pass. The deployment JSON is retained for 14 days. Review the job log for BDD failures.
+
+Export `API_AUTH_TOKEN` and `METRICS_TOKEN` through a trusted secret source in the shell
+running the validator. Use the intended service origin only. The HTTPS check sends the
+service bearer to the agent registry and the monitoring bearer to metrics and the registry
+to verify isolation. It follows no redirects.
+
+```sh
+python tools/validate_deployment.py --url https://quality.example.org
+python tools/validate_deployment.py --url http://127.0.0.1:8000 --load --workers 4 --samples 40 --p95-ms 750
+```
+
+The second command requires an isolated local production-mode server with browser login.
+Load is limited to loopback IPs, 1–10 concurrent clients and 20–250 requests per route.
+The initial budget requires zero errors and p95 no higher than 750 ms on each of liveness,
+readiness, authenticated agent listing and login page retrieval. Each sample opens a new
+connection. Inspect `output/deployment.json` or choose a path with `--report`. A failed
+smoke check prevents the load phase. Tune these starting thresholds with environment-specific
+evidence. This workload excludes AI calls, mutations, Jira, and full browser rendering.
+It cannot establish sustained production capacity.
 
 ## Release and rollback
 
@@ -128,3 +187,47 @@ configured automatic fallback can proceed to another provider; explicit Copilot
 requests retain their provider selection. If downloads are unavailable, point
 `COPILOT_CLI_PATH` at a compatible installed runtime. Restart the local server after
 updating application code or certificate settings.
+
+## Local persistence and future integration
+
+Leave `PERSISTENCE_ROOT` unset to keep the existing SQLite databases, protected memory
+and file locations. Preview the configured paths from the application working directory
+without opening databases or creating storage directories.
+
+```sh
+python -m app.utils.resilience storage-plan
+```
+
+To use a mounted local volume later, set the same absolute directory for the web
+process and worker, for example `PERSISTENCE_ROOT=/mnt/afq`. Relative user database,
+memory, accepted output and log paths resolve under it. Absolute overrides stay in
+place. Related databases and profile files follow their respective parent directories.
+Reports use `automation-reports` under the root. Shared business rules stay in the repository.
+The volume must support SQLite locking and local file locks. Keep the single-host worker model.
+
+Changing paths does not move data or search old reports. Before switching, stop writers,
+back up existing stores, copy and verify the data with restricted permissions, and check
+the plan again. Starting with an empty directory can create fresh databases. Retain the
+previous configuration and snapshot for rollback.
+
+For each ordinary SQLite file in the plan, use fresh destinations for a manual drill.
+
+```sh
+python -m app.utils.resilience backup /path/to/users.db /secure/users-bundle
+python -m app.utils.resilience restore /secure/users-bundle /isolated/users-drill
+```
+
+These commands cover one database per run. Coordinate snapshots across stores while
+writers are stopped. Back up protected memory as an opaque file, retain its encryption
+key separately and include the file directories in a protected backup. Verify a full
+restore in isolation. Scheduling, off-site retention and key custody remain operator tasks.
+
+### Adding a backend
+
+Implement the required methods in a subclass of `LocalPersistence` and register the
+instance as `provider` in `app/repositories/persistence.py`. Override only the stores
+being replaced. For managed users, implement `Accounts` and preserve case-insensitive
+uniqueness, password hashes and session revocation on account changes. Bootstrap
+authentication remains in the application. Update the inventory, readiness checks and
+`Recovery` implementation for the new backend. A remote database still needs a driver,
+schema migrations, data transfer and recovery tests before cutover.

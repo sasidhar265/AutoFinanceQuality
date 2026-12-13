@@ -23,7 +23,8 @@ public sealed class BrowserSettingsModel
         settings.Browser = Environment.GetEnvironmentVariable("BROWSER") ?? settings.Browser;
         settings.Headless = bool.Parse(Environment.GetEnvironmentVariable("HEADLESS") ?? settings.Headless.ToString());
         var origin = new Uri(settings.BaseUrl, UriKind.Absolute);
-        if (origin.Scheme is not ("http" or "https")) throw new InvalidOperationException("WEBSITE_BASE_URL must be HTTP(S).");
+        if (origin.Scheme is not ("http" or "https"))
+            throw new InvalidOperationException("WEBSITE_BASE_URL must be HTTP(S).");
         if (settings.WaitTimeoutSeconds <= 0 || settings.PageLoadTimeoutSeconds <= 0 || settings.CommandTimeoutSeconds <= 0)
             throw new InvalidOperationException("Browser timeouts must be positive.");
         return settings;

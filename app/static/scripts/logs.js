@@ -150,7 +150,8 @@ function renderLogs(preserveScroll = false, expandAll) {
     return;
   }
   $("log-state").classList.add("hidden");
-  $("log-results").innerHTML = records.slice(start, start + pageSize)
+  $("log-results").innerHTML = records
+    .slice(start, start + pageSize)
     .map((record) => {
       const expanded =
         expandAll !== undefined
@@ -187,7 +188,11 @@ async function loadLogs(reference = "", background = false) {
     logsLoaded = false;
     $("log-count").textContent = "…";
   }
-  $("result-title").textContent = reference ? activityView ? "Technical request logs" : "Search results" : "Recent logs";
+  $("result-title").textContent = reference
+    ? activityView
+      ? "Technical request logs"
+      : "Search results"
+    : "Recent logs";
   if (!background) setState("Searching logs", "Reading local application activity…");
   try {
     const response = await fetch(`/api/logs?${query}`);
@@ -228,12 +233,14 @@ async function loadRequestActivity(reference) {
   const timeout = setTimeout(() => controller.abort(), 5000);
   try {
     const response = await fetch(`/api/generation/${encodeURIComponent(reference)}/events`, {
-      signal: controller.signal, cache: "no-store",
+      signal: controller.signal,
+      cache: "no-store",
     });
     if (!response.ok) throw new Error(`Activity request failed (${response.status})`);
     const data = await response.json();
     if (activityController !== controller) return;
-    const events = [], waiting = new Map();
+    const events = [],
+      waiting = new Map();
     for (const event of data.events || []) {
       if (event.action === "provider_wait") {
         const key = event.summary.replace(/\(\d+s elapsed\)/g, "(elapsed)");
@@ -248,17 +255,24 @@ async function loadRequestActivity(reference) {
         events.push(event);
       }
     }
-    $("request-activity-events").innerHTML = events.map((event) => {
-      const label = event.action === "provider_wait" ? "Waiting update"
-        : ["running", "started"].includes(event.status) ? "Started" : event.status;
-      return `<li class="record-event"><div class="record-event-heading"><strong>${esc(event.agent)}</strong><span>${esc(label)} · ${esc((event.action || "activity").replaceAll("_", " "))}</span><time>${esc(formatTime(event.timestamp))}</time></div><p class="activity-summary">${esc(event.summary)}</p></li>`;
-    }).join("");
+    $("request-activity-events").innerHTML = events
+      .map((event) => {
+        const label =
+          event.action === "provider_wait"
+            ? "Waiting update"
+            : ["running", "started"].includes(event.status)
+              ? "Started"
+              : event.status;
+        return `<li class="record-event"><div class="record-event-heading"><strong>${esc(event.agent)}</strong><span>${esc(label)} · ${esc((event.action || "activity").replaceAll("_", " "))}</span><time>${esc(formatTime(event.timestamp))}</time></div><p class="activity-summary">${esc(event.summary)}</p></li>`;
+      })
+      .join("");
     $("request-activity-status").textContent = events.length
       ? `${data.complete ? "Backend activity finished" : "Live activity"} · ${events.length} displayed checkpoints. Updated ${formatTime(new Date().toISOString())}.`
       : "No backend checkpoints are available for this reference yet. Older activity may have expired or been cleared by a server restart.";
   } catch (error) {
     if (activityController !== controller) return;
-    $("request-activity-status").textContent = "Agent activity could not be loaded. Any displayed timeline is from an earlier refresh. Live updates will retry; technical request logs are shown separately below.";
+    $("request-activity-status").textContent =
+      "Agent activity could not be loaded. Any displayed timeline is from an earlier refresh. Live updates will retry; technical request logs are shown separately below.";
   } finally {
     clearTimeout(timeout);
   }
@@ -300,7 +314,7 @@ const initialReference = new URLSearchParams(window.location.search).get("reques
 if (activityView) {
   document.querySelector(".topbar h1").textContent = "Operation activity";
   document.querySelector(".explore-banner").hidden = true;
-  document.title = "Operation activity · Auto Finance Quality";
+  document.title = "Operation activity · AutoFinanceQuality";
 }
 $("log-reference").value = initialReference;
 loadLogs(initialReference);
@@ -335,10 +349,16 @@ $("log-page-size").addEventListener("change", () => {
   renderLogs();
 });
 $("log-page-previous").addEventListener("click", () => {
-  if (logPage > 1) { logPage -= 1; renderLogs(); }
+  if (logPage > 1) {
+    logPage -= 1;
+    renderLogs();
+  }
 });
 $("log-page-next").addEventListener("click", () => {
-  if (!$("log-page-next").disabled) { logPage += 1; renderLogs(); }
+  if (!$("log-page-next").disabled) {
+    logPage += 1;
+    renderLogs();
+  }
 });
 $("log-timezone").addEventListener("change", () => renderLogs());
 $("log-download").addEventListener("click", () => {

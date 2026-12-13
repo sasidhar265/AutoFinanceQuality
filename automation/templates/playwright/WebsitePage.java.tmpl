@@ -1,0 +1,46 @@
+import com.fasterxml.jackson.databind.*;
+import com.microsoft.playwright.*;
+import com.microsoft.playwright.options.*;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
+
+public record WebsitePage(Page page) {
+    public void open(String url) {
+        assertTrue(page.navigate(url).ok(), "Page returned an unsuccessful HTTP status");
+    }
+
+    private Locator control(JsonNode item) {
+        return page.locator("css=" + item.required("selector").asText()).first();
+    }
+
+    private void follow(String url) {
+        var links = page.locator("a[href]");
+        int index = ((Number) links.evaluateAll(
+            "(links, url) => links.findIndex(a => a.href === url)", url)).intValue();
+        assertTrue(index >= 0, "Published destination is missing");
+        links.nth(index).click();
+        assertThat(page).hasURL(url);
+    }
+
+    public void verify(JsonNode item) throws Exception {
+        String expected = item.required("expected").asText();
+        switch (item.required("kind").asText()) {
+            case "title" -> assertThat(page).hasTitle(expected);
+            case "document" -> assertEquals("complete", page.evaluate("document.readyState"));
+            case "heading" -> assertThat(page.getByRole(AriaRole.HEADING,
+                new Page.GetByRoleOptions().setName(expected).setExact(true)).first()).isVisible();
+            case "control" -> assertThat(control(item)).isVisible();
+            case "options" -> assertThat(control(item).locator("option")).hasText(
+                new ObjectMapper().readValue(expected, String[].class));
+            case "selection" -> {
+                control(item).selectOption(new SelectOption().setLabel(expected));
+                assertThat(control(item).locator("option:checked")).hasText(expected);
+            }
+            case "navigation" -> {
+                follow(expected);
+                assertThat(page).hasTitle(item.required("destinationTitle").asText());
+            }
+            default -> throw new IllegalArgumentException("Unsupported check " + item.get("kind"));
+        }
+    }
+}

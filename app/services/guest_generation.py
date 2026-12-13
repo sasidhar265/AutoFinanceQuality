@@ -100,10 +100,12 @@ async def generate_guest_preview(
             "Do not generate automation, executable code, exploit tests, or instructions to "
             "attack systems. Do not invent requirements, credentials, or customer data."
         ),
-        prompt=json.dumps({
-            "requirements": source.description,
-            "output_schema": GuestGenerationResult.model_json_schema(),
-        }),
+        prompt=json.dumps(
+            {
+                "requirements": source.description,
+                "output_schema": GuestGenerationResult.model_json_schema(),
+            }
+        ),
         llm_model=LlmModel.CLAUDE_HAIKU_4_5,
         validate=validate,
     )

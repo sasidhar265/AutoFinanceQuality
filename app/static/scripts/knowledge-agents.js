@@ -52,6 +52,7 @@
     return section;
   }
   function render() {
+    $("ka-learn-button").hidden = !(admin && inventory.history_enabled);
     const query = $("ka-search").value.trim().toLowerCase();
     const filter = $("ka-filter").value;
     const agents = inventory.agents.filter((item) => {
@@ -152,6 +153,78 @@
       $("ka-refresh").disabled = false;
     }
   }
+  let acceptedCases = [];
+  const caseSelect = $("ka-learn-case");
+  function caseChanged() {
+    const selected = acceptedCases[caseSelect.selectedIndex];
+    $("ka-learn-next").disabled = !selected;
+    $("ka-learn-files").value = "";
+    $("ka-learn-files").disabled = !selected?.automation;
+    $("ka-learn-data").checked = false;
+    $("ka-learn-status").textContent = selected?.legacy
+      ? "This older approval has no recorded profile. Confirm it belongs to the active profile before saving."
+      : "";
+  }
+  caseSelect.addEventListener("change", caseChanged);
+  $("ka-learn-button").addEventListener("click", async () => {
+    if (!admin || busy) return;
+    busy = true;
+    caseSelect.replaceChildren();
+    acceptedCases = [];
+    caseChanged();
+    $("ka-learn-status").textContent = "Checking accepted files…";
+    $("ka-learn").showModal();
+    try {
+      acceptedCases = await api("/api/admin/knowledge-agents/accepted-cases");
+      caseSelect.replaceChildren(...acceptedCases.map((item) =>
+        new Option(`${item.accepted_at.slice(0, 10)} · ${item.feature} · ${item.case_id} · ${item.title}`, item.reference),
+      ));
+      caseChanged();
+      if (!acceptedCases.length)
+        $("ka-learn-status").textContent =
+          "No verified cases available. Accept selected tests in this profile before creating a reference.";
+    } catch (error) {
+      $("ka-learn-status").textContent = error.message;
+    } finally {
+      busy = false;
+    }
+  });
+  $("ka-learn-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!admin || busy || !caseSelect.value) return;
+    busy = true;
+    $("ka-learn-next").disabled = true;
+    try {
+      const files = Array.from($("ka-learn-files").files);
+      if (files.some((file) => !/\.(cs|json)$/i.test(file.name) || file.size > 64000))
+        throw new Error("Choose C# or JSON files up to 64 KB each.");
+      if (files.length > 8) throw new Error("Choose up to eight files per draft.");
+      const definition = await api("/api/admin/knowledge-agents/accepted-cases/preview", "POST", {
+        reference: caseSelect.value,
+        automation: files.length > 0,
+        include_data: $("ka-learn-data").checked,
+      });
+      for (const file of files) {
+        const content = await file.text();
+        if (!content.trim()) throw new Error(`${file.name} is empty.`);
+        if (/\.json$/i.test(file.name)) JSON.parse(content);
+        definition.knowledge += `\n\nReference file: ${file.name}\n${content}`;
+      }
+      if (!$("ka-learn").open) return;
+      $("ka-learn").close();
+      editor(null, definition);
+      $("ka-editor-title").textContent = "Prepare a reference for review";
+      $("ka-editor-status").textContent =
+        "Remove secrets and personal data. Saving creates a draft only. Review and publish to enable reuse.";
+    } catch (error) {
+      $("ka-learn-status").textContent = error instanceof SyntaxError
+        ? "Check the selected JSON file for invalid syntax."
+        : error.message;
+    } finally {
+      busy = false;
+      $("ka-learn-next").disabled = false;
+    }
+  });
   function editor(item = null, imported = null) {
     editing = item;
     const form = $("ka-form");
@@ -172,6 +245,9 @@
       "knowledge",
     ])
       form.elements[name].value = definition[name] || "";
+    const linked = definition.source_reference?.startsWith("accepted-v1:");
+    form.elements.source_reference.readOnly = Boolean(linked);
+    form.elements.profile.readOnly = Boolean(linked);
     $("ka-stages").replaceChildren(
       ...Object.entries(inventory.stages).map(([stage, title]) => {
         const label = node("label", undefined, "ka-checkbox");
@@ -186,12 +262,33 @@
     );
     $("ka-editor").showModal();
   }
-  function review(item) {
+  async function review(item) {
     reviewing = item;
     $("ka-review-form").reset();
     $("ka-review-status").textContent = "";
     $("ka-review-preview").replaceChildren(describe(item));
     $("ka-review").showModal();
+    if (!inventory.semantic_enabled) return;
+    const status = node("p", "Checking for similar published knowledge…");
+    status.setAttribute("role", "status");
+    $("ka-review-preview").append(status);
+    try {
+      const matches = await api(`/api/admin/knowledge-agents/${item.id}/duplicates`, "POST", {
+        revision: item.latest.revision,
+      });
+      status.textContent = matches.length
+        ? "Possible duplicates found. Compare these published entries before approval."
+        : "No close matches found in the selected stages.";
+      if (matches.length) {
+        const list = node("ul");
+        for (const match of matches) {
+          list.append(node("li", `${match.name} · ${match.source_id} · similarity ${match.similarity}`));
+        }
+        status.after(list);
+      }
+    } catch (error) {
+      status.textContent = `Duplicate check unavailable. ${error.message}`;
+    }
   }
   async function change(item, action, revision) {
     if (busy) return;
@@ -367,6 +464,10 @@
         (key) => [key, String(data.get(key) || "").trim()],
       ),
     );
+    if (definition.knowledge.length > 16000) {
+      $("ka-editor-status").textContent = "Shorten the reference to 16,000 characters before saving.";
+      return;
+    }
     definition.stages = data.getAll("stages");
     if (!definition.stages.length) {
       $("ka-editor-status").textContent = "Select at least one workflow stage.";

@@ -26,9 +26,11 @@ public static class DriverFactoryService
     private static IWebDriver Chrome(BrowserSettingsModel settings)
     {
         var options = new ChromeOptions();
-        if (settings.Headless) options.AddArgument("--headless=new");
+        if (settings.Headless)
+            options.AddArgument("--headless=new");
         var binary = Environment.GetEnvironmentVariable("CHROME_BINARY");
-        if (!string.IsNullOrWhiteSpace(binary)) options.BinaryLocation = binary;
+        if (!string.IsNullOrWhiteSpace(binary))
+            options.BinaryLocation = binary;
         var directory = Environment.GetEnvironmentVariable("CHROMEDRIVER_DIRECTORY");
         var service = string.IsNullOrWhiteSpace(directory)
             ? ChromeDriverService.CreateDefaultService() : ChromeDriverService.CreateDefaultService(directory);
@@ -37,13 +39,15 @@ public static class DriverFactoryService
     private static IWebDriver Firefox(BrowserSettingsModel settings)
     {
         var options = new FirefoxOptions();
-        if (settings.Headless) options.AddArgument("-headless");
+        if (settings.Headless)
+            options.AddArgument("-headless");
         return new FirefoxDriver(options);
     }
     private static IWebDriver Edge(BrowserSettingsModel settings)
     {
         var options = new EdgeOptions();
-        if (settings.Headless) options.AddArgument("--headless=new");
+        if (settings.Headless)
+            options.AddArgument("--headless=new");
         return new EdgeDriver(options);
     }
 }

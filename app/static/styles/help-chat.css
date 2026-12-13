@@ -48,8 +48,7 @@
 .help-chat-dialog {
   box-sizing: border-box;
   position: fixed;
-  inset: auto calc(20px + env(safe-area-inset-right, 0px))
-    calc(var(--help-chat-bottom) + 60px) auto;
+  inset: auto calc(20px + env(safe-area-inset-right, 0px)) calc(var(--help-chat-bottom) + 60px) auto;
   margin: 0;
   width: min(440px, calc(100% - 40px));
   max-height: calc(100dvh - var(--help-chat-bottom) - 80px);

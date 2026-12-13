@@ -14,7 +14,17 @@ from app.core.runtime_config import DEFAULT_RUNTIME_CONFIG_PATH, RuntimeConfigSo
 from app.repositories.user_secrets import DEFAULT_USER_SECRETS_ID, UserSecretsSource
 
 
+def canonical_agent_profile(profile: str) -> str:
+    """Keep existing configurations and saved selections usable after the rename."""
+    return "autofinancequality" if profile == "testpilot" else profile
+
+
 class Settings(BaseSettings):
+    @field_validator("agent_profile")
+    @classmethod
+    def normalize_agent_profile(cls, value: str) -> str:
+        return canonical_agent_profile(value)
+
     @field_validator("copilot_model", mode="before")
     @classmethod
     def enforce_copilot_model(cls, value: object) -> str:
@@ -53,9 +63,11 @@ class Settings(BaseSettings):
     log_file_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
     log_file_backup_count: int = Field(default=5, ge=0, le=100)
     log_ui_capacity: int = Field(default=5000, ge=200, le=100000)
+    metrics_token: SecretStr = SecretStr("")
     api_auth_token: SecretStr = SecretStr("")
     app_username: str = "admin"
     app_display_name: str = ""
+    persistence_root: Path | None = None
     user_database_path: Path = Path(".agent-memory/users.db")
     app_password: SecretStr = SecretStr("")
     session_secret: SecretStr = SecretStr("")
@@ -76,7 +88,9 @@ class Settings(BaseSettings):
     api_request_method: str = ""
     api_request_path: str = ""
     automation_timeout_seconds: float = Field(default=900, gt=0, le=3600)
+    automation_external_worker: bool = False
     automation_skip_build: bool = False
+    automation_runner_username: str = ""
     automation_test_timeout_seconds: int = Field(default=60, ge=1, le=3600)
     allure_executable: str = "allure"
     allure_timeout_seconds: float = Field(default=120, gt=0, le=600)
@@ -104,6 +118,8 @@ class Settings(BaseSettings):
     organizational_memory_enabled: bool = False
     organizational_memory_encryption_key: SecretStr = SecretStr("")
     organizational_memory_retention_days: int = Field(default=30, ge=1, le=365)
+    knowledge_directory: Path | None = None
+    knowledge_semantic_enabled: bool = False
     organizational_memory_path: Path = Path(".agent-memory/test_suites.db")
     accepted_output_directory: Path = Path("output")
     jira_base_url: str = ""
@@ -214,7 +230,41 @@ class Settings(BaseSettings):
         return [host.strip() for host in self.allowed_hosts.split(",") if host.strip()]
 
     @model_validator(mode="after")
+    def resolve_storage_paths(self) -> "Settings":
+        if self.knowledge_semantic_enabled and self.knowledge_directory is None:
+            raise ValueError("KNOWLEDGE_SEMANTIC_ENABLED requires KNOWLEDGE_DIRECTORY")
+        root = self.persistence_root
+        if root is None:
+            return self
+        if not root.is_absolute():
+            raise ValueError("PERSISTENCE_ROOT must be an absolute local directory")
+        for name in (
+            "user_database_path",
+            "knowledge_directory",
+            "organizational_memory_path",
+            "accepted_output_directory",
+            "log_file_path",
+        ):
+            path = getattr(self, name)
+            if path is not None and not path.is_absolute():
+                if ".." in path.parts:
+                    raise ValueError(f"{name} cannot traverse outside PERSISTENCE_ROOT")
+                setattr(self, name, root / path)
+        return self
+
+    @model_validator(mode="after")
     def validate_deployment_safety(self) -> "Settings":
+        scrape = self.metrics_token.get_secret_value()
+        if scrape and (
+            len(scrape) < 32
+            or not scrape.isascii()
+            or not scrape.isprintable()
+            or " " in scrape
+            or scrape == self.api_auth_token_value
+        ):
+            raise ValueError(
+                "METRICS_TOKEN must be distinct and contain 32+ visible ASCII characters"
+            )
         if self.max_upload_bytes >= self.max_request_body_bytes:
             raise ValueError("MAX_UPLOAD_BYTES must be smaller than MAX_REQUEST_BODY_BYTES")
         minimum_coordinator_budget = self.copilot_timeout_seconds * 4

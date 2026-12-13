@@ -4,7 +4,8 @@
 body:not([data-guest="true"]) .guest-generation {
   display: none;
 }
-body[data-guest="true"] :is(#show-jira-link, #refresh-llm-models, [aria-labelledby="agent-workflow-title"]),
+body[data-guest="true"]
+  :is(#show-jira-link, #refresh-llm-models, [aria-labelledby="agent-workflow-title"]),
 body[data-guest="true"] #stage-panel-2 > :not(.guest-generation),
 body[data-guest="true"] #stage-panel-4 > :not(.guest-generation) {
   display: none !important;
@@ -30,7 +31,14 @@ body[data-guest="true"] .profile-menu {
   color: var(--primary);
   font-weight: 700;
 }
-body[data-guest="true"] .primary-nav a:not([href="/"], [href="/?view=requirements"], [href="/?view=stories"], [href="/?view=test-cases"]),
+body[data-guest="true"]
+  .primary-nav
+  a:not(
+    [href="/"],
+    [href="/?view=requirements"],
+    [href="/?view=stories"],
+    [href="/?view=test-cases"]
+  ),
 body[data-guest="true"] .primary-nav .explore-nav-label,
 body[data-guest="true"] #manage-users,
 body[data-guest="true"] [data-workspace-page]:not([data-workspace-page="/"]),

@@ -6,6 +6,7 @@ CSHARP_FILES = $(shell git ls-files --cached --others --exclude-standard -- '*.c
 CSHARP_FORMAT = dotnet format whitespace . --folder --include $(CSHARP_FILES)
 
 install:
+	python3 -m pip install --upgrade 'pip>=26.3.1,<27'
 	python3 -m pip install -e '.[dev]'
 
 lint:

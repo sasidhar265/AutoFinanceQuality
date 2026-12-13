@@ -19,14 +19,21 @@
 
   function render(data) {
     evidence = data;
-    const {cycle, counts, defects, matrix, completion} = data;
-    const requirementsCovered = matrix.filter(row => row.case_ids.length).length;
-    const requirementsPassed = matrix.filter(row => row.passed).length;
-    const openDefects = defects.filter(defect => defect.status !== "closed");
-    const outcomes = Object.entries(counts).map(([name, count]) =>
-      `<div><dt>${esc(name.replaceAll("-", " "))}</dt><dd>${count}</dd></div>`).join("");
-    const defectList = openDefects.map(defect =>
-      `<li><strong>${esc(defect.title)}</strong> · ${esc(defect.severity)} · ${esc(defect.status)}${defect.jira_key ? ` · ${esc(defect.jira_key)}` : ""}</li>`).join("");
+    const { cycle, counts, defects, matrix, completion } = data;
+    const requirementsCovered = matrix.filter((row) => row.case_ids.length).length;
+    const requirementsPassed = matrix.filter((row) => row.passed).length;
+    const openDefects = defects.filter((defect) => defect.status !== "closed");
+    const outcomes = Object.entries(counts)
+      .map(
+        ([name, count]) => `<div><dt>${esc(name.replaceAll("-", " "))}</dt><dd>${count}</dd></div>`,
+      )
+      .join("");
+    const defectList = openDefects
+      .map(
+        (defect) =>
+          `<li><strong>${esc(defect.title)}</strong> · ${esc(defect.severity)} · ${esc(defect.status)}${defect.jira_key ? ` · ${esc(defect.jira_key)}` : ""}</li>`,
+      )
+      .join("");
     const isStale = completion && completion.evidence_version !== data.evidence_version;
     evidencePanel.innerHTML = `
       <h3>${esc(cycle.name)}</h3>
@@ -34,13 +41,19 @@
       <dl class="run-result-metrics">${outcomes}</dl>
       <p>${requirementsCovered} of ${matrix.length} baseline requirements have mapped tests. ${requirementsPassed} have passing evidence for every mapped case.</p>
       <h4>Open defects</h4>${defectList ? `<ul>${defectList}</ul>` : "<p>No open defects recorded for this cycle.</p>"}
-      ${completion ? `<section><h4>Latest recommendation</h4><p><strong>${esc(completion.recommendation)}</strong> · ${esc(completion.created_by)} · ${esc(new Date(completion.created_at).toLocaleString())}</p>
+      ${
+        completion
+          ? `<section><h4>Latest recommendation</h4><p><strong>${esc(completion.recommendation)}</strong> · ${esc(completion.created_by)} · ${esc(new Date(completion.created_at).toLocaleString())}</p>
         ${isStale ? "<p>Cycle evidence changed since this recommendation. Review the latest results and defects.</p>" : ""}
         <p>Exit criteria ${completion.criteria_status === "met" ? "met" : "not met"} · ${esc(completion.exit_criteria)}</p>
-        <p><strong>Residual risks</strong> ${esc(completion.residual_risks)}</p><p><strong>Rationale</strong> ${esc(completion.rationale)}</p></section>` : ""}`;
+        <p><strong>Residual risks</strong> ${esc(completion.residual_risks)}</p><p><strong>Rationale</strong> ${esc(completion.rationale)}</p></section>`
+          : ""
+      }`;
     evidencePanel.hidden = false;
     form.hidden = counts["not-run"] === data.total;
-    status.textContent = form.hidden ? "Record execution evidence in this cycle before assessing completion." : "";
+    status.textContent = form.hidden
+      ? "Record execution evidence in this cycle before assessing completion."
+      : "";
   }
 
   async function loadEvidence() {
@@ -69,15 +82,20 @@
     const revision = ++loadRevision;
     status.textContent = "Loading saved cycles…";
     try {
-      const {cycles} = await getJson("/api/stlc");
+      const { cycles } = await getJson("/api/stlc");
       if (revision !== loadRevision) return;
       const selected = picker.value;
-      picker.replaceChildren(new Option("Select a cycle", ""), ...cycles.map(cycle =>
-        new Option(`${cycle.name} · ${cycle.build} · ${cycle.environment}`, cycle.id)));
-      picker.value = cycles.some(cycle => cycle.id === selected) ? selected : "";
+      picker.replaceChildren(
+        new Option("Select a cycle", ""),
+        ...cycles.map(
+          (cycle) => new Option(`${cycle.name} · ${cycle.build} · ${cycle.environment}`, cycle.id),
+        ),
+      );
+      picker.value = cycles.some((cycle) => cycle.id === selected) ? selected : "";
       await loadEvidence();
       if (!cycles.length && revision + 1 === loadRevision) {
-        status.textContent = "No saved lifecycle cycles. Create a cycle for an approved suite and record or import its results to assess completion.";
+        status.textContent =
+          "No saved lifecycle cycles. Create a cycle for an approved suite and record or import its results to assess completion.";
       }
     } catch (error) {
       if (revision === loadRevision) status.textContent = error.message;
@@ -90,7 +108,7 @@
     $("completion-criteria").value = window.workspaceTestExitCriteria?.() || "";
     $("completion-criteria").focus();
   });
-  form.addEventListener("submit", async event => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!evidence) return;
     const button = form.querySelector('button[type="submit"]');
@@ -106,7 +124,9 @@
     };
     button.disabled = true;
     try {
-      const result = await (await api(cycleUrl(evidence.cycle.id), payload, {trackLifecycle: false})).json();
+      const result = await (
+        await api(cycleUrl(evidence.cycle.id), payload, { trackLifecycle: false })
+      ).json();
       if (revision !== loadRevision) return;
       render(result);
       status.textContent = "Recommendation recorded against this cycle’s evidence.";
@@ -116,8 +136,9 @@
       button.disabled = false;
     }
   });
-  window.addEventListener("workspace-page-changed", event => {
+  window.addEventListener("workspace-page-changed", (event) => {
     if (event.detail.path === "/" && event.detail.view === "test-completion") loadCycles();
   });
-  if (location.pathname === "/" && document.body.dataset.qualityView === "test-completion") loadCycles();
+  if (location.pathname === "/" && document.body.dataset.qualityView === "test-completion")
+    loadCycles();
 })();

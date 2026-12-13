@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from app.repositories import persistence
+
 logger = logging.getLogger(__name__)
 PRICING_SOURCE = "https://developers.openai.com/api/docs/models/gpt-5.4"
 # Standard public USD / million tokens, verified 2026-09-19. No subscription conversion.
@@ -152,7 +154,7 @@ class UsageStore:
 def record_provider_usage(settings: Any, provider: str, payload: dict[str, Any]) -> None:
     """Telemetry failure must never turn a successful generation into a failed request."""
     try:
-        store = UsageStore(settings.organizational_memory_path)
+        store = persistence.provider.usage(settings.organizational_memory_path)
         if provider == "openai-api":
             usage = payload.get("usage") or {}
             store.record(

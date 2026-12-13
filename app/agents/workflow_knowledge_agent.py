@@ -10,7 +10,7 @@ from pydantic import BaseModel, ValidationError
 from app.agents.agent_instructions import policy_fingerprint
 from app.core.config import Settings
 from app.core.observability import publish_lifecycle_event
-from app.repositories.memory import OrganizationalMemory
+from app.repositories import persistence
 from app.services.workspace_policy import load_business_rules, standards
 
 Artifact = TypeVar("Artifact", bound=BaseModel)
@@ -18,11 +18,7 @@ Artifact = TypeVar("Artifact", bound=BaseModel)
 
 class WorkflowKnowledgeAgent:
     def __init__(self, settings: Settings) -> None:
-        self.memory = OrganizationalMemory(
-            settings.organizational_memory_path,
-            settings.organizational_memory_enabled,
-            protection=settings.memory_protection,
-        )
+        self.memory = persistence.provider.memory(settings)
         self.profile = settings.agent_profile
         self.settings = settings
 

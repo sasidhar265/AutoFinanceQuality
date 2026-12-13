@@ -9,6 +9,7 @@ from contextlib import closing, contextmanager
 from typing import Any
 
 from app.core.config import Settings
+from app.repositories import persistence
 
 USER_SCHEMA = """(
             username TEXT PRIMARY KEY COLLATE NOCASE,
@@ -72,9 +73,69 @@ def get_user(settings: Settings, username: str) -> dict[str, Any] | None:
             "version": 0,
             "managed": False,
         }
-    with database(settings) as connection:
-        row = connection.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
-    return dict(row) | {"managed": True} if row else None
+    return persistence.provider.accounts(settings).get(username)
+
+
+class SQLiteAccounts:
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+
+    def get(self, username: str) -> dict[str, Any] | None:
+        with database(self.settings) as connection:
+            row = connection.execute(
+                "SELECT * FROM users WHERE username = ?", (username,)
+            ).fetchone()
+        return dict(row) | {"managed": True} if row else None
+
+    def list_users(self) -> list[dict[str, Any]]:
+        with database(self.settings) as connection:
+            rows = connection.execute("SELECT * FROM users ORDER BY username").fetchall()
+        return [dict(row) | {"managed": True} for row in rows]
+
+    def create(
+        self, username: str, first: str, last: str, hashed: str, role: str, enabled: bool
+    ) -> None:
+        try:
+            with database(self.settings) as connection:
+                connection.execute(
+                    "INSERT INTO users (username, display_name, password_hash, role, enabled, "
+                    "first_name, last_name, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        username,
+                        f"{first} {last}",
+                        hashed,
+                        role,
+                        enabled,
+                        first,
+                        last,
+                        secrets.randbits(52) + 1,
+                    ),
+                )
+        except sqlite3.IntegrityError as error:
+            raise persistence.DuplicateUsername from error
+
+    def change_access(self, username: str, enabled: bool, role: str | None) -> None:
+        with database(self.settings) as connection:
+            connection.execute(
+                "UPDATE users SET enabled = ?, role = COALESCE(?, role), version = version + 1 "
+                "WHERE username = ? AND (enabled != ? OR role != COALESCE(?, role))",
+                (enabled, role, username, enabled, role),
+            )
+
+    def update(
+        self, username: str, first: str, last: str, role: str, enabled: bool, hashed: str | None
+    ) -> None:
+        with database(self.settings) as connection:
+            connection.execute(
+                "UPDATE users SET first_name = ?, last_name = ?, display_name = ?, "
+                "role = ?, enabled = ?, password_hash = COALESCE(?, password_hash), "
+                "version = version + 1 WHERE username = ?",
+                (first, last, f"{first} {last}", role, enabled, hashed, username),
+            )
+
+    def delete(self, username: str) -> None:
+        with database(self.settings) as connection:
+            connection.execute("DELETE FROM users WHERE username = ?", (username,))
 
 
 def password_hash(password: str, salt: str | None = None) -> str:

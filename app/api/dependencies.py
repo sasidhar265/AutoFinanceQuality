@@ -1,7 +1,6 @@
 from fastapi import Depends
 
 from app.agents import AgentRegistry, TestStorageAgent
-from app.agents.output_agent import OutputAgent
 from app.agents.reqnroll_step_definition_agent import ReqnRollStepDefinitionAgent
 from app.agents.requirements_validation import RequirementsValidationAgent
 from app.agents.test_case_generator_agent import TestCaseGeneratorAgent
@@ -14,7 +13,7 @@ from app.orchestration.pipeline import (
     RequirementToTestCaseService,
     TestGenerationService,
 )
-from app.repositories.memory import OrganizationalMemory
+from app.repositories import persistence
 from app.services.document_ingestion import DocumentIngestionService, InputAgent
 
 
@@ -33,11 +32,7 @@ def get_test_generation_service(
     registry: AgentRegistry = Depends(get_agent_registry),
     settings: Settings = Depends(get_settings),
 ) -> TestGenerationService:
-    memory = OrganizationalMemory(
-        settings.organizational_memory_path,
-        enabled=settings.organizational_memory_enabled,
-        protection=settings.memory_protection,
-    )
+    memory = persistence.provider.memory(settings)
     return TestGenerationService(registry, memory, RequirementsValidationAgent(settings))
 
 
@@ -45,11 +40,7 @@ def get_requirement_to_test_case_service(
     registry: AgentRegistry = Depends(get_agent_registry),
     settings: Settings = Depends(get_settings),
 ) -> RequirementToTestCaseService:
-    memory = OrganizationalMemory(
-        settings.organizational_memory_path,
-        enabled=settings.organizational_memory_enabled,
-        protection=settings.memory_protection,
-    )
+    memory = persistence.provider.memory(settings)
     return RequirementToTestCaseService(registry, memory, RequirementsValidationAgent(settings))
 
 
@@ -57,17 +48,9 @@ def get_multi_agent_pipeline(
     registry: AgentRegistry = Depends(get_agent_registry),
     settings: Settings = Depends(get_settings),
 ) -> MultiAgentTestPipeline:
-    memory = OrganizationalMemory(
-        settings.organizational_memory_path,
-        enabled=settings.organizational_memory_enabled,
-        protection=settings.memory_protection,
-    )
+    memory = persistence.provider.memory(settings)
     validator = TestCaseValidatorAgent()
-    knowledge_source = OutputAgent(
-        settings.organizational_memory_path,
-        enabled=settings.organizational_memory_enabled,
-        protection=settings.memory_protection,
-    )
+    knowledge_source = persistence.provider.outputs(memory)
     generator = TestCaseGeneratorAgent(registry, validator, knowledge_source)
     storage = TestStorageAgent(memory)
     input_agent = InputAgent(DocumentIngestionService(max_file_bytes=settings.max_upload_bytes))

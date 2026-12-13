@@ -34,6 +34,7 @@ from app.schemas.models import (
     TestSuite,
 )
 from app.services.usage import codex_output, record_provider_usage
+from app.utils.child_environment import provider_environment
 from app.utils.subprocess_cleanup import stop_process_tree
 
 logger = logging.getLogger(__name__)
@@ -76,7 +77,7 @@ def system_prompt(
     configuration = (settings or get_settings()).model_copy(update={"agent_profile": profile})
     return with_runtime_guardrails(
         generation_agent_instructions(request.generation_target.value, profile, configuration)
-        + published_context(configuration, "test_cases")
+        + published_context(configuration, "test_cases", request.description)
     )
 
 
@@ -423,6 +424,7 @@ class CodexGenerator:
                 process = await asyncio.create_subprocess_exec(
                     *command,
                     cwd=directory,
+                    env=provider_environment("CODEX_HOME", "CODEX_API_KEY", "OPENAI_API_KEY"),
                     start_new_session=os.name == "posix",
                     stdin=asyncio.subprocess.PIPE,
                     stdout=asyncio.subprocess.PIPE,
@@ -444,7 +446,10 @@ class CodexGenerator:
                     _normalize_suite_payload(json.loads(json_object(content)))
                 )
         except TimeoutError as error:
-            raise CopilotGenerationError("Codex CLI generation timed out. Try again.") from error
+            raise CopilotGenerationError(
+                f"Codex CLI generation timed out after {self.settings.codex_timeout_seconds:g} "
+                "seconds. For large inputs, split the requirements into smaller batches and retry."
+            ) from error
         except (OSError, json.JSONDecodeError, ValueError) as error:
             raise CopilotGenerationError(
                 "Codex CLI did not return a valid test suite. Check the server logs."

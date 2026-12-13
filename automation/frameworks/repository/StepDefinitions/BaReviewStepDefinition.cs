@@ -1,6 +1,7 @@
 using Reqnroll;
 using QualityLifecycle.Automation.Services;
 namespace QualityLifecycle.Automation.StepDefinitions;
+
 [Binding]
 public sealed class BaReviewStepDefinition
 {

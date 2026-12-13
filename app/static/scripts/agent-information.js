@@ -37,7 +37,7 @@
     const title = boardView ? "Agents" : "Custom agents";
     document.querySelector(".topbar h1").textContent = title;
     document.getElementById("agents-title").textContent = title;
-    document.title = `${title} — Auto Finance Quality`;
+    document.title = `${title} — AutoFinanceQuality`;
     document.querySelector(".agent-directory-hero p").textContent =
       view === "built-in"
         ? "Find the right specialist to advise, build or operate your workflow. Operators work within the application’s approval and permission controls."

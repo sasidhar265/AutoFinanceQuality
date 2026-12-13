@@ -21,23 +21,29 @@
       #auto-finance-guide-frame { display: block; width: 100%; min-height: 600px; border: 0; background: transparent; }
     </style>
     <link rel="stylesheet" href="/static/styles/generation-overview.css?v=20261013-modern-dialog" />
-    <link rel="stylesheet" href="/static/styles/workflow.css?v=brd-review-layout" />
+    <link rel="stylesheet" href="/static/styles/workflow.css?v=scenario-controls" />
     <link rel="stylesheet" href="/static/styles/domain-library.css?v=20261013" />
     <link rel="stylesheet" href="/static/styles/controls.css?v=20260919-unified-buttons" />
-    <link rel="stylesheet" href="/static/styles/finance-modern.css?v=20260927-output-tabs" />
+    <link rel="stylesheet" href="/static/styles/finance-modern.css?v=finance-hero-fit" />
     <link rel="stylesheet" href="/static/styles/project-dashboard.css?v=20261001-project" />
     <link rel="stylesheet" href="/static/styles/execution-logs.css?v=20260927-live-activity" />
     <link rel="stylesheet" href="/static/styles/page-alignment.css?v=20260923" />
-    <link rel="stylesheet" href="/static/styles/workflow-results.css?v=20260927" />
+    <link rel="stylesheet" href="/static/styles/workflow-results.css?v=20261212-review" />
     <link rel="stylesheet" href="/static/styles/copyright.css?v=20260923" />
     <link rel="stylesheet" href="/static/styles/guest.css?v=guest-solution-overview" />
     <link rel="stylesheet" href="/static/styles/finance-tools.css?v=20261009" />
-    <link rel="stylesheet" href="/static/styles/workflow-navigation.css?v=20261129-compact-tabs" />
+    <link rel="stylesheet" href="/static/styles/workflow-navigation.css?v=20261212-review" />
     <link rel="stylesheet" href="/static/styles/typography.css?v=20261009-type-scale" />
-    <link rel="stylesheet" href="/static/styles/control-alignment.css?v=20261112-screen-alignment" />
+    <link
+      rel="stylesheet"
+      href="/static/styles/control-alignment.css?v=20261112-screen-alignment"
+    />
     <link rel="stylesheet" href="/static/styles/role-access.css?v=20261129-stlc" />
     <link rel="stylesheet" href="/static/styles/appearance.css?v=20261110-branding-init" />
-    <link rel="stylesheet" href="/static/styles/ui-spacing.css?v=20261112-automation-pack-handoff" />
+    <link
+      rel="stylesheet"
+      href="/static/styles/ui-spacing.css?v=20261112-automation-pack-handoff"
+    />
     <link rel="stylesheet" href="/static/styles/brand.css?v=20261110-brand-alignment" />
   </head>
   <body data-access-pending="true">
@@ -67,7 +73,15 @@
           <nav class="primary-nav" aria-label="Primary navigation">
             <span class="nav-label">Workspace</span>
             <div class="nav-group">
-              <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="quality-navigation"><span class="nav-icon" aria-hidden="true">✦</span><span>Quality workspace</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+              <button
+                class="nav-item nav-parent"
+                type="button"
+                aria-expanded="false"
+                aria-controls="quality-navigation"
+              >
+                <span class="nav-icon" aria-hidden="true">✦</span><span>Quality workspace</span
+                ><span class="nav-chevron" aria-hidden="true">⌄</span>
+              </button>
               <div class="nav-children" id="quality-navigation" hidden>
                 <a class="nav-item" href="/"><span>Requirements</span></a>
                 <a class="nav-item" href="/?view=brd-validation"><span>BRD validation</span></a>
@@ -86,7 +100,9 @@
             <a class="nav-item" href="/quality-lifecycle"
               ><span class="nav-icon">◎</span><span>Quality lifecycle</span></a
             >
-            <a class="nav-item" href="/usage"><span class="nav-icon" aria-hidden="true">▤</span><span>Usage</span></a>
+            <a class="nav-item" href="/usage"
+              ><span class="nav-icon" aria-hidden="true">▤</span><span>Usage</span></a
+            >
             <span class="nav-label explore-nav-label">Explore</span>
             <a class="nav-item" href="/static/user-guide.html"
               ><span class="nav-icon" aria-hidden="true">?</span><span>User guide</span></a
@@ -95,18 +111,36 @@
               ><span class="nav-icon">□</span><span>Documentation</span></a
             >
             <div class="nav-group">
-              <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="knowledge-navigation"><span class="nav-icon" aria-hidden="true">◈</span><span>Knowledge</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+              <button
+                class="nav-item nav-parent"
+                type="button"
+                aria-expanded="false"
+                aria-controls="knowledge-navigation"
+              >
+                <span class="nav-icon" aria-hidden="true">◈</span><span>Knowledge</span
+                ><span class="nav-chevron" aria-hidden="true">⌄</span>
+              </button>
               <div class="nav-children" id="knowledge-navigation" hidden>
                 <a class="nav-item" href="/knowledge"><span>Saved knowledge</span></a>
                 <a class="nav-item" href="/knowledge?view=graph"><span>Knowledge graph</span></a>
               </div>
             </div>
             <div class="nav-group">
-              <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="finance-navigation"><span class="nav-icon" aria-hidden="true">◇</span><span>Auto finance</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+              <button
+                class="nav-item nav-parent"
+                type="button"
+                aria-expanded="false"
+                aria-controls="finance-navigation"
+              >
+                <span class="nav-icon" aria-hidden="true">◇</span><span>Auto finance</span
+                ><span class="nav-chevron" aria-hidden="true">⌄</span>
+              </button>
               <div class="nav-children" id="finance-navigation" hidden>
                 <a class="nav-item" href="/products"><span>Products</span></a>
                 <a class="nav-item" href="/knowledge?view=domain"><span>Domain pack</span></a>
-                <a class="nav-item" href="/knowledge?view=calculations"><span>Calculation validators</span></a>
+                <a class="nav-item" href="/knowledge?view=calculations"
+                  ><span>Calculation validators</span></a
+                >
               </div>
             </div>
             <a class="nav-item" href="/logs"
@@ -116,7 +150,15 @@
               ><span class="nav-icon" aria-hidden="true">⌘</span><span>API reference</span></a
             >
             <div class="nav-group admin-navigation" data-permission="admin" hidden>
-              <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="admin-navigation"><span class="nav-icon" aria-hidden="true">⚙</span><span>Admin actions</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+              <button
+                class="nav-item nav-parent"
+                type="button"
+                aria-expanded="false"
+                aria-controls="admin-navigation"
+              >
+                <span class="nav-icon" aria-hidden="true">⚙</span><span>Admin actions</span
+                ><span class="nav-chevron" aria-hidden="true">⌄</span>
+              </button>
               <div class="nav-children" id="admin-navigation" hidden>
                 <a class="nav-item" href="/admin/users"><span>Manage users</span></a>
               </div>
@@ -127,7 +169,6 @@
             <div class="status-line"><span class="pulse"></span><span>Copilot connected</span></div>
             <div class="model">SECURE LOCAL WORKSPACE</div>
           </div>
-
         </div>
       </aside>
 
@@ -135,8 +176,8 @@
         <aside class="guest-banner" role="status">
           <strong>Guest access · Limited preview</strong>
           <span
-            >Generate a limited preview from your own requirements. Sign in to access saved workspace data, execution
-            history and reports.</span
+            >Generate a limited preview from your own requirements. Sign in to access saved
+            workspace data, execution history and reports.</span
           >
           <a href="/login">Sign in</a>
         </aside>
@@ -216,7 +257,11 @@
         </header>
 
         <div data-workspace-page="/">
-          <section data-quality-view="requirements" class="finance-hero" aria-labelledby="finance-hero-title">
+          <section
+            data-quality-view="requirements"
+            class="finance-hero"
+            aria-labelledby="finance-hero-title"
+          >
             <div class="finance-hero-copy">
               <span class="finance-eyebrow" id="workspace-hero-eyebrow"
                 ><span aria-hidden="true">✦</span> AUTOMOBILE FINANCE INTELLIGENCE</span
@@ -275,7 +320,11 @@
               </div>
             </div>
           </section>
-          <section data-quality-view="products" class="finance-explorer" aria-labelledby="finance-explorer-title">
+          <section
+            data-quality-view="products"
+            class="finance-explorer"
+            aria-labelledby="finance-explorer-title"
+          >
             <div class="finance-explorer-heading">
               <div>
                 <span class="section-kicker">Product spotlight</span>
@@ -314,77 +363,74 @@
               Use approved configuration and calculation examples. Exploring a product leaves your
               requirements unchanged.
             </p>
-              <details class="finance-guide">
-                <summary>Automobile finance coverage guide</summary>
-                <p>
-                  Use the quotation catalogue below to scope your requirements. Product availability
-                  and eligible combinations depend on your approved configuration.
-                </p>
-                <dl class="finance-products">
-                  <div>
-                    <dt>PCP · Personal Contract Purchase</dt>
-                    <dd>Instalments, guaranteed future value and optional final payment.</dd>
-                  </div>
-                  <div>
-                    <dt>HP · Hire Purchase</dt>
-                    <dd>Amount financed, instalments, applicable fees and total payable.</dd>
-                  </div>
-                  <div>
-                    <dt>LP · Lease Purchase</dt>
-                    <dd>Instalments, balloon payment and financial reconciliation.</dd>
-                  </div>
-                  <div>
-                    <dt>PCH · Personal Contract Hire</dt>
-                    <dd>Initial and regular rentals, mileage, maintenance and VAT.</dd>
-                  </div>
-                  <div>
-                    <dt>BCH · Business Contract Hire</dt>
-                    <dd>Rental net, VAT and gross values with approved business eligibility.</dd>
-                  </div>
-                  <div>
-                    <dt>PFL · Personal Finance Lease</dt>
-                    <dd>Approved rental structure, maintenance and applicable final rental.</dd>
-                  </div>
-                  <div>
-                    <dt>BFL · Business Finance Lease</dt>
-                    <dd>Finance amount, rentals, residual or balloon and applicable VAT.</dd>
-                  </div>
-                </dl>
-                <p>
-                  <strong>Review coverage:</strong> vehicle and product eligibility; deposit, term
-                  and mileage boundaries; effective-dated rates and campaigns; residual values;
-                  maintenance; fees; decimal precision; safe errors and audit evidence.
-                </p>
-                <p>
-                  <strong>Supply approved expectations:</strong> calculation examples, rounding
-                  rules, response mappings and permitted combinations. Product codes alone do not
-                  establish regulatory treatment. This reference does not add rules to your
-                  requirement.
-                </p>
-              </details>
+            <details class="finance-guide">
+              <summary>Automobile finance coverage guide</summary>
+              <p>
+                Use the quotation catalogue below to scope your requirements. Product availability
+                and eligible combinations depend on your approved configuration.
+              </p>
+              <dl class="finance-products">
+                <div>
+                  <dt>PCP · Personal Contract Purchase</dt>
+                  <dd>Instalments, guaranteed future value and optional final payment.</dd>
+                </div>
+                <div>
+                  <dt>HP · Hire Purchase</dt>
+                  <dd>Amount financed, instalments, applicable fees and total payable.</dd>
+                </div>
+                <div>
+                  <dt>LP · Lease Purchase</dt>
+                  <dd>Instalments, balloon payment and financial reconciliation.</dd>
+                </div>
+                <div>
+                  <dt>PCH · Personal Contract Hire</dt>
+                  <dd>Initial and regular rentals, mileage, maintenance and VAT.</dd>
+                </div>
+                <div>
+                  <dt>BCH · Business Contract Hire</dt>
+                  <dd>Rental net, VAT and gross values with approved business eligibility.</dd>
+                </div>
+                <div>
+                  <dt>PFL · Personal Finance Lease</dt>
+                  <dd>Approved rental structure, maintenance and applicable final rental.</dd>
+                </div>
+                <div>
+                  <dt>BFL · Business Finance Lease</dt>
+                  <dd>Finance amount, rentals, residual or balloon and applicable VAT.</dd>
+                </div>
+              </dl>
+              <p>
+                <strong>Review coverage:</strong> vehicle and product eligibility; deposit, term and
+                mileage boundaries; effective-dated rates and campaigns; residual values;
+                maintenance; fees; decimal precision; safe errors and audit evidence.
+              </p>
+              <p>
+                <strong>Supply approved expectations:</strong> calculation examples, rounding rules,
+                response mappings and permitted combinations. Product codes alone do not establish
+                regulatory treatment. This reference does not add rules to your requirement.
+              </p>
+            </details>
             <details class="finance-context-settings">
               <summary>Configure product and calculation context</summary>
-                <div class="finance-domain-selection">
-                  <label for="finance-domain-product"
-                    >Product context<select id="finance-domain-product">
-                      <option value="">No product selected</option>
-                    </select></label
-                  >
-                  <label for="finance-domain-journey"
-                    >Journey context<select id="finance-domain-journey">
-                      <option value="">No journey selected</option>
-                    </select></label
-                  >
-                  <p id="finance-reference-status" hidden></p>
-                  <button type="button" class="secondary" id="finance-clear-reference" hidden>
-                    Clear calculation context
-                  </button>
-                  <p id="finance-domain-selection-status">Loading configured domain references…</p>
-                  <a href="/knowledge?view=domain"
-                    >View domain pack →</a
-                  >
-                  <a href="/knowledge?view=calculations">Open calculation validators →</a>
-                </div>
+              <div class="finance-domain-selection">
+                <label for="finance-domain-product"
+                  >Product context<select id="finance-domain-product">
+                    <option value="">No product selected</option>
+                  </select></label
+                >
+                <label for="finance-domain-journey"
+                  >Journey context<select id="finance-domain-journey">
+                    <option value="">No journey selected</option>
+                  </select></label
+                >
+                <p id="finance-reference-status" hidden></p>
+                <button type="button" class="secondary" id="finance-clear-reference" hidden>
+                  Clear calculation context
+                </button>
+                <p id="finance-domain-selection-status">Loading configured domain references…</p>
+                <a href="/knowledge?view=domain">View domain pack →</a>
+                <a href="/knowledge?view=calculations">Open calculation validators →</a>
+              </div>
             </details>
           </section>
 
@@ -439,8 +485,19 @@
                 </span>
                 <span class="stage-indicator" aria-hidden="true">✓</span>
               </button>
-              <button type="button" role="tab" id="stage-tab-8" aria-controls="stage-panel-8" aria-selected="false" tabindex="-1" data-stage="8">
-                <span class="stage-tab-copy"><span class="stage-tab-title"><strong>Test planning</strong><span class="stage-count" hidden></span></span></span>
+              <button
+                type="button"
+                role="tab"
+                id="stage-tab-8"
+                aria-controls="stage-panel-8"
+                aria-selected="false"
+                tabindex="-1"
+                data-stage="8"
+              >
+                <span class="stage-tab-copy"
+                  ><span class="stage-tab-title"
+                    ><strong>Test planning</strong><span class="stage-count" hidden></span></span
+                ></span>
                 <span class="stage-indicator" aria-hidden="true">✓</span>
               </button>
               <button
@@ -475,8 +532,19 @@
                 </span>
                 <span class="stage-indicator" aria-hidden="true">✓</span>
               </button>
-              <button type="button" role="tab" id="stage-tab-6" aria-controls="automation-workspace" aria-selected="false" tabindex="-1" data-stage="6">
-                <span class="stage-tab-copy"><span class="stage-tab-title"><strong>Automation packs</strong><span class="stage-count" hidden></span></span></span>
+              <button
+                type="button"
+                role="tab"
+                id="stage-tab-6"
+                aria-controls="automation-workspace"
+                aria-selected="false"
+                tabindex="-1"
+                data-stage="6"
+              >
+                <span class="stage-tab-copy"
+                  ><span class="stage-tab-title"
+                    ><strong>Automation packs</strong><span class="stage-count" hidden></span></span
+                ></span>
               </button>
               <button
                 type="button"
@@ -494,8 +562,19 @@
                 </span>
                 <span class="stage-indicator" aria-hidden="true">✓</span>
               </button>
-              <button type="button" role="tab" id="stage-tab-9" aria-controls="stage-panel-9" aria-selected="false" tabindex="-1" data-stage="9">
-                <span class="stage-tab-copy"><span class="stage-tab-title"><strong>Test completion</strong><span class="stage-count" hidden></span></span></span>
+              <button
+                type="button"
+                role="tab"
+                id="stage-tab-9"
+                aria-controls="stage-panel-9"
+                aria-selected="false"
+                tabindex="-1"
+                data-stage="9"
+              >
+                <span class="stage-tab-copy"
+                  ><span class="stage-tab-title"
+                    ><strong>Test completion</strong><span class="stage-count" hidden></span></span
+                ></span>
               </button>
             </div>
             <p id="stage-status" role="status">
@@ -512,114 +591,129 @@
                 Generate stories again after changing the source.
               </p>
             </div>
-            <section id="stage-panel-7" class="studio-layout" role="tabpanel"
-              aria-labelledby="stage-tab-7" hidden>
+            <section
+              id="stage-panel-7"
+              class="studio-layout"
+              role="tabpanel"
+              aria-labelledby="stage-tab-7"
+              hidden
+            >
               <div class="stage-panel brd-validation-panel">
-              <div class="stage-heading">
-                <div>
-                  <span class="section-kicker" data-active-domain hidden></span>
-                  <h2>BRD validation</h2>
-                  <p>Review scope, domain knowledge and testability, then check alignment with approved sources.</p>
-                </div>
-                <div class="stage-actions">
-                  <button class="secondary" type="button" data-open-stage="1">Edit requirements</button>
-                  <button class="primary" id="ba-review" type="button">Review BRD</button>
-                </div>
-              </div>
-              <details class="rule-control" id="rule-control">
-                <summary>
-                  <span
-                    ><b>Shared business rules</b
-                    ><small>Add approved rules for this workspace</small></span
-                  ><span class="rule-count" id="rule-count">0 rules</span>
-                </summary>
-                <div class="rule-editor">
-                  <label class="field-label" for="business-rules">Shared business rules</label>
-                  <div class="rule-textarea-wrap">
-                    <textarea
-                      id="business-rules"
-                      maxlength="200000"
-                      placeholder="Use your approved rule IDs, expected behavior, limits, exceptions and effective dates."
-                    ></textarea>
-                    <span
-                      class="file-preview attached-rule-document hidden"
-                      id="rule-file-preview"
-                      ><span class="file-badge" id="rule-file-type"></span
-                      ><span class="file-info"
-                        ><span class="file-name" id="rule-file-name"></span
-                        ><span class="file-size" id="rule-file-size"></span></span
-                      ><button
-                        class="file-remove"
-                        id="rule-file-remove"
-                        type="button"
-                        aria-label="Remove attached business rules document"
-                      >
-                        ×
-                      </button></span
-                    >
-                    <label
-                      class="rule-attachment-trigger"
-                      for="business-rules-file"
-                      aria-label="Attach business rules document"
-                      title="Attach business rules document"
-                    >
-                      <input
-                        class="upload-input"
-                        id="business-rules-file"
-                        type="file"
-                        accept=".docx,.pdf,.xlsx,.pages,.numbers,.png,.jpg,.jpeg"
-                        aria-label="Upload a business rules document"
-                      />
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                          d="m9 17 7.7-7.7a3 3 0 0 0-4.2-4.2L4.8 12.8a5 5 0 0 0 7.1 7.1l7.4-7.4"
-                        />
-                      </svg>
-                      <span class="mobile-control-label">Attach rules</span>
-                    </label>
-                  </div>
-                  <p class="field-help">
-                    Enter one rule per line using <code>BR-ID: description</code>. Rules are
-                    validated, sent to the Business Rules Agent, and must be traced by generated
-                    tests. Rules are saved for the active domain profile and shared in this workspace. Generation saves this editor first.
-                  </p>
-                  <div class="rule-actions">
-                    <button class="secondary" id="save-business-rules" type="button">
-                      Save shared rules</button
-                    ><button class="secondary" id="clear-business-rules" type="button">
-                      Clear</button
-                    ><span id="rule-save-state" aria-live="polite"
-                      >Loading shared rules…</span
-                    >
-                  </div>
-                </div>
-              </details>
-              <div id="brd-validation-stage-context" hidden></div>
-              <p id="ba-status" role="status">Choose an AI provider in Requirements, then select Review BRD to evaluate the current source.</p>
-              <section id="ba-report" aria-label="BA review outcome" hidden></section>
-              <details class="ba-approved-check"><summary id="approved-source-check">Approved-source alignment check</summary>
-                <section class="requirements-check" aria-labelledby="requirements-check-title">
+                <div class="stage-heading">
                   <div>
-                    <h3 id="requirements-check-title">Approved-source alignment check</h3>
+                    <span class="section-kicker" data-active-domain hidden></span>
+                    <h2>BRD validation</h2>
                     <p>
-                      Business-requirement workflows need approved sources. Direct website
-                      framework requests use observed public pages and do not require this check.
+                      Review scope, domain knowledge and testability, then check alignment with
+                      approved sources.
                     </p>
                   </div>
-                  <button class="secondary" id="validate-requirements" type="button">
-                    Check approved-source alignment
+                  <div class="stage-actions">
+                    <button class="secondary" type="button" data-open-stage="1">
+                      Edit requirements
+                    </button>
+                    <button class="primary" id="ba-review" type="button">Review BRD</button>
+                  </div>
+                </div>
+                <details class="rule-control" id="rule-control">
+                  <summary>
+                    <span
+                      ><b>Shared business rules</b
+                      ><small>Add approved rules for this workspace</small></span
+                    ><span class="rule-count" id="rule-count">0 rules</span>
+                  </summary>
+                  <div class="rule-editor">
+                    <label class="field-label" for="business-rules">Shared business rules</label>
+                    <div class="rule-textarea-wrap">
+                      <textarea
+                        id="business-rules"
+                        maxlength="200000"
+                        placeholder="Use your approved rule IDs, expected behavior, limits, exceptions and effective dates."
+                      ></textarea>
+                      <span
+                        class="file-preview attached-rule-document hidden"
+                        id="rule-file-preview"
+                        ><span class="file-badge" id="rule-file-type"></span
+                        ><span class="file-info"
+                          ><span class="file-name" id="rule-file-name"></span
+                          ><span class="file-size" id="rule-file-size"></span></span
+                        ><button
+                          class="file-remove"
+                          id="rule-file-remove"
+                          type="button"
+                          aria-label="Remove attached business rules document"
+                        >
+                          ×
+                        </button></span
+                      >
+                      <label
+                        class="rule-attachment-trigger"
+                        for="business-rules-file"
+                        aria-label="Attach business rules document"
+                        title="Attach business rules document"
+                      >
+                        <input
+                          class="upload-input"
+                          id="business-rules-file"
+                          type="file"
+                          accept=".docx,.pdf,.xlsx,.pages,.numbers,.png,.jpg,.jpeg"
+                          aria-label="Upload a business rules document"
+                        />
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="m9 17 7.7-7.7a3 3 0 0 0-4.2-4.2L4.8 12.8a5 5 0 0 0 7.1 7.1l7.4-7.4"
+                          />
+                        </svg>
+                        <span class="mobile-control-label">Attach rules</span>
+                      </label>
+                    </div>
+                    <p class="field-help">
+                      Enter one rule per line using <code>BR-ID: description</code>. Rules are
+                      validated, sent to the Business Rules Agent, and must be traced by generated
+                      tests. Rules are saved for the active domain profile and shared in this
+                      workspace. Generation saves this editor first.
+                    </p>
+                    <div class="rule-actions">
+                      <button class="secondary" id="save-business-rules" type="button">
+                        Save shared rules</button
+                      ><button class="secondary" id="clear-business-rules" type="button">
+                        Clear</button
+                      ><span id="rule-save-state" aria-live="polite">Loading shared rules…</span>
+                    </div>
+                  </div>
+                </details>
+                <div id="brd-validation-stage-context" hidden></div>
+                <p id="ba-status" role="status">
+                  Choose an AI provider in Requirements, then select Review BRD to evaluate the
+                  current source.
+                </p>
+                <section id="ba-report" aria-label="BA review outcome" hidden></section>
+                <details class="ba-approved-check">
+                  <summary id="approved-source-check">Approved-source alignment check</summary>
+                  <section class="requirements-check" aria-labelledby="requirements-check-title">
+                    <div>
+                      <h3 id="requirements-check-title">Approved-source alignment check</h3>
+                      <p>
+                        Business-requirement workflows need approved sources. Direct website
+                        framework requests use observed public pages and do not require this check.
+                      </p>
+                    </div>
+                    <button class="secondary" id="validate-requirements" type="button">
+                      Check approved-source alignment
+                    </button>
+                    <div
+                      id="requirements-validation-report"
+                      role="status"
+                      aria-live="polite"
+                      hidden
+                    ></div>
+                  </section>
+                </details>
+                <div class="stage-next">
+                  <button class="secondary" type="button" data-open-stage="2">
+                    Continue to Stories →
                   </button>
-                  <div
-                    id="requirements-validation-report"
-                    role="status"
-                    aria-live="polite"
-                    hidden
-                  ></div>
-                </section>
-              </details>
-              <div class="stage-next">
-                <button class="secondary" type="button" data-open-stage="2">Continue to Stories →</button>
-              </div>
+                </div>
               </div>
             </section>
             <div
@@ -629,14 +723,22 @@
               aria-labelledby="stage-tab-2"
               hidden
             >
-              <section class="guest-generation" id="guest-stories" aria-label="Guest stories" hidden>
+              <section
+                class="guest-generation"
+                id="guest-stories"
+                aria-label="Guest stories"
+                hidden
+              >
                 <p>Upload a requirements document to generate stories.</p>
               </section>
               <div class="stage-heading">
                 <div>
                   <span class="section-kicker">Senior business analyst · Story design</span>
                   <h2>Create stories from the BRD</h2>
-                  <p>Review BRD-grounded stories and open business questions, select those to accept, and enter the reviewer name.</p>
+                  <p>
+                    Review BRD-grounded stories and open business questions, select those to accept,
+                    and enter the reviewer name.
+                  </p>
                 </div>
                 <div class="stage-actions">
                   <button class="secondary" id="stage-stories" type="button" disabled>
@@ -656,6 +758,9 @@
                     ><input id="select-all-stories" type="checkbox" /> Select all stories</label
                   >
                   <span id="story-selection-count" aria-live="polite">0 selected</span>
+                  <button type="button" id="next-story-review" class="quiet-button" hidden>
+                    First pending story ↓
+                  </button>
                 </div>
                 <div class="suite-output-actions">
                   <div class="suite-approval" aria-label="Approve selected generated stories">
@@ -700,15 +805,29 @@
                 Review and accept each story to continue.
               </p>
             </div>
-            <section id="stage-panel-8" class="stage-panel" role="tabpanel" aria-labelledby="stage-tab-8" hidden>
-              <div class="stage-heading"><div><h2>Plan the testing</h2><p>Record what is in scope, which risks to cover first, and what evidence will satisfy the exit criteria.</p></div></div>
+            <section
+              id="stage-panel-8"
+              class="stage-panel"
+              role="tabpanel"
+              aria-labelledby="stage-tab-8"
+              hidden
+            >
+              <div class="stage-heading">
+                <div>
+                  <h2>Plan the testing</h2>
+                  <p>
+                    Record what is in scope, which risks to cover first, and what evidence will
+                    satisfy the exit criteria.
+                  </p>
+                </div>
+              </div>
               <form id="test-planning-form" class="lifecycle-form">
                 <div class="lifecycle-fields generation-options">
                   <fieldset class="generation-select-control">
                     <legend>Test output</legend>
                     <select
                       id="output-target"
-                        required
+                      required
                       name="output_target"
                       aria-label="Test output"
                     >
@@ -725,7 +844,7 @@
                     <legend>Testing type</legend>
                     <select
                       id="manual-testing-type"
-                        required
+                      required
                       name="manual_testing_type"
                       aria-label="Testing type"
                     >
@@ -736,8 +855,20 @@
                 </div>
                 <p class="field-help">Use one point per line.</p>
                 <label>Scope<textarea id="plan-scope" required maxlength="4000"></textarea></label>
-                <label>Risks and priorities<textarea id="plan-risks" required maxlength="4000"></textarea></label>
-                <label>Exit criteria<textarea id="plan-exit-criteria" required maxlength="4000"></textarea></label>
+                <label
+                  >Risks and priorities<textarea
+                    id="plan-risks"
+                    required
+                    maxlength="4000"
+                  ></textarea>
+                </label>
+                <label
+                  >Exit criteria<textarea
+                    id="plan-exit-criteria"
+                    required
+                    maxlength="4000"
+                  ></textarea>
+                </label>
                 <details id="test-plan-knowledge" hidden>
                   <summary>Knowledge supplied to the AI</summary>
                   <p id="test-plan-sources"></p>
@@ -745,16 +876,34 @@
                 </details>
                 <section id="test-plan-review" class="lifecycle-form" hidden>
                   <h3>Test lead evaluation</h3>
-                  <p>Evaluate scope and exclusions, risk priorities, and the evidence needed to meet each exit criterion.</p>
-                  <label id="test-plan-evaluation-label" for="test-plan-evaluation">Evaluation notes</label>
+                  <p>
+                    Evaluate scope and exclusions, risk priorities, and the evidence needed to meet
+                    each exit criterion.
+                  </p>
+                  <label id="test-plan-evaluation-label" for="test-plan-evaluation"
+                    >Evaluation notes</label
+                  >
                   <textarea id="test-plan-evaluation" maxlength="4000"></textarea>
                   <div id="test-plan-lead-controls" hidden>
-                    <label><input type="checkbox" id="approve-test-plan"> Approve this plan for testing</label>
+                    <label
+                      ><input type="checkbox" id="approve-test-plan" /> Approve this plan for
+                      testing</label
+                    >
                   </div>
-                  <button type="button" class="secondary" id="copy-test-plan-review">Copy evaluation request</button>
+                  <button type="button" class="secondary" id="copy-test-plan-review">
+                    Copy evaluation request
+                  </button>
                 </section>
-                <div class="stage-actions"><button class="secondary" type="button" id="draft-test-plan">Draft with AI</button></div>
-                <div class="stage-actions"><button class="primary" id="save-test-plan" type="submit">Save plan and continue to requirements →</button></div>
+                <div class="stage-actions">
+                  <button class="secondary" type="button" id="draft-test-plan">
+                    Draft with AI
+                  </button>
+                </div>
+                <div class="stage-actions">
+                  <button class="primary" id="save-test-plan" type="submit">
+                    Save plan and continue to requirements →
+                  </button>
+                </div>
                 <p id="test-plan-status" role="status"></p>
               </form>
             </section>
@@ -785,6 +934,7 @@
                 class="result-actions scenario-approval-toolbar"
                 aria-label="Approve scenarios and continue"
               >
+                <span id="scenario-review-progress" role="status"></span>
                 <div class="suite-approval" aria-label="Approve all generated scenarios">
                   <div class="reviewer-field">
                     <input
@@ -810,7 +960,14 @@
               </div>
               <details id="scenario-test-plan" hidden>
                 <summary>Test plan for this draft</summary>
-                <dl><dt>Scope</dt><dd id="scenario-plan-scope"></dd><dt>Risks and priorities</dt><dd id="scenario-plan-risks"></dd><dt>Exit criteria</dt><dd id="scenario-plan-exit-criteria"></dd></dl>
+                <dl>
+                  <dt>Scope</dt>
+                  <dd id="scenario-plan-scope"></dd>
+                  <dt>Risks and priorities</dt>
+                  <dd id="scenario-plan-risks"></dd>
+                  <dt>Exit criteria</dt>
+                  <dd id="scenario-plan-exit-criteria"></dd>
+                </dl>
               </details>
               <div id="scenario-cards" class="stage-cards">
                 <div class="stage-empty">
@@ -830,7 +987,12 @@
               aria-labelledby="stage-tab-4"
               hidden
             >
-              <section class="guest-generation" id="guest-cases" aria-label="Guest test cases" hidden>
+              <section
+                class="guest-generation"
+                id="guest-cases"
+                aria-label="Guest test cases"
+                hidden
+              >
                 <p>Upload a requirements document to generate manual test cases.</p>
               </section>
               <div class="stage-heading">
@@ -876,20 +1038,40 @@
                   <h2>Execute and follow results</h2>
                   <p>Record manual outcomes or run the configured ReqnRoll feature files.</p>
                 </div>
-                <button class="secondary" data-automation-control data-execution-plan id="stage-refresh-execution" type="button" disabled>
+                <button
+                  class="secondary"
+                  data-automation-control
+                  data-execution-plan
+                  id="stage-refresh-execution"
+                  type="button"
+                  disabled
+                >
                   Refresh execution plan
                 </button>
               </div>
               <form id="execution-readiness-form" class="lifecycle-form" hidden>
                 <h3>Execution readiness</h3>
-                <p data-automation-control data-execution-plan>The automated runner uses its configured target. Confirm that the build and environment below match it.</p>
+                <p data-automation-control data-execution-plan>
+                  The automated runner uses its configured target. Confirm that the build and
+                  environment below match it.
+                </p>
                 <div class="lifecycle-fields">
-                  <label>Target build<input id="execution-build" required maxlength="200"></label>
-                  <label>Target environment<input id="execution-environment" required maxlength="200"></label>
+                  <label>Target build<input id="execution-build" required maxlength="200" /></label>
+                  <label
+                    >Target environment<input id="execution-environment" required maxlength="200"
+                  /></label>
                 </div>
-                <label><input type="checkbox" id="execution-suite-reviewed" required> I reviewed the test suite.</label>
-                <label><input type="checkbox" id="execution-data-ready" required> Approved test data is ready for this run.</label>
-                <div class="stage-actions"><button type="submit" class="secondary">Confirm readiness</button></div>
+                <label
+                  ><input type="checkbox" id="execution-suite-reviewed" required /> I reviewed the
+                  test suite.</label
+                >
+                <label
+                  ><input type="checkbox" id="execution-data-ready" required /> Approved test data
+                  is ready for this run.</label
+                >
+                <div class="stage-actions">
+                  <button type="submit" class="secondary">Confirm readiness</button>
+                </div>
                 <p id="execution-readiness-status" role="status"></p>
               </form>
               <div id="stage-manual"></div>
@@ -899,7 +1081,9 @@
                   Run feature files
                 </button>
               </div>
-              <p id="stage-execution-reason" data-automation-control data-execution-plan>Create test cases first.</p>
+              <p id="stage-execution-reason" data-automation-control data-execution-plan>
+                Create test cases first.
+              </p>
               <div id="stage-execution-list" data-execution-plan class="stage-cards">
                 <div class="stage-empty">
                   <span class="stage-empty-icon" aria-hidden="true">◇</span>
@@ -913,23 +1097,90 @@
                 </div>
               </div>
               <div id="stage-execution-results" data-automation-control aria-live="polite"></div>
-              <div class="stage-next"><button class="secondary" type="button" id="continue-to-test-completion" data-open-stage="9">Continue to test completion →</button></div>
+              <div class="stage-next">
+                <button
+                  class="secondary"
+                  type="button"
+                  id="continue-to-test-completion"
+                  data-open-stage="9"
+                >
+                  Continue to test completion →
+                </button>
+              </div>
             </div>
-            <section id="stage-panel-9" class="stage-panel" role="tabpanel" aria-labelledby="stage-tab-9" hidden>
-              <div class="stage-heading"><div><h2>Review testing for completion</h2><p>Select a saved lifecycle cycle to assess evidence against the exit criteria and record a test lead recommendation.</p></div></div>
+            <section
+              id="stage-panel-9"
+              class="stage-panel"
+              role="tabpanel"
+              aria-labelledby="stage-tab-9"
+              hidden
+            >
+              <div class="stage-heading">
+                <div>
+                  <h2>Review testing for completion</h2>
+                  <p>
+                    Select a saved lifecycle cycle to assess evidence against the exit criteria and
+                    record a test lead recommendation.
+                  </p>
+                </div>
+              </div>
               <div class="lifecycle-form">
-                <label>Saved execution cycle<select id="completion-cycle"><option value="">Select a cycle</option></select></label>
-                <div><button class="secondary" type="button" id="refresh-completion-evidence" disabled>Refresh cycle evidence</button></div>
+                <label
+                  >Saved execution cycle<select id="completion-cycle">
+                    <option value="">Select a cycle</option>
+                  </select></label
+                >
+                <div>
+                  <button class="secondary" type="button" id="refresh-completion-evidence" disabled>
+                    Refresh cycle evidence
+                  </button>
+                </div>
                 <p id="completion-status" role="status"></p>
                 <div id="completion-evidence" hidden></div>
                 <form id="test-completion-form" class="lifecycle-form" hidden>
-                  <label>Exit criteria<textarea id="completion-criteria" maxlength="4000" required></textarea></label>
-                  <div><button class="secondary" type="button" id="copy-draft-exit-criteria" hidden>Use exit criteria from this workspace draft</button></div>
-                  <label>Criteria assessment<select id="completion-criteria-status" required><option value="">Select an assessment</option><option value="met">Met</option><option value="not_met">Not met</option></select></label>
-                  <label>Residual risks<textarea id="completion-risks" maxlength="4000" required></textarea></label>
-                  <label>Recommendation<select id="completion-decision" required><option value="">Select a recommendation</option><option value="proceed">Proceed</option><option value="hold">Hold</option></select></label>
-                  <label>Rationale<textarea id="completion-rationale" maxlength="4000" required></textarea></label>
-                  <div class="stage-actions"><button class="primary" type="submit">Record recommendation</button></div>
+                  <label
+                    >Exit criteria<textarea
+                      id="completion-criteria"
+                      maxlength="4000"
+                      required
+                    ></textarea>
+                  </label>
+                  <div>
+                    <button class="secondary" type="button" id="copy-draft-exit-criteria" hidden>
+                      Use exit criteria from this workspace draft
+                    </button>
+                  </div>
+                  <label
+                    >Criteria assessment<select id="completion-criteria-status" required>
+                      <option value="">Select an assessment</option>
+                      <option value="met">Met</option>
+                      <option value="not_met">Not met</option>
+                    </select></label
+                  >
+                  <label
+                    >Residual risks<textarea
+                      id="completion-risks"
+                      maxlength="4000"
+                      required
+                    ></textarea>
+                  </label>
+                  <label
+                    >Recommendation<select id="completion-decision" required>
+                      <option value="">Select a recommendation</option>
+                      <option value="proceed">Proceed</option>
+                      <option value="hold">Hold</option>
+                    </select></label
+                  >
+                  <label
+                    >Rationale<textarea
+                      id="completion-rationale"
+                      maxlength="4000"
+                      required
+                    ></textarea>
+                  </label>
+                  <div class="stage-actions">
+                    <button class="primary" type="submit">Record recommendation</button>
+                  </div>
                 </form>
               </div>
             </section>
@@ -1038,8 +1289,7 @@
                       />
                       <span class="source-icon document-icon">↑</span>
                       <span class="upload-copy" id="upload-copy"
-                        ><b>Upload document</b
-                        ><small>Starts a BRD readiness review</small></span
+                        ><b>Upload document</b><small>Starts a BRD readiness review</small></span
                       >
                     </label>
                     <button class="source-menu-option" id="show-jira-link" type="button">
@@ -1071,7 +1321,9 @@
                     </div>
                   </div>
                 </div>
-                <p class="field-help" id="description-help">Use + to upload a BRD or link a Jira ticket.</p>
+                <p class="field-help" id="description-help">
+                  Use + to upload a BRD or link a Jira ticket.
+                </p>
 
                 <div class="controls">
                   <div class="generation-options">
@@ -1099,7 +1351,14 @@
                     <button class="stop hidden" id="stop-generation" type="button">
                       <span class="stop-icon"></span><span>Stop</span>
                     </button>
-                    <button class="secondary" id="review-brd-task" type="button" data-permission="business_analysis" hidden disabled>
+                    <button
+                      class="secondary"
+                      id="review-brd-task"
+                      type="button"
+                      data-permission="business_analysis"
+                      hidden
+                      disabled
+                    >
                       Review BRD
                     </button>
                     <button class="primary" id="generate" type="submit" disabled>
@@ -1115,15 +1374,43 @@
             </section>
 
             <div class="agent-workflow-sidebar">
-              <section class="agent-route-card guest-generation" aria-labelledby="guest-solution-title">
-                <h2 id="guest-solution-title">About TestPilotAI</h2>
-                <p>TestPilotAI helps quality teams turn requirements into traceable test coverage and release evidence.</p>
+              <section
+                class="agent-route-card guest-generation"
+                aria-labelledby="guest-solution-title"
+              >
+                <h2 id="guest-solution-title">About AutoFinanceQuality</h2>
+                <p>
+                  AutoFinanceQuality helps teams turn vehicle finance requirements into traceable
+                  test coverage and release evidence.
+                </p>
                 <ul class="agent-route-actions">
-                  <li><strong>Requirements and stories</strong><small>Review business requirements and draft user stories with acceptance criteria.</small></li>
-                  <li><strong>Test planning and design</strong><small>Define scope, risks, and exit criteria. Create scenarios and test cases linked to the requirements.</small></li>
-                  <li><strong>Automation and execution</strong><small>Build automation packs, run configured tests, and review results and completion reports.</small></li>
+                  <li>
+                    <strong>Requirements and stories</strong
+                    ><small
+                      >Review business requirements and draft user stories with acceptance
+                      criteria.</small
+                    >
+                  </li>
+                  <li>
+                    <strong>Test planning and design</strong
+                    ><small
+                      >Define scope, risks, and exit criteria. Create scenarios and test cases
+                      linked to the requirements.</small
+                    >
+                  </li>
+                  <li>
+                    <strong>Automation and execution</strong
+                    ><small
+                      >Build automation packs, run configured tests, and review results and
+                      completion reports.</small
+                    >
+                  </li>
                 </ul>
-                <p>In this guest preview, attach a PDF or Word document and select <strong>Run task</strong> to generate up to 5 stories and 10 manual test cases. Sign in to access the rest of the workflow.</p>
+                <p>
+                  In this guest preview, attach a PDF or Word document and select
+                  <strong>Run task</strong> to generate up to 5 stories and 10 manual test cases.
+                  Sign in to access the rest of the workflow.
+                </p>
               </section>
               <section class="agent-route-card" aria-labelledby="agent-workflow-title">
                 <div class="agent-route-heading">
@@ -1132,15 +1419,56 @@
                 </div>
                 <p class="agent-route-orchestrator">Available actions</p>
                 <p id="agent-workflow-summary" aria-live="polite"></p>
-                <ul id="agent-workflow-actions" class="agent-route-actions" aria-label="Available workflow actions">
-                  <li><a href="#description">Describe a task</a><small>Choose an AI provider and select Run task to use the current source.</small></li>
-                  <li data-permission="business_analysis"><a href="/?view=brd-validation">Review BRD</a><small>Open BRD validation and start the review when you’re ready.</small></li>
-                  <li><a href="/?view=stories">Create stories</a><small>Open Stories to generate and review user stories and acceptance criteria.</small></li>
+                <ul
+                  id="agent-workflow-actions"
+                  class="agent-route-actions"
+                  aria-label="Available workflow actions"
+                >
+                  <li>
+                    <a href="#description">Describe a task</a
+                    ><small
+                      >Choose an AI provider and select Run task to use the current source.</small
+                    >
+                  </li>
+                  <li data-permission="business_analysis">
+                    <a href="/?view=brd-validation">Review BRD</a
+                    ><small>Open BRD validation and start the review when you’re ready.</small>
+                  </li>
+                  <li>
+                    <a href="/?view=stories">Create stories</a
+                    ><small
+                      >Open Stories to generate and review user stories and acceptance
+                      criteria.</small
+                    >
+                  </li>
                 </ul>
-                <ul id="brd-workflow-actions" class="agent-route-actions" aria-label="Available BRD validation actions" hidden>
-                  <li><a href="/">Edit requirements</a><small>Attach or update the source and choose the AI provider in Requirements.</small></li>
-                  <li><a href="#ba-review">Review BRD</a><small>Start the review, then read the readiness assessment, gaps and questions for the business owner.</small></li>
-                  <li><a href="#approved-source-check">Check approved-source alignment</a><small>Compare the requirements with approved business rules. Resolve open findings before continuing to Stories.</small></li>
+                <ul
+                  id="brd-workflow-actions"
+                  class="agent-route-actions"
+                  aria-label="Available BRD validation actions"
+                  hidden
+                >
+                  <li>
+                    <a href="/">Edit requirements</a
+                    ><small
+                      >Attach or update the source and choose the AI provider in
+                      Requirements.</small
+                    >
+                  </li>
+                  <li>
+                    <a href="#ba-review">Review BRD</a
+                    ><small
+                      >Start the review, then read the readiness assessment, gaps and questions for
+                      the business owner.</small
+                    >
+                  </li>
+                  <li>
+                    <a href="#approved-source-check">Check approved-source alignment</a
+                    ><small
+                      >Compare the requirements with approved business rules. Resolve open findings
+                      before continuing to Stories.</small
+                    >
+                  </li>
                 </ul>
                 <ol id="agent-workflow-steps" aria-label="Current agent activity" hidden></ol>
               </section>
@@ -1149,9 +1477,7 @@
 
           <details data-quality-view="requirements" class="runtime-disclosure">
             <summary>
-              <span
-                ><b>Runtime and agent diagnostics</b
-                ></span
+              <span><b>Runtime and agent diagnostics</b></span
               ><span class="summary-icon">＋</span>
             </summary>
             <div class="runtime-panel" aria-labelledby="runtime-title">
@@ -1224,12 +1550,32 @@
                 <h2 id="feature"></h2>
                 <div class="summary" id="summary"></div>
               </div>
-              <span class="review-badge" id="review-state">Review required</span>
+              <span class="review-badge" id="review-state" role="status">Review required</span>
             </div>
             <p class="case-hierarchy-help">
               Business scenarios group a journey or capability. Each test case checks one specific
               condition and expected outcome. Automation cases include their BDD steps.
             </p>
+            <div class="case-finder" role="search" aria-label="Find test cases">
+              <input
+                type="search"
+                id="case-search"
+                aria-label="Search test cases"
+                placeholder="Search ID, title or scenario"
+                aria-controls="cases"
+              />
+              <select id="case-filter" aria-label="Filter test cases" aria-controls="cases">
+                <option value="all">All cases</option>
+                <option value="selected">Selected</option>
+                <option value="unselected">Not selected</option>
+                <option value="draft">With review comments</option>
+                <option value="pending">Awaiting approval</option>
+              </select>
+              <button type="button" class="quiet-button" id="clear-case-filter" hidden>
+                Show all
+              </button>
+              <span id="case-selection-count" role="status"></span>
+            </div>
             <div class="result-actions">
               <div class="selection-actions">
                 <button id="select-all" class="quiet-button">Select all</button
@@ -1251,6 +1597,16 @@
                       <option value="javascript">JavaScript · Cucumber</option>
                       <option value="typescript">TypeScript · Cucumber</option>
                       <option value="ruby">Ruby · Cucumber</option>
+                      <option value="playwright-csharp" data-language="C#">C# · Playwright</option>
+                      <option value="playwright-java" data-language="Java">
+                        Java · Playwright
+                      </option>
+                      <option value="playwright-typescript" data-language="TypeScript">
+                        TypeScript · Playwright
+                      </option>
+                      <option value="playwright-javascript" data-language="JavaScript">
+                        JavaScript · Playwright
+                      </option>
                     </select>
                     <span aria-hidden="true">▾</span>
                   </div>
@@ -1345,6 +1701,10 @@
             </div>
             <div class="acceptance-receipt hidden" id="acceptance-receipt" aria-live="polite"></div>
 
+            <p id="approval-feedback" role="alert" hidden></p>
+            <p id="case-no-match" hidden>
+              No matching test cases. Try another search or choose Show all.
+            </p>
             <div class="cases" id="cases"></div>
             <section
               class="step-definitions hidden"
@@ -1408,26 +1768,70 @@
           </section>
         </div>
         <div data-workspace-page="/auto-finance-guide" hidden>
-          <iframe id="auto-finance-guide-frame" title="UK auto finance domain guide"
-            loading="lazy"></iframe>
+          <iframe
+            id="auto-finance-guide-frame"
+            title="UK auto finance domain guide"
+            loading="lazy"
+          ></iframe>
         </div>
         <div data-workspace-page="/automation" hidden>
           <section class="stage-panel" id="automation-workspace" aria-labelledby="automation-title">
             <div class="panel-head"><h2 id="automation-title">Automation packs</h2></div>
-            <p id="automation-workspace-status" role="status">Create test cases to build, inspect and download automation files.</p>
-              <p><a href="/?view=execution">Continue to execution →</a></p>
+            <p id="automation-workspace-status" role="status">
+              Create test cases to build, inspect and download automation files.
+            </p>
+            <p><a href="/?view=execution">Continue to execution →</a></p>
             <div class="tools" id="automation-workspace-actions">
               <a class="button secondary" href="/?view=test-cases">Review test cases →</a>
-              <button class="secondary" type="button" data-suite-action="view-feature" data-automation-control disabled>View feature</button>
-              <button class="secondary" type="button" data-suite-action="generate-step-definitions" data-automation-control disabled>Generate bindings</button>
-              <button class="secondary" type="button" data-suite-action="view-csharp-pack" data-automation-control disabled>View automation pack</button>
-              <button class="secondary" type="button" data-suite-action="download-csharp-pack" data-automation-control disabled>Download automation pack</button>
-              <button class="primary" type="button" data-suite-action="open-script-pack" disabled>Build test scripts</button>
+              <button
+                class="secondary"
+                type="button"
+                data-suite-action="view-feature"
+                data-automation-control
+                disabled
+              >
+                View feature
+              </button>
+              <button
+                class="secondary"
+                type="button"
+                data-suite-action="generate-step-definitions"
+                data-automation-control
+                disabled
+              >
+                Generate bindings
+              </button>
+              <button
+                class="secondary"
+                type="button"
+                data-suite-action="view-csharp-pack"
+                data-automation-control
+                disabled
+              >
+                View automation pack
+              </button>
+              <button
+                class="secondary"
+                type="button"
+                data-suite-action="download-csharp-pack"
+                data-automation-control
+                disabled
+              >
+                Download automation pack
+              </button>
+              <button class="primary" type="button" data-suite-action="open-script-pack" disabled>
+                Build test scripts
+              </button>
             </div>
             <section id="generated-pack-configuration" hidden aria-label="Generated pack settings">
-              <p>These settings describe the generated pack and are locked. Start a new generation to change them.</p>
+              <p>
+                These settings describe the generated pack and are locked. Start a new generation to
+                change them.
+              </p>
               <div class="pack-configuration-grid">
-                <label>Test framework<select id="generated-pack-framework" disabled></select></label>
+                <label
+                  >Test framework<select id="generated-pack-framework" disabled></select
+                ></label>
                 <label>Browser automation<select id="generated-pack-tool" disabled></select></label>
                 <label>Design pattern<select id="generated-pack-pattern" disabled></select></label>
                 <label>Target runtime<select id="generated-pack-runtime" disabled></select></label>
@@ -1560,10 +1964,21 @@
                     Export history · CSV
                   </button>
                   <button id="refresh-dashboard" class="secondary" type="button">↻ Refresh</button
-                  ><button id="run-repository-bdd" data-permission="automation" class="primary" type="button">
+                  ><button
+                    id="run-repository-bdd"
+                    data-permission="automation"
+                    class="primary"
+                    type="button"
+                  >
                     <span aria-hidden="true">▶</span> Run BDD tests
                   </button>
-                  <button id="cancel-repository-bdd" data-permission="automation" class="secondary" type="button" hidden>
+                  <button
+                    id="cancel-repository-bdd"
+                    data-permission="automation"
+                    class="secondary"
+                    type="button"
+                    hidden
+                  >
                     Stop run
                   </button>
                 </div>
@@ -2085,27 +2500,85 @@
         </div>
       </div>
     </dialog>
-    <section id="background-run-tray" class="background-run-tray" aria-labelledby="background-run-title" hidden>
+    <section
+      id="background-run-tray"
+      class="background-run-tray"
+      aria-labelledby="background-run-title"
+      hidden
+    >
       <div class="background-run-heading">
-        <span id="background-run-symbol" class="background-run-symbol" aria-hidden="true" hidden></span>
-        <div><h2 id="background-run-title">Generation progress</h2><p id="background-run-summary" class="background-run-summary" role="status"></p></div>
-        <span id="background-run-percent" class="background-run-percent" role="progressbar" aria-label="Operation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>0%</span>
+        <span
+          id="background-run-symbol"
+          class="background-run-symbol"
+          aria-hidden="true"
+          hidden
+        ></span>
+        <div>
+          <h2 id="background-run-title">Generation progress</h2>
+          <p id="background-run-summary" class="background-run-summary" role="status"></p>
+        </div>
+        <span
+          id="background-run-percent"
+          class="background-run-percent"
+          role="progressbar"
+          aria-label="Operation progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          hidden
+          >0%</span
+        >
         <div class="background-run-actions">
           <span id="background-run-time" class="background-run-time">00:00 elapsed</span>
-          <button class="secondary background-run-open" id="reopen-generation" type="button">Open</button>
-          <button class="secondary background-run-dismiss" id="dismiss-generation-progress" type="button" aria-label="Dismiss generation progress" hidden>×</button>
+          <button class="secondary background-run-open" id="reopen-generation" type="button">
+            Open
+          </button>
+          <button
+            class="secondary background-run-dismiss"
+            id="dismiss-generation-progress"
+            type="button"
+            aria-label="Dismiss generation progress"
+            hidden
+          >
+            ×
+          </button>
         </div>
       </div>
       <div id="background-run-body" class="background-run-body"></div>
     </section>
-    <section id="pack-run-tray" class="background-run-tray" data-compact="true" aria-labelledby="pack-run-title" hidden>
+    <section
+      id="pack-run-tray"
+      class="background-run-tray"
+      data-compact="true"
+      aria-labelledby="pack-run-title"
+      hidden
+    >
       <div class="background-run-heading">
         <span class="background-run-symbol" aria-hidden="true"></span>
         <div><h2 id="pack-run-title">Automation pack</h2></div>
-        <span id="pack-run-percent" class="background-run-percent" role="progressbar" aria-label="Completed automation pack stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</span>
+        <span
+          id="pack-run-percent"
+          class="background-run-percent"
+          role="progressbar"
+          aria-label="Completed automation pack stages"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          >0%</span
+        >
         <div class="background-run-actions">
-          <button class="secondary background-run-open" id="reopen-pack-generation" type="button">Open</button>
-          <button class="secondary background-run-dismiss" id="dismiss-pack-progress" type="button" aria-label="Dismiss automation pack progress" hidden>×</button>
+          <button class="secondary background-run-open" id="reopen-pack-generation" type="button">
+            Open
+          </button>
+          <button
+            class="secondary background-run-dismiss"
+            id="dismiss-pack-progress"
+            type="button"
+            aria-label="Dismiss automation pack progress"
+            hidden
+          >
+            ×
+          </button>
         </div>
       </div>
     </section>
@@ -2119,78 +2592,105 @@
     >
       <div class="generation-dialog">
         <header class="operation-dialog-header">
-        <span class="operation-dialog-eyebrow">Workflow activity</span>
-        <div class="generation-orbit" aria-hidden="true">
-          <span></span><span></span><span></span><b>✦</b>
-        </div>
-        <span class="section-kicker" id="generation-agent-label">DecisionAgent is working</span>
-        <h2 id="generation-overlay-title">Generating test cases</h2>
-        <p id="generation-overlay-message">
-          The specialist agents are designing and validating your coverage.
-        </p>
+          <span class="operation-dialog-eyebrow">Workflow activity</span>
+          <div class="generation-orbit" aria-hidden="true">
+            <span></span><span></span><span></span><b>✦</b>
+          </div>
+          <span class="section-kicker" id="generation-agent-label">DecisionAgent is working</span>
+          <h2 id="generation-overlay-title">Generating test cases</h2>
+          <p id="generation-overlay-message">
+            The specialist agents are designing and validating your coverage.
+          </p>
         </header>
         <div class="operation-dialog-body">
-        <dl class="generation-overview" aria-label="Operation overview">
-          <div><dt>Operation</dt><dd id="generation-overview-status">Preparing</dd></div>
-          <div><dt>Result</dt><dd id="generation-overview-output">Not available yet</dd></div>
-          <div><dt>Checks</dt><dd id="generation-overview-validation">Not reported yet</dd></div>
-        </dl>
-        <p id="generation-service-caption" class="generation-service-caption">Checking the selected generation service…</p>
-        <p id="generation-next-step" class="generation-next-step" role="status">Keep this page open, or continue in the background.</p>
-        <div class="generation-agent-pulse" aria-label="Generation stages">
-          <span>Analyze</span><span>Design</span><span>Validate</span>
-        </div>
-        <div id="generation-progress-slot">
-        <section
-          id="generation-progress-panel"
-          class="generation-background-process"
-          aria-labelledby="generation-background-title"
-        >
-          <div>
-            <h3 id="generation-background-title">Current activity</h3>
-            <span id="generation-background-state">STARTING</span>
+          <dl class="generation-overview" aria-label="Operation overview">
+            <div>
+              <dt>Operation</dt>
+              <dd id="generation-overview-status">Preparing</dd>
+            </div>
+            <div>
+              <dt>Result</dt>
+              <dd id="generation-overview-output">Not available yet</dd>
+            </div>
+            <div>
+              <dt>Checks</dt>
+              <dd id="generation-overview-validation">Not reported yet</dd>
+            </div>
+          </dl>
+          <p id="generation-service-caption" class="generation-service-caption">
+            Checking the selected generation service…
+          </p>
+          <p id="generation-next-step" class="generation-next-step" role="status">
+            Keep this page open, or continue in the background.
+          </p>
+          <div class="generation-agent-pulse" aria-label="Generation stages">
+            <span>Analyze</span><span>Design</span><span>Validate</span>
           </div>
-          <div class="generation-current-activity" role="status">
-            <strong id="generation-current-agent">Preparing request</strong>
-            <p id="generation-current-activity">Waiting for backend activity.</p>
-            <small id="generation-feed-health">Connecting to backend activity…</small>
-            <a id="generation-activity-log" href="/logs" target="_blank" rel="noopener">Detailed activity logs ↗</a>
+          <div id="generation-progress-slot">
+            <section
+              id="generation-progress-panel"
+              class="generation-background-process"
+              aria-labelledby="generation-background-title"
+            >
+              <div>
+                <h3 id="generation-background-title">Current activity</h3>
+                <span id="generation-background-state">STARTING</span>
+              </div>
+              <div class="generation-current-activity" role="status">
+                <strong id="generation-current-agent">Preparing request</strong>
+                <p id="generation-current-activity">Waiting for backend activity.</p>
+                <small id="generation-feed-health">Connecting to backend activity…</small>
+                <a id="generation-activity-log" href="/logs" target="_blank" rel="noopener"
+                  >Detailed activity logs ↗</a
+                >
+              </div>
+              <details class="generation-activity-details">
+                <summary>
+                  Activity timeline <span id="generation-activity-count">0 updates</span>
+                </summary>
+                <ol id="generation-background-events" aria-live="polite">
+                  <li class="empty-event">
+                    Preparing the request; agent updates will appear here.
+                  </li>
+                </ol>
+              </details>
+            </section>
           </div>
-          <details class="generation-activity-details"><summary>Activity timeline <span id="generation-activity-count">0 updates</span></summary>
-          <ol id="generation-background-events" aria-live="polite">
-            <li class="empty-event">Preparing the request; agent updates will appear here.</li>
-          </ol>
+          <details class="generation-validation" aria-labelledby="generation-validation-title">
+            <summary id="generation-validation-title">Checks &amp; source references</summary>
+            <div id="generation-validation-evidence" aria-live="polite">
+              <p>Waiting for validation evidence. No checks have been reported yet.</p>
+            </div>
           </details>
-        </section>
-        </div>
-        <details class="generation-validation" aria-labelledby="generation-validation-title">
-          <summary id="generation-validation-title">Checks &amp; source references</summary>
-          <div id="generation-validation-evidence" aria-live="polite">
-            <p>Waiting for validation evidence. No checks have been reported yet.</p>
-          </div>
-        </details>
-        <details class="generation-request-details"><summary>Provider &amp; request details</summary>
-        <dl class="generation-llm-details" aria-label="Active LLM details">
-          <div>
-            <dt>Provider</dt>
-            <dd id="generation-llm-provider">Detecting…</dd>
-          </div>
-          <div>
-            <dt>Model</dt>
-            <dd id="generation-llm-model">Detecting…</dd>
-          </div>
-          <div>
-            <dt>Authentication</dt>
-            <dd id="generation-llm-auth">Detecting…</dd>
-          </div>
-        </dl>
-        <p class="generation-reference">Reference ID: <code id="generation-request-reference">Not assigned yet</code></p>
-        </details>
-        <p class="generation-trust-note">A finished operation does not grant business approval or prove that tests were executed.</p>
+          <details class="generation-request-details">
+            <summary>Provider &amp; request details</summary>
+            <dl class="generation-llm-details" aria-label="Active LLM details">
+              <div>
+                <dt>Provider</dt>
+                <dd id="generation-llm-provider">Detecting…</dd>
+              </div>
+              <div>
+                <dt>Model</dt>
+                <dd id="generation-llm-model">Detecting…</dd>
+              </div>
+              <div>
+                <dt>Authentication</dt>
+                <dd id="generation-llm-auth">Detecting…</dd>
+              </div>
+            </dl>
+            <p class="generation-reference">
+              Reference ID: <code id="generation-request-reference">Not assigned yet</code>
+            </p>
+          </details>
+          <p class="generation-trust-note">
+            A finished operation does not grant business approval or prove that tests were executed.
+          </p>
         </div>
         <div class="generation-progress"><span class="generation-progress-bar"></span></div>
         <div class="generation-dialog-footer">
-          <button id="generation-view-result" class="primary" type="button" hidden>View result →</button>
+          <button id="generation-view-result" class="primary" type="button" hidden>
+            View result →
+          </button>
           <span id="generation-overlay-time">00:00 elapsed</span
           ><button
             class="secondary generation-action-button generation-action-button--background"
@@ -2334,16 +2834,60 @@
               required
           /></label>
         </div>
-        <details id="script-performance-budgets"><summary>Performance workload and acceptance budgets</summary>
-          <p class="field-help">Supply your organisation's approved budgets. Percentile limits are optional until agreed. API duration mode overrides iterations. Browser runs support up to 50 users.</p>
+        <details id="script-performance-budgets">
+          <summary>Performance workload and acceptance budgets</summary>
+          <p class="field-help">
+            Supply your organisation's approved budgets. Percentile limits are optional until
+            agreed. API duration mode overrides iterations. Browser runs support up to 50 users.
+          </p>
           <div class="script-load-settings">
-            <label>Pacing / think time (ms)<input id="script-think-time" type="number" value="0" min="0" max="3600000" /></label>
-            <label>Warm-up excluded (seconds)<input id="script-warmup" type="number" value="0" min="0" max="86400" /></label>
-            <label>API duration (seconds; 0 = iterations)<input id="script-duration" type="number" value="0" min="0" max="86400" /></label>
-            <label>p95 budget (ms)<input id="script-p95" type="number" min="1" max="3600000" /></label>
-            <label>p99 budget (ms)<input id="script-p99" type="number" min="1" max="3600000" /></label>
-            <label>Maximum error rate (%)<input id="script-error-rate" type="number" value="0" min="0" max="100" step="0.01" /></label>
-            <label>Minimum measured samples per case<input id="script-min-samples" type="number" value="1" min="1" max="10000000" /></label>
+            <label
+              >Pacing / think time (ms)<input
+                id="script-think-time"
+                type="number"
+                value="0"
+                min="0"
+                max="3600000"
+            /></label>
+            <label
+              >Warm-up excluded (seconds)<input
+                id="script-warmup"
+                type="number"
+                value="0"
+                min="0"
+                max="86400"
+            /></label>
+            <label
+              >API duration (seconds; 0 = iterations)<input
+                id="script-duration"
+                type="number"
+                value="0"
+                min="0"
+                max="86400"
+            /></label>
+            <label
+              >p95 budget (ms)<input id="script-p95" type="number" min="1" max="3600000"
+            /></label>
+            <label
+              >p99 budget (ms)<input id="script-p99" type="number" min="1" max="3600000"
+            /></label>
+            <label
+              >Maximum error rate (%)<input
+                id="script-error-rate"
+                type="number"
+                value="0"
+                min="0"
+                max="100"
+                step="0.01"
+            /></label>
+            <label
+              >Minimum measured samples per case<input
+                id="script-min-samples"
+                type="number"
+                value="1"
+                min="1"
+                max="10000000"
+            /></label>
           </div>
         </details>
         <p id="script-pack-help"></p>
@@ -2366,26 +2910,32 @@
     <script src="/static/scripts/workflow-stages.js?v=role-workflows" defer></script>
     <script src="/static/scripts/operation-progress.js?v=20261013-indeterminate" defer></script>
     <script src="/static/scripts/guest.js?v=guest-requirements-layout" defer></script>
-    <script src="/static/scripts/workspace-pages.js?v=brd-review-layout" defer></script>
+    <script src="/static/scripts/workspace-pages.js?v=scenario-controls" defer></script>
     <script src="/static/scripts/navigation.js?v=20261115-system-knowledge" defer></script>
-    <script src="/static/scripts/theme.js?v=20261128-settings-theme" defer></script>
-    <script src="/static/scripts/help-chat.js?v=progress-clearance" defer></script>
+    <script src="/static/scripts/theme.js?v=autofinancequality" defer></script>
+    <script src="/static/scripts/help-chat.js?v=autofinancequality" defer></script>
     <script src="/static/scripts/auth.js?v=20261126-signout" defer></script>
-    <script src="/static/scripts/index.js?v=guest-requirements-layout" defer></script>
-    <script src="/static/scripts/suite-review.js?v=20261013-popup-overview" defer></script>
-    <script src="/static/scripts/usage-dashboard.js?v=20261009-automation-alignment-20260919" defer></script>
+    <script src="/static/scripts/index.js?v=scenario-controls" defer></script>
+    <script src="/static/scripts/suite-review.js?v=20261212-review" defer></script>
+    <script
+      src="/static/scripts/usage-dashboard.js?v=20261009-automation-alignment-20260919"
+      defer
+    ></script>
     <script src="/static/scripts/execution-failures.js?v=20260922" defer></script>
     <script src="/static/scripts/dashboard.js?v=20260927-privacy" defer></script>
     <script src="/static/scripts/execution-logs.js?v=20260927-privacy" defer></script>
     <script src="/static/scripts/stlc-report.js?v=20261129-stlc" defer></script>
-    <script src="/static/scripts/suite-files.js?v=20261112-automation-pack-handoff" defer></script>
+    <script src="/static/scripts/suite-files.js?v=scenario-controls" defer></script>
     <script src="/static/scripts/script-packs.js?v=20261013-performance-reporting" defer></script>
     <script src="/static/scripts/brd-pdf.js?v=20260922-readable-pdf" defer></script>
     <script src="/static/scripts/knowledge-markdown.js?v=20261013" defer></script>
-    <script src="/static/scripts/workflow.js?v=test-plan-points" defer></script>
+    <script src="/static/scripts/workflow.js?v=20261212-review" defer></script>
     <script src="/static/scripts/test-completion.js?v=20261129" defer></script>
     <script src="/static/scripts/finance-explorer.js?v=20261129-requirements-shell" defer></script>
-    <script src="/static/scripts/project-dashboard.js?v=20261013-approved-history-v2" defer></script>
+    <script
+      src="/static/scripts/project-dashboard.js?v=20261013-approved-history-v2"
+      defer
+    ></script>
     <script src="/static/scripts/finance-selection.js?v=20261129-domain-neutral" defer></script>
     <script src="/static/scripts/workflow-navigation.js?v=20261013-sidebar-only" defer></script>
     <script src="/static/scripts/role-access.js?v=guest-test-cases" defer></script>

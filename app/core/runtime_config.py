@@ -9,6 +9,7 @@ DEFAULT_RUNTIME_CONFIG_PATH = Path(__file__).resolve().parents[2] / "workspace/r
 _SECRET_FIELDS = frozenset(
     {
         "api_auth_token",
+        "metrics_token",
         "app_password",
         "session_secret",
         "api_bearer_token",

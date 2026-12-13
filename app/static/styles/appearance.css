@@ -42,7 +42,15 @@
   color: var(--on-primary);
 }
 
-:root[data-custom-background] :is(button.primary, .workflow-step.active span, .workflow-card > span, .rule-attachment-trigger:hover, .suite-jira[open] > summary, .preview-logo) {
+:root[data-custom-background]
+  :is(
+    button.primary,
+    .workflow-step.active span,
+    .workflow-card > span,
+    .rule-attachment-trigger:hover,
+    .suite-jira[open] > summary,
+    .preview-logo
+  ) {
   background: var(--primary);
   color: var(--on-primary);
 }

@@ -212,7 +212,7 @@ class AgentRuntime:
         )
         try:
             await runner.invoke(
-                instructions=load_agent_instructions("testpilot-coordinator"),
+                instructions=load_agent_instructions("autofinancequality-coordinator"),
                 prompt="REQUEST ENVELOPE\n" + request.model_dump_json(),
                 timeout_error=(
                     "The coordinator agent timed out while waiting for its governed tools."

@@ -7,9 +7,12 @@ public static class GenerationRequestBuilder
 {
     public static HttpRequestMessage Build(string description, bool authenticated)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, "/api/generate")
+        var fixture = RoleAccessFixtureUtility.Read("automation");
+        var target = fixture.AllowedBody.GetProperty("generation_target").GetString()
+            ?? throw new InvalidOperationException("Missing automation generation target.");
+        var request = new HttpRequestMessage(HttpMethod.Post, fixture.AllowedPath)
         {
-            Content = JsonContent.Create(new GenerationRequestModel(description))
+            Content = JsonContent.Create(new GenerationRequestModel(description, target))
         };
         if (authenticated)
             AuthenticationUtility.Apply(request);

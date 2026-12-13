@@ -189,7 +189,14 @@
       const active = data.active.filter((item) => item.operation === "repository_checks");
       timeoutSeconds =
         Number(data.timeout_seconds) > 0 ? Number(data.timeout_seconds) : timeoutSeconds;
+      const previous = activeRequestId;
       activeRequestId = active[0]?.request_id || null;
+      if (!running && previous && !activeRequestId) {
+        const finished = runs.find((item) => item.request_id === previous);
+        $("bdd-run-status").textContent = finished
+          ? `BDD execution ${finished.status}. ${finished.details?.error || ""}`
+          : "No active BDD run. Check history for recorded results.";
+      }
       $("cancel-repository-bdd").hidden = !(
         localRequestId ||
         (activeRequestId && activeRequestId !== "-")
@@ -218,10 +225,10 @@
   window.runRepositoryBdd = async () => {
     if (running) return;
     running = true;
-    localRequestId = crypto.randomUUID();
+    localRequestId = null;
     const controller = new AbortController();
-    const watchdog = setTimeout(() => controller.abort(), (timeoutSeconds + 15) * 1000);
-    $("cancel-repository-bdd").hidden = false;
+    const watchdog = setTimeout(() => controller.abort(), (timeoutSeconds + 75) * 1000);
+    $("cancel-repository-bdd").hidden = true;
     $("cancel-repository-bdd").disabled = false;
     $("run-repository-bdd").innerHTML = '<span aria-hidden="true">◌</span> Running…';
     $("dashboard-progress").innerHTML = '<span class="bdd-live busy">Execution in progress</span>';
@@ -232,13 +239,38 @@
     if (progressLink) progressLink.click();
     try {
       const response = await api(
-        "/api/automation/run",
+        "/api/automation/run?background=true",
         {},
-        { requestId: localRequestId, signal: controller.signal },
+        { requestId: crypto.randomUUID(), signal: controller.signal },
       );
-      const report = await response.json();
+      let report = await response.json();
+      if (response.status === 202) {
+        localRequestId = report.id;
+        $("cancel-repository-bdd").hidden = false;
+        $("bdd-run-status").textContent = "Queued for the automation worker…";
+        while (true) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          const status = await fetch(`/api/automation/runs/${encodeURIComponent(localRequestId)}`, {
+            signal: controller.signal,
+          });
+          if (!status.ok) throw await responseError(status);
+          const job = await status.json();
+          if (!["queued", "running", "stopping"].includes(job.status)) {
+            report = { ...job.result, status: job.status };
+            break;
+          }
+          $("bdd-run-status").textContent = job.progress || job.status;
+        }
+      }
+      const evidence =
+        report.report_error ||
+        (report.report_id
+          ? "Allure report ready to download."
+          : report.passed != null
+            ? "Results recorded; no Allure report available."
+            : "");
       $("bdd-run-status").textContent =
-        `BDD execution ${report.status}. ${report.error || ""} ${report.report_error || (report.report_id ? "Allure report ready to download." : "Results recorded; no Allure report available.")}`;
+        `BDD execution ${report.status}. ${report.error || ""} ${evidence}`;
       selectedId = null;
     } catch (error) {
       $("bdd-run-status").textContent = controller.signal.aborted
@@ -262,7 +294,7 @@
     $("bdd-run-status").textContent = "Stopping BDD execution and cleaning up runner processes…";
     try {
       const response = await api(
-        `/api/generation/${encodeURIComponent(requestId)}/cancel`,
+        `/api/automation/runs/${encodeURIComponent(requestId)}/cancel`,
         {},
         {
           requestId: crypto.randomUUID(),

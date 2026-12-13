@@ -125,4 +125,6 @@
   }
 }
 
-#open-script-pack[hidden] { display: none !important; }
+#open-script-pack[hidden] {
+  display: none !important;
+}

@@ -21,6 +21,24 @@ public sealed class BrowserService : IAsyncDisposable
         });
         var page = await browser.NewPageAsync();
         Page = page;
+        var session = ConfigurationUtility.GetValue("API_SESSION_COOKIE");
+        if (!string.IsNullOrEmpty(session))
+        {
+            var parts = session.Split('=', 2);
+            Assert.That(parts, Has.Length.EqualTo(2), "Invalid BDD session cookie.");
+            await page.Context.AddCookiesAsync(new[]
+            {
+                new Cookie
+                {
+                    Name = parts[0],
+                    Value = parts[1],
+                    Url = BaseUrl,
+                    HttpOnly = true,
+                    Secure = new Uri(BaseUrl).Scheme == Uri.UriSchemeHttps,
+                    SameSite = SameSiteAttribute.Strict
+                }
+            });
+        }
         await page.GotoAsync(BaseUrl, new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
         if (page.Url.EndsWith("/login", StringComparison.OrdinalIgnoreCase))
         {

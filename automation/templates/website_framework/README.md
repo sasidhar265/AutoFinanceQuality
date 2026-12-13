@@ -12,11 +12,11 @@ browser, explicit waits, deterministic fixture data and cleanup.
 
 ## Where the tests are
 
-| Suite | Feature | NUnit category | Scope |
-| --- | --- | --- | --- |
-| Smoke | Features/Smoke/Smoke.feature | Smoke | Public page availability and published titles |
-| Sanity | Features/Sanity/Sanity.feature | Sanity | Published navigation, appearance selection and document readiness |
-| Regression | Features/Regression/Regression.feature | Regression | Published headings, controls, dropdown options and page contracts |
+| Suite      | Feature                                | NUnit category | Scope                                                             |
+| ---------- | -------------------------------------- | -------------- | ----------------------------------------------------------------- |
+| Smoke      | Features/Smoke/Smoke.feature           | Smoke          | Public page availability and published titles                     |
+| Sanity     | Features/Sanity/Sanity.feature         | Sanity         | Published navigation, appearance selection and document readiness |
+| Regression | Features/Regression/Regression.feature | Regression     | Published headings, controls, dropdown options and page contracts |
 
 Input/CaseData.Json contains the actual scenario IDs, names, categories, expectations and
 page references. Input/PageObjects.Json maps concrete page classes to discovered URLs.
@@ -55,7 +55,7 @@ The framework does not bypass TLS validation and does not automatically retry fa
 
 ## Extend with approved journeys
 
-Add page-specific actions to Pages/*Page.cs, shared controls to Pages/Components, and
+Add page-specific actions to Pages/\*Page.cs, shared controls to Pages/Components, and
 business assertions to Services. Add executable scenarios to the appropriate feature and
 CaseData entries with approved input. Keep bindings reusable. Builders is available for
 approved request/form construction and is intentionally unused by this public-page pack.
@@ -63,7 +63,6 @@ Do not invent selectors, credentials or successful business outcomes. Authentica
 state-changing journeys need their requirements, test accounts and approved target environment.
 
 Selenium page-object guidance: https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/
-
 
 ## PageFactory dependency
 

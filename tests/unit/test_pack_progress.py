@@ -124,6 +124,14 @@ def test_install_updates_configured_project_and_preserves_existing_files(tmp_pat
             ArtifactFile(path="Reqnroll/Automation.runsettings", content="<RunSettings />"),
         ],
     )
+    original = project.read_bytes()
+    production = Settings(
+        environment="production", api_auth_token="t" * 32, automation_project_path=project
+    )
+    assert workspace_routes.install_pack_files(artifact, production) == []
+    assert project.read_bytes() == original
+    assert not (root / ".automation-build-required").exists()
+    assert not (root / "Reqnroll").exists()
     installed = workspace_routes.install_pack_files(
         artifact, Settings(_env_file=None, automation_project_path=project)
     )

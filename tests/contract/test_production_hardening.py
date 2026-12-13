@@ -201,3 +201,19 @@ def test_liveness_and_readiness_are_separate() -> None:
     assert ready.status_code == 200
     assert ready.json()["ready"] is True
     assert ready.json()["upstream_copilot_checked"] is False
+
+
+def test_production_health_limits_public_details_and_disables_caching():
+    from app.core.config import get_settings
+
+    settings = Settings(environment="production", api_auth_token="t" * 32)
+    app.dependency_overrides[get_settings] = lambda: settings
+    try:
+        client = TestClient(app)
+        public = client.get("/api/health")
+        authorized = client.get("/api/health", headers={"Authorization": "Bearer " + "t" * 32})
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+    assert public.json() == {"ok": True, "execution_host": "local-fastapi-uvicorn"}
+    assert authorized.json()["agent_profile"] == settings.agent_profile
+    assert public.headers["cache-control"] == authorized.headers["cache-control"] == "no-store"

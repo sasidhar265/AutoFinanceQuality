@@ -1,7 +1,7 @@
 # Agent profiles
 
 Profiles customize the shared Markdown agents for a team, product, or project without changing
-Python. Copy `testpilot/` to a lowercase profile name, edit `profile.md`, and optionally add files
+Python. Copy `autofinancequality/` to a lowercase profile name, edit `profile.md`, and optionally add files
 named after a base agent, such as `manual-test-generator.md`, `automation-test-generator.md`, or
 `quality-gate.md`. Select it with `AGENT_PROFILE=<directory-name>`.
 

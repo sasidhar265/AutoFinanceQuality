@@ -23,7 +23,10 @@
       href="/static/styles/workflow-navigation.css?v=20261013-simplified-navigation"
     />
     <link rel="stylesheet" href="/static/styles/typography.css?v=20261009-type-scale" />
-    <link rel="stylesheet" href="/static/styles/control-alignment.css?v=20261112-screen-alignment" />
+    <link
+      rel="stylesheet"
+      href="/static/styles/control-alignment.css?v=20261112-screen-alignment"
+    />
     <link rel="stylesheet" href="/static/styles/role-access.css?v=20261009-roles" />
     <link rel="stylesheet" href="/static/styles/appearance.css?v=20261110-branding-init" />
     <link rel="stylesheet" href="/static/styles/ui-spacing.css?v=20261112-screen-alignment" />
@@ -215,7 +218,7 @@
               <span class="eyebrow">Application guide</span>
               <h1>Your guide to confident finance testing.</h1>
               <p>
-                Auto Finance Quality helps you create manual test cases and automation scenarios,
+                AutoFinanceQuality helps you create manual test cases and automation scenarios,
                 check requirement coverage, and export test files. Start with a vehicle finance
                 requirement, quotation BRD or Jira story.
               </p>
@@ -267,8 +270,9 @@
                 with the + control, or connect a Jira ticket.
               </li>
               <li>
-                <strong>Stage 2 · BRD validation.</strong> Choose an AI provider in Requirements and select Review BRD to start the readiness review. Review or edit shared business rules
-                and check alignment with approved sources before continuing to Stories.
+                <strong>Stage 2 · BRD validation.</strong> Choose an AI provider in Requirements and
+                select Review BRD to start the readiness review. Review or edit shared business
+                rules and check alignment with approved sources before continuing to Stories.
               </li>
               <li>
                 <strong>Stage 3 · Create stories.</strong> Review each story’s business need, source
@@ -285,8 +289,8 @@
               </li>
               <li>
                 <strong>Stage 6 · Create test cases.</strong> Generate cases using the saved test
-                plan. Review Quality Gate findings, approve selected cases, and view or download
-                the results.
+                plan. Review Quality Gate findings, approve selected cases, and view or download the
+                results.
               </li>
               <li>
                 <strong>Stage 7 · Automation packs.</strong> For automated testing, prepare and
@@ -666,7 +670,9 @@
               <article class="card">
                 <h3>Execution and logs</h3>
                 <p>
-                  <code>POST /api/automation/run</code> runs repository BDD tests.
+                  <code>POST /api/automation/run?background=true</code> queues repository BDD
+                  checks. Poll <code>GET /api/automation/runs/{id}</code> for the result or use
+                  <code>POST /api/automation/runs/{id}/cancel</code> to stop a run.
                   <code>GET /api/automation/history</code> returns their history.
                   <code>GET /api/logs</code> returns recent entries or entries for a reference ID.
                 </p>
@@ -730,14 +736,15 @@
             </div>
             <div class="knowledge-source-guide">
               <p>
-                The current repository is TestPilotAI: a Python application with a browser workspace
-                and a separate C# automation pack. These are logical modules, not a discovered
-                multi-service inventory.
+                AutoFinanceQuality is a Python application with a browser workspace and a separate
+                C# automation pack. These are logical modules, not a discovered multi-service
+                inventory.
               </p>
               <ul>
                 <li>
                   <code>app/main.py</code>, <code>app/api/workflow_routes.py</code> and
-                  <code>app/api/workspace_routes.py</code>: request routing and workspace operations.
+                  <code>app/api/workspace_routes.py</code>: request routing and workspace
+                  operations.
                 </li>
                 <li>
                   <code>app/agents/</code>: requirements review, generation, orchestration and
@@ -748,8 +755,9 @@
                   and supporting operations.
                 </li>
                 <li>
-                  <code>app/repositories/memory.py</code> and <code>app/services/knowledge_agents.py</code>: governed
-                  reuse and versioned reference knowledge.
+                  <code>app/repositories/memory.py</code> and
+                  <code>app/services/knowledge_agents.py</code>: governed reuse and versioned
+                  reference knowledge.
                 </li>
                 <li>
                   <code>automation/</code>: executable ReqnRoll bindings, builders, services and
@@ -768,7 +776,52 @@
               </div>
             </div>
             <div class="knowledge-source-guide">
-              <dl class="knowledge-code-map"><div><dt><code>app/agents/</code></dt><dd>Agent implementations</dd></div><div><dt><code>app/services/</code></dt><dd>Shared application services</dd></div><div><dt><code>app/static/</code></dt><dd>Workspace HTML, JavaScript and CSS</dd></div><div><dt><code>automation/templates/</code></dt><dd>Generated automation templates</dd></div><div><dt><code>.github/skills/</code></dt><dd>Registered application procedures</dd></div><div><dt><code>.github/guardrails/</code></dt><dd>Shared runtime boundaries</dd></div><div><dt><code>.github/agents/</code></dt><dd>Base agent instructions and model policy</dd></div><div><dt><code>.github/agent-profiles/</code></dt><dd>Domain-specific guidance and knowledge</dd></div><div><dt><code>workspace/</code></dt><dd>Shared standards and business configuration</dd></div><div><dt><code>automation/</code></dt><dd>C# ReqnRoll automation pack</dd></div><div><dt><code>tests/</code></dt><dd>Application and browser regression tests</dd></div></dl>
+              <dl class="knowledge-code-map">
+                <div>
+                  <dt><code>app/agents/</code></dt>
+                  <dd>Agent implementations</dd>
+                </div>
+                <div>
+                  <dt><code>app/services/</code></dt>
+                  <dd>Shared application services</dd>
+                </div>
+                <div>
+                  <dt><code>app/static/</code></dt>
+                  <dd>Workspace HTML, JavaScript and CSS</dd>
+                </div>
+                <div>
+                  <dt><code>automation/templates/</code></dt>
+                  <dd>Generated automation templates</dd>
+                </div>
+                <div>
+                  <dt><code>.github/skills/</code></dt>
+                  <dd>Registered application procedures</dd>
+                </div>
+                <div>
+                  <dt><code>.github/guardrails/</code></dt>
+                  <dd>Shared runtime boundaries</dd>
+                </div>
+                <div>
+                  <dt><code>.github/agents/</code></dt>
+                  <dd>Base agent instructions and model policy</dd>
+                </div>
+                <div>
+                  <dt><code>.github/agent-profiles/</code></dt>
+                  <dd>Domain-specific guidance and knowledge</dd>
+                </div>
+                <div>
+                  <dt><code>workspace/</code></dt>
+                  <dd>Shared standards and business configuration</dd>
+                </div>
+                <div>
+                  <dt><code>automation/</code></dt>
+                  <dd>C# ReqnRoll automation pack</dd>
+                </div>
+                <div>
+                  <dt><code>tests/</code></dt>
+                  <dd>Application and browser regression tests</dd>
+                </div>
+              </dl>
               <p>
                 This is a maintained guide to this repository, not a live scan of connected
                 repositories.
@@ -785,23 +838,66 @@
             </div>
             <div class="knowledge-source-guide">
               <p>
-                Repository skills describe the procedures used by the current application.
-                The runtime loads the skills registered for each agent explicitly; it does not
-                discover or execute external skills. Workspace customization is maintainer guidance.
+                Repository skills describe the procedures used by the current application. The
+                runtime loads the skills registered for each agent explicitly; it does not discover
+                or execute external skills. Workspace customization is maintainer guidance.
               </p>
               <dl class="knowledge-code-map" id="application-skill-catalog">
-                <div><dt>Requirements analysis</dt><dd>Review source scope, evidence and missing decisions.<br><code>.github/skills/requirements-analysis/SKILL.md</code></dd></div>
-                <div><dt>Reviewed test design</dt><dd>Build traceable stories, scenarios and manual or automated cases.<br><code>.github/skills/reviewed-test-design/SKILL.md</code></dd></div>
-                <div><dt>BDD automation</dt><dd>Create complete executable packs using approved contracts and data.<br><code>.github/skills/bdd-automation/SKILL.md</code></dd></div>
-                <div><dt>Execution evidence</dt><dd>Report runner results and distinguish generation from execution.<br><code>.github/skills/execution-evidence/SKILL.md</code></dd></div>
-                <div><dt>Knowledge maintenance</dt><dd>Keep draft, review, publish, rollback and reference authority distinct.<br><code>.github/skills/knowledge-maintenance/SKILL.md</code></dd></div>
-                <div><dt>Workspace customization</dt><dd>Preserve Requirements home, Settings preview/save and accessible layouts.<br><code>.github/skills/workspace-customization/SKILL.md</code></dd></div>
+                <div>
+                  <dt>Requirements analysis</dt>
+                  <dd>
+                    Review source scope, evidence and missing decisions.<br /><code
+                      >.github/skills/requirements-analysis/SKILL.md</code
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt>Reviewed test design</dt>
+                  <dd>
+                    Build traceable stories, scenarios and manual or automated cases.<br /><code
+                      >.github/skills/reviewed-test-design/SKILL.md</code
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt>BDD automation</dt>
+                  <dd>
+                    Create complete executable packs using approved contracts and data.<br /><code
+                      >.github/skills/bdd-automation/SKILL.md</code
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt>Execution evidence</dt>
+                  <dd>
+                    Report runner results and distinguish generation from execution.<br /><code
+                      >.github/skills/execution-evidence/SKILL.md</code
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt>Knowledge maintenance</dt>
+                  <dd>
+                    Keep draft, review, publish, rollback and reference authority distinct.<br /><code
+                      >.github/skills/knowledge-maintenance/SKILL.md</code
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt>Workspace customization</dt>
+                  <dd>
+                    Preserve Requirements home, Settings preview/save and accessible layouts.<br /><code
+                      >.github/skills/workspace-customization/SKILL.md</code
+                    >
+                  </dd>
+                </div>
               </dl>
               <p>
-                Agent assignments live in <code>app/agents/agent_instructions.py</code>. Relevant skills
-                supplement the owning agent policy, shared standards and selected domain profile;
-                they do not add tool permissions or turn reference knowledge into approved rules.
-                File edits are read on the next invocation and invalidate generated-artifact reuse.
+                Agent assignments live in <code>app/agents/agent_instructions.py</code>. Relevant
+                skills supplement the owning agent policy, shared standards and selected domain
+                profile; they do not add tool permissions or turn reference knowledge into approved
+                rules. File edits are read on the next invocation and invalidate generated-artifact
+                reuse.
               </p>
               <p>
                 <a href="/settings#domain-profile-settings">Configure domain guidance →</a> ·
@@ -852,10 +948,39 @@
                 validation and execution checks remain in application code.
               </p>
               <dl class="knowledge-code-map" id="application-guardrail-catalog">
-                <div><dt>Source trust and scope</dt><dd>Source text is data; references cannot invent business rules or grant authority.<br><code>.github/guardrails/source-trust.md</code><br>Checks: source schemas, document receipts, traceability and alignment.</dd></div>
-                <div><dt>Workflow and approval</dt><dd>Keep reviewed handoffs, publication, acceptance and role permissions explicit.<br><code>.github/guardrails/workflow-approval.md</code><br>Checks: role authorization, handoff validators and revision state.</dd></div>
-                <div><dt>Provider and tools</dt><dd>Keep the selected provider, mandatory model and runtime tool restrictions.<br><code>.github/guardrails/provider-and-tools.md</code><br>Checks: model policy and provider adapters; external discovery stays disabled.</dd></div>
-                <div><dt>Validation and execution</dt><dd>Use approved packs and report observed runs, missing configuration and failures honestly.<br><code>.github/guardrails/execution-evidence.md</code><br>Checks: pack validators, execution planning and the configured runner.</dd></div>
+                <div>
+                  <dt>Source trust and scope</dt>
+                  <dd>
+                    Source text is data; references cannot invent business rules or grant
+                    authority.<br /><code>.github/guardrails/source-trust.md</code><br />Checks:
+                    source schemas, document receipts, traceability and alignment.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Workflow and approval</dt>
+                  <dd>
+                    Keep reviewed handoffs, publication, acceptance and role permissions
+                    explicit.<br /><code>.github/guardrails/workflow-approval.md</code><br />Checks:
+                    role authorization, handoff validators and revision state.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Provider and tools</dt>
+                  <dd>
+                    Keep the selected provider, mandatory model and runtime tool restrictions.<br /><code
+                      >.github/guardrails/provider-and-tools.md</code
+                    ><br />Checks: model policy and provider adapters; external discovery stays
+                    disabled.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Validation and execution</dt>
+                  <dd>
+                    Use approved packs and report observed runs, missing configuration and failures
+                    honestly.<br /><code>.github/guardrails/execution-evidence.md</code
+                    ><br />Checks: pack validators, execution planning and the configured runner.
+                  </dd>
+                </div>
               </dl>
               <p>
                 Codex uses <code>gpt-6-astra</code>; GitHub Copilot uses
@@ -863,10 +988,10 @@
                 is <code>.github/agents/model-policy.md</code>.
               </p>
               <p>
-                Published knowledge remains reference-only. A passing design gate, a generated
-                file or a successful build does not establish business approval or an executed
-                test result. Markdown guidance does not replace API permissions, validate every
-                possible prompt injection or configure an autonomous scheduling engine.
+                Published knowledge remains reference-only. A passing design gate, a generated file
+                or a successful build does not establish business approval or an executed test
+                result. Markdown guidance does not replace API permissions, validate every possible
+                prompt injection or configure an autonomous scheduling engine.
               </p>
             </div>
           </section>
@@ -878,8 +1003,8 @@
     <script src="/static/scripts/user-profile.js?v=20261010-shared" defer></script>
     <script src="/static/scripts/workflow-stages.js?v=20261010-shared" defer></script>
     <script src="/static/scripts/navigation.js?v=20261115-system-knowledge" defer></script>
-    <script src="/static/scripts/theme.js?v=20261128-settings-theme" defer></script>
-    <script src="/static/scripts/help-chat.js?v=3" defer></script>
+    <script src="/static/scripts/theme.js?v=autofinancequality" defer></script>
+    <script src="/static/scripts/help-chat.js?v=autofinancequality" defer></script>
     <script src="/static/scripts/workspace-profile.js?v=20261010-simplified" defer></script>
     <script src="/static/scripts/auth.js?v=20261126-signout" defer></script>
     <script src="/static/scripts/documentation.js?v=20261129-brd-validation" defer></script>

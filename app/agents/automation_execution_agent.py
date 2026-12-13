@@ -13,31 +13,15 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from app.agents import AgentKind, FunctionalAgentDescriptor
-from app.core.auth import SESSION_COOKIE, issue_browser_session
+from app.core.auth import SESSION_COOKIE, issue_browser_session, issue_runner_session
 from app.core.config import Settings
 from app.core.observability import publish_lifecycle_event
 from app.repositories.users import authenticate
 from app.schemas.models import AutomationRunReport, AutomationRunRequest
 from app.services.automation_reports import generate_report
+from app.utils.child_environment import child_environment
 
 _OUTPUT_LIMIT = 12_000
-_SAFE_ENVIRONMENT = (
-    "PATH",
-    "DOTNET_ROOT",
-    "HOME",
-    "DOTNET_CLI_HOME",
-    "NUGET_PACKAGES",
-    "PLAYWRIGHT_BROWSERS_PATH",
-    "QUALITY_LIFECYCLE_BASE_URL",
-    "API_BASE_URL",
-    "API_REQUEST_METHOD",
-    "API_REQUEST_PATH",
-    "API_AUTH_TOKEN",
-    "API_BEARER_TOKEN",
-    "API_FIXTURE_FILE",
-    "APP_USERNAME",
-    "APP_PASSWORD",
-)
 
 
 def _runner_base_url(settings: Settings, environment: dict[str, str]) -> str:
@@ -73,6 +57,55 @@ class AutomationExecutionError(RuntimeError):
     def __init__(self, message: str, output: str = "") -> None:
         super().__init__(message)
         self.output = output
+
+
+def _runner_environment(settings: Settings) -> dict[str, str]:
+    environment = child_environment(
+        "DOTNET_ROOT", "DOTNET_CLI_HOME", "NUGET_PACKAGES", "PLAYWRIGHT_BROWSERS_PATH"
+    )
+    base_url = _runner_base_url(settings, environment)
+    environment.update(
+        ENVIRONMENT=settings.environment,
+        USER_SECRETS_ENABLED="false",
+        QUALITY_LIFECYCLE_BASE_URL=base_url,
+    )
+    if settings.is_production:
+        target = urlsplit(base_url)
+        if (
+            target.scheme != "https"
+            or target.hostname not in settings.allowed_host_list
+            or target.username is not None
+            or target.password is not None
+            or target.path not in {"", "/"}
+            or target.query
+            or target.fragment
+        ):
+            raise AutomationExecutionError(
+                "Production BDD checks require an allowed HTTPS workspace origin."
+            )
+        try:
+            session = issue_runner_session(settings)
+        except ValueError as error:
+            raise AutomationExecutionError(str(error)) from error
+        environment["API_SESSION_COOKIE"] = f"{SESSION_COOKIE}={session}"
+        return environment
+
+    environment["API_AUTH_TOKEN"] = settings.api_auth_token_value
+    if settings.browser_login_enabled:
+        user = authenticate(settings, settings.app_username, settings.app_password_value)
+        if user is None:
+            raise AutomationExecutionError("BDD login failed. Check the browser credentials.")
+        session = issue_browser_session(str(user["username"]), settings)
+        environment["API_SESSION_COOKIE"] = f"{SESSION_COOKIE}={session}"
+    target_configuration = {
+        "API_BASE_URL": settings.api_base_url,
+        "API_BEARER_TOKEN": settings.api_bearer_token.get_secret_value(),
+        "API_FIXTURE_FILE": settings.api_fixture_file,
+        "API_REQUEST_METHOD": settings.api_request_method,
+        "API_REQUEST_PATH": settings.api_request_path,
+    }
+    environment.update({key: value for key, value in target_configuration.items() if value})
+    return environment
 
 
 class RunnerProgress:
@@ -142,43 +175,20 @@ class AutomationExecutionAgent:
         project = Path(self.settings.automation_project_path).resolve()
         if root not in project.parents or project.suffix != ".csproj" or not project.is_file():
             raise AutomationExecutionError("The configured automation project is invalid.")
-        environment = {key: value for key in _SAFE_ENVIRONMENT if (value := os.environ.get(key))}
-        environment.update(
-            API_AUTH_TOKEN=self.settings.api_auth_token_value,
-            APP_USERNAME=self.settings.app_username,
-            APP_PASSWORD=self.settings.app_password_value,
-            ENVIRONMENT=self.settings.environment,
-            # The server resolves secrets once and forwards only approved runner values.
-            # Do not reload a different local store in the child process.
-            USER_SECRETS_ENABLED="false",
-        )
-        if not self.settings.api_auth_token_value and self.settings.browser_login_enabled:
-            user = authenticate(
-                self.settings, self.settings.app_username, self.settings.app_password_value
-            )
-            if user is None:
-                raise AutomationExecutionError(
-                    "BDD login failed. Configure valid APP_USERNAME/APP_PASSWORD or API_AUTH_TOKEN."
-                )
-            environment["API_SESSION_COOKIE"] = f"{SESSION_COOKIE}=" + issue_browser_session(
-                str(user["username"]), self.settings
-            )
-        environment["QUALITY_LIFECYCLE_BASE_URL"] = _runner_base_url(self.settings, environment)
-        target_configuration = {
-            "API_BASE_URL": self.settings.api_base_url,
-            "API_BEARER_TOKEN": self.settings.api_bearer_token.get_secret_value(),
-            "API_FIXTURE_FILE": self.settings.api_fixture_file,
-            "API_REQUEST_METHOD": self.settings.api_request_method,
-            "API_REQUEST_PATH": self.settings.api_request_path,
-        }
-        environment.update({key: value for key, value in target_configuration.items() if value})
+        environment = _runner_environment(self.settings)
         secrets = [
             environment.get(key, "")
             for key in ("API_AUTH_TOKEN", "API_BEARER_TOKEN", "APP_PASSWORD", "API_SESSION_COOKIE")
         ]
+        if "API_SESSION_COOKIE" in environment:
+            secrets.append(environment["API_SESSION_COOKIE"].partition("=")[2])
         build_marker = project.parent / ".automation-build-required"
+        if self.settings.is_production and build_marker.exists():
+            raise AutomationExecutionError("Production requires a clean prebuilt BDD project.")
         build_revision = build_marker.read_text(encoding="utf-8") if build_marker.exists() else None
-        skip_build = self.settings.automation_skip_build and build_revision is None
+        skip_build = self.settings.is_production or (
+            self.settings.automation_skip_build and build_revision is None
+        )
         started = time.perf_counter()
         timeout = min(
             request.timeout_seconds or self.settings.automation_timeout_seconds,
@@ -197,6 +207,11 @@ class AutomationExecutionAgent:
                 "test",
                 str(project),
                 *(("--no-build", "--no-restore") if skip_build else ()),
+                *(
+                    ("--filter", "TestCategory=production-smoke")
+                    if self.settings.is_production
+                    else ()
+                ),
                 "--blame-hang-timeout",
                 f"{min(self.settings.automation_test_timeout_seconds, timeout):g}s",
                 "--blame-hang-dump-type",

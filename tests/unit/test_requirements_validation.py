@@ -16,7 +16,9 @@ from app.core.config import Settings
 from app.orchestration.pipeline import (
     MultiAgentTestPipeline,
     RequirementToTestCaseService,
-    TestGenerationService,
+)
+from app.orchestration.pipeline import (
+    TestGenerationService as GenerationService,
 )
 from app.repositories.memory import OrganizationalMemory
 from app.schemas.models import GenerateRequest, LlmModel
@@ -235,14 +237,14 @@ async def test_pipeline_blocks_before_cached_reuse_and_generation(tmp_path):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("service_type", [TestGenerationService, RequirementToTestCaseService])
+@pytest.mark.parametrize("service_type", [GenerationService, RequirementToTestCaseService])
 async def test_legacy_generation_and_expansion_cannot_bypass(tmp_path, service_type):
     from app.schemas.models import ExpandRequest
 
     registry = Mock()
     instance = agent(tmp_path, status="draft")
     service = service_type(registry, OrganizationalMemory(tmp_path / "memory.db"), instance)
-    operation = service.generate if service_type is TestGenerationService else service.convert
+    operation = service.generate if service_type is GenerationService else service.convert
     with pytest.raises(RequirementsBlocked):
         await operation(REQUEST)
     with pytest.raises(RequirementsBlocked):

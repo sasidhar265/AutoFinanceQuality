@@ -1,5 +1,9 @@
 (() => {
-  if (document.body.dataset.knowledgeView && !["domain", "calculations"].includes(document.body.dataset.knowledgeView)) return;
+  if (
+    document.body.dataset.knowledgeView &&
+    !["domain", "calculations"].includes(document.body.dataset.knowledgeView)
+  )
+    return;
   const $ = (id) => document.getElementById(id);
   let currentCalculation = null;
   const fields = {

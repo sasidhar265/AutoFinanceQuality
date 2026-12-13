@@ -123,4 +123,7 @@
     grid-template-columns: 1fr;
   }
 }
-.finance-domain-selection [hidden], .finance-tools [hidden] { display:none !important; }
+.finance-domain-selection [hidden],
+.finance-tools [hidden] {
+  display: none !important;
+}

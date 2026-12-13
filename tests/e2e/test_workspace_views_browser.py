@@ -41,13 +41,11 @@ def test_focused_views_history_and_automation_preview():
         pw.expect(page.locator("#stage-tab-6")).to_be_visible()
         pw.expect(page.locator("#stage-tab-6")).to_have_attribute("aria-selected", "true")
         pw.expect(page.locator('[data-suite-action="view-feature"]')).to_be_disabled()
-        pw.expect(page.locator(".studio-layout")).to_be_hidden()
+        pw.expect(page.locator(".studio-layout:visible")).to_have_count(0)
         page.get_by_role("link", name="Requirements", exact=True).click()
         strip = page.locator(".stage-tabs")
         assert (
-            strip.evaluate(
-                "node => new Set([...node.children].map(tab => tab.offsetTop)).size"
-            )
+            strip.evaluate("node => new Set([...node.children].map(tab => tab.offsetTop)).size")
             == 1
         )
         pw.expect(page.get_by_role("tab", name="Test completion")).to_be_in_viewport()

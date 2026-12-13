@@ -4,6 +4,7 @@ import json
 import logging
 import re
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -181,9 +182,10 @@ class ReqnRollStepDefinitionAgent:
         schema = json.dumps(StepDefinitionArtifact.model_json_schema(), separators=(",", ":"))
         suite = request.suite.model_copy(update={"test_cases": automation_cases})
         source = suite.model_dump_json()
+        knowledge_query = "\n".join(case.title for case in automation_cases)
         instructions = (
             step_definition_agent_instructions(self.settings.agent_profile, self.settings)
-            + published_context(self.settings, "automation")
+            + published_context(self.settings, "automation", knowledge_query)
             + layout_instructions()
             + implementation_approval_policy()
         )
@@ -284,7 +286,7 @@ class ReqnRollStepDefinitionAgent:
 
         try:
             artifact = await runner.generate_structured(
-                STEP_DEFINITION_AGENT,
+                replace(STEP_DEFINITION_AGENT, knowledge_query=knowledge_query),
                 instructions=instructions,
                 prompt=prompt,
                 validate=validate,

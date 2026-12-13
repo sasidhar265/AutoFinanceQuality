@@ -19,21 +19,29 @@
   document.getElementById("description-help").textContent =
     "Upload one PDF or Word document (up to 5 MB). Run task sends the document text to GitHub Copilot to generate up to 5 stories and 10 manual test cases. Only upload material you have permission to share.";
   document.querySelector("#upload-copy small").textContent = "PDF or Word · up to 5 MB";
-  document.querySelector(".source-menu-head small").textContent = "Attach a document for the guest preview";
+  document.querySelector(".source-menu-head small").textContent =
+    "Attach a document for the guest preview";
   document.getElementById("llm-model").replaceChildren(new Option("GitHub Copilot", "copilot"));
   document.getElementById("llm-model-status").textContent = "Provider for guest generation";
 
   const attachmentControls = [fileInput, addSource, removeSource];
-  const guestControls = new Set([...attachmentControls, generate, document.getElementById("close-requirement-source")]);
+  const guestControls = new Set([
+    ...attachmentControls,
+    generate,
+    document.getElementById("close-requirement-source"),
+  ]);
   const blockedControl = "input, textarea, select, button:not([data-stage])";
-  const isBlockedControl = control => control.matches(blockedControl) && !guestControls.has(control);
+  const isBlockedControl = (control) =>
+    control.matches(blockedControl) && !guestControls.has(control);
 
   function updateControls() {
-    attachmentControls.forEach(control => { control.disabled = generationLocked; });
+    attachmentControls.forEach((control) => {
+      control.disabled = generationLocked;
+    });
     generate.disabled = generationLocked || !attachedFile;
   }
 
-  window.addEventListener("guest-requirement-file", ({detail}) => {
+  window.addEventListener("guest-requirement-file", ({ detail }) => {
     if (generationLocked) return;
     attachedFile = detail;
     status.textContent = attachedFile ? `${attachedFile.name} attached.` : "";
@@ -50,8 +58,12 @@
     storiesPanel.replaceChildren(item("h2", "Stories"));
     for (const story of stories) {
       const criteria = document.createElement("ul");
-      criteria.append(...story.acceptance_criteria.map(text => item("li", text)));
-      storiesPanel.append(item("h3", `${story.id} · ${story.title}`), item("p", story.narrative), criteria);
+      criteria.append(...story.acceptance_criteria.map((text) => item("li", text)));
+      storiesPanel.append(
+        item("h3", `${story.id} · ${story.title}`),
+        item("p", story.narrative),
+        criteria,
+      );
     }
   }
 
@@ -64,38 +76,50 @@
         entry.append(item("p", `Expected result: ${step.expected_result}`));
         steps.append(entry);
       }
-      casesPanel.append(item("h3", `${index + 1}. ${testCase.title}`), item("p", `Story ${testCase.story_id}`), steps);
+      casesPanel.append(
+        item("h3", `${index + 1}. ${testCase.title}`),
+        item("p", `Story ${testCase.story_id}`),
+        steps,
+      );
     }
   }
 
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (!attachedFile || generationLocked) return;
-    const data = new FormData();
-    data.append("file", attachedFile);
-    generationLocked = true;
-    updateControls();
-    status.textContent = "Generating stories and test cases…";
-    try {
-      const response = await fetch("/api/workflow/guest-generation", {method: "POST", body: data});
-      const result = await response.json();
-      if (!response.ok) {
-        status.textContent = typeof result.detail === "string" ? result.detail : "Guest generation failed.";
-        generationLocked = response.status === 429;
-        updateControls();
-        return;
-      }
-      renderStories(result.stories);
-      renderCases(result.test_cases);
-      status.textContent = `Generated ${result.stories.length} stories and ${result.test_cases.length} manual test cases.`;
-      window.navigateWorkspace("/?view=stories");
-    } catch {
-      status.textContent = "Guest generation is unavailable. Please try again.";
-      generationLocked = false;
+  form.addEventListener(
+    "submit",
+    async (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!attachedFile || generationLocked) return;
+      const data = new FormData();
+      data.append("file", attachedFile);
+      generationLocked = true;
       updateControls();
-    }
-  }, true);
+      status.textContent = "Generating stories and test cases…";
+      try {
+        const response = await fetch("/api/workflow/guest-generation", {
+          method: "POST",
+          body: data,
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          status.textContent =
+            typeof result.detail === "string" ? result.detail : "Guest generation failed.";
+          generationLocked = response.status === 429;
+          updateControls();
+          return;
+        }
+        renderStories(result.stories);
+        renderCases(result.test_cases);
+        status.textContent = `Generated ${result.stories.length} stories and ${result.test_cases.length} manual test cases.`;
+        window.navigateWorkspace("/?view=stories");
+      } catch {
+        status.textContent = "Guest generation is unavailable. Please try again.";
+        generationLocked = false;
+        updateControls();
+      }
+    },
+    true,
+  );
 
   function restrictControls() {
     workspace.querySelectorAll(blockedControl).forEach((control) => {

@@ -13,6 +13,7 @@ from app.agents.agent_instructions import load_agent_section, with_runtime_guard
 from app.core.config import Settings
 from app.core.model_policy import COPILOT_MODEL
 from app.core.tls import configure_default_ca_bundle
+from app.utils.child_environment import provider_environment
 
 OutputModel = TypeVar("OutputModel", bound=BaseModel)
 logger = logging.getLogger(__name__)
@@ -34,6 +35,7 @@ class StructuredAgentDefinition(Generic[OutputModel]):
     timeout_error: str
     empty_error: str
     invalid_error: str
+    knowledge_query: str | None = None
 
 
 def json_object(content: str) -> str:
@@ -89,6 +91,7 @@ class CopilotAgentRunner:
         configure_default_ca_bundle()
         factory = self.client_factory or CopilotClient
         client_options: dict[str, Any] = {
+            "env": provider_environment("GH_CONFIG_DIR"),
             "working_directory": str(self.settings.copilot_working_directory),
             "use_logged_in_user": not bool(self.settings.copilot_github_token),
             "mode": "copilot-cli",

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Website.Automation.Models;
 namespace Website.Automation.Utilities;
+
 public static class CaseDataUtility
 {
     public static ObservedCaseModel Load(string id) =>

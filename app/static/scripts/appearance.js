@@ -171,9 +171,12 @@
   }
   // Page-specific scripts also change titles after asynchronous loads and hash navigation.
   const pageTitle = document.querySelector("title");
-  if (pageTitle) new MutationObserver(syncPageTitle).observe(pageTitle, {
-    childList: true, subtree: true, characterData: true,
-  });
+  if (pageTitle)
+    new MutationObserver(syncPageTitle).observe(pageTitle, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
   window.workspaceAppearance = {
     apply,
     navigation: () =>
@@ -192,19 +195,23 @@
     },
     get: () => current,
   };
-  const initialSettings = window.workspaceAppearanceRequest ||
+  const initialSettings =
+    window.workspaceAppearanceRequest ||
     fetch("/api/appearance", { cache: "no-store" }).then(async (response) => {
       if (!response.ok) throw new Error("Application settings are unavailable");
       return response.json();
     });
-  window.appearanceReady = initialSettings.then((settings) => {
-    apply(settings);
-    return settings;
-  }).finally(() => {
-    window.workspaceAppearanceTitleGuard?.disconnect();
-    if (!current) document.title = document.querySelector(".topbar h1")?.textContent || "Workspace";
-    document.documentElement.removeAttribute("data-appearance-pending");
-  });
+  window.appearanceReady = initialSettings
+    .then((settings) => {
+      apply(settings);
+      return settings;
+    })
+    .finally(() => {
+      window.workspaceAppearanceTitleGuard?.disconnect();
+      if (!current)
+        document.title = document.querySelector(".topbar h1")?.textContent || "Workspace";
+      document.documentElement.removeAttribute("data-appearance-pending");
+    });
   window.appearanceReady.catch(() => {});
   window.addEventListener("storage", async (event) => {
     if (

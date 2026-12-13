@@ -99,7 +99,7 @@ async def _fetch_html_attempt(url: str) -> tuple[str, str]:
                 pinned,
                 headers={
                     "Host": original.netloc.decode(),
-                    "User-Agent": "TestPilotAI-Inspection/1.0",
+                    "User-Agent": "AutoFinanceQuality-Inspection/1.0",
                     "Accept": "text/html",
                     "Accept-Encoding": "identity",
                 },

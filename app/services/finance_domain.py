@@ -93,12 +93,10 @@ def ground_request(request: GenerateRequest, pack: DomainPack) -> GenerateReques
         return request
     calculation = None
     if request.finance_calculation is not None:
-        from pydantic import TypeAdapter
-
-        from app.services.finance_calculations import CalculationInput, calculate
+        from app.services.finance_calculations import calculate, calculation_adapter
 
         calculation = calculate(
-            TypeAdapter(CalculationInput).validate_python(request.finance_calculation), pack
+            calculation_adapter.validate_python(request.finance_calculation), pack
         )
     products = [item for item in pack.products if item.id == request.finance_product_id]
     journeys = [item for item in pack.journeys if item.id in request.finance_journey_ids]

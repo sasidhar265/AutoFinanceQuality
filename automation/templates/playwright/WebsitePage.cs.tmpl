@@ -1,0 +1,56 @@
+using System.Text.Json;
+using Microsoft.Playwright;
+using NUnit.Framework;
+using static Microsoft.Playwright.Assertions;
+
+public class WebsitePage(IPage page)
+{
+    public async Task Open(string url)
+    {
+        var response = await page.GotoAsync(url);
+        Assert.That(response?.Ok, Is.True, "Page returned an unsuccessful HTTP status");
+    }
+
+    private async Task Follow(string url)
+    {
+        var links = page.Locator("a[href]");
+        var index = await links.EvaluateAllAsync<int>("(links, url) => links.findIndex(a => a.href === url)", url);
+        Assert.That(index, Is.GreaterThanOrEqualTo(0), "Published destination is missing");
+        await links.Nth(index).ClickAsync();
+        await Expect(page).ToHaveURLAsync(url);
+    }
+
+    public async Task Verify(Dictionary<string, string> item)
+    {
+        var expected = item["expected"];
+        ILocator Control() => page.Locator("css=" + item["selector"]).First;
+        switch (item["kind"])
+        {
+            case "title":
+                await Expect(page).ToHaveTitleAsync(expected);
+                break;
+            case "document":
+                Assert.That(await page.EvaluateAsync<string>("document.readyState"), Is.EqualTo("complete"));
+                break;
+            case "heading":
+                await Expect(page.GetByRole(AriaRole.Heading, new() { Name = expected, Exact = true }).First).ToBeVisibleAsync();
+                break;
+            case "control":
+                await Expect(Control()).ToBeVisibleAsync();
+                break;
+            case "options":
+                await Expect(Control().Locator("option")).ToHaveTextAsync(JsonSerializer.Deserialize<string[]>(expected));
+                break;
+            case "selection":
+                await Control().SelectOptionAsync(new SelectOptionValue { Label = expected });
+                await Expect(Control().Locator("option:checked")).ToHaveTextAsync(expected);
+                break;
+            case "navigation":
+                await Follow(expected);
+                await Expect(page).ToHaveTitleAsync(item["destinationTitle"]);
+                break;
+            default:
+                throw new ArgumentException("Unsupported check " + item["kind"]);
+        }
+    }
+}

@@ -20,9 +20,15 @@
     <link rel="stylesheet" href="/static/styles/api-docs.css?v=20260923-alignment" />
     <link rel="stylesheet" href="/static/styles/page-alignment.css?v=20260923" />
     <link rel="stylesheet" href="/static/styles/copyright.css?v=20260923" />
-    <link rel="stylesheet" href="/static/styles/workflow-navigation.css?v=20261013-simplified-navigation" />
+    <link
+      rel="stylesheet"
+      href="/static/styles/workflow-navigation.css?v=20261013-simplified-navigation"
+    />
     <link rel="stylesheet" href="/static/styles/typography.css?v=20261009-type-scale" />
-    <link rel="stylesheet" href="/static/styles/control-alignment.css?v=20261112-screen-alignment" />
+    <link
+      rel="stylesheet"
+      href="/static/styles/control-alignment.css?v=20261112-screen-alignment"
+    />
     <link rel="stylesheet" href="/static/styles/role-access.css?v=20261009-roles" />
     <link rel="stylesheet" href="/static/styles/appearance.css?v=20261110-branding-init" />
     <link rel="stylesheet" href="/static/styles/ui-spacing.css?v=20261112-screen-alignment" />
@@ -55,7 +61,15 @@
           <nav class="primary-nav" aria-label="Primary navigation">
             <span class="nav-label">Workspace</span>
             <div class="nav-group">
-              <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="quality-navigation"><span class="nav-icon" aria-hidden="true">✦</span><span>Quality workspace</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+              <button
+                class="nav-item nav-parent"
+                type="button"
+                aria-expanded="false"
+                aria-controls="quality-navigation"
+              >
+                <span class="nav-icon" aria-hidden="true">✦</span><span>Quality workspace</span
+                ><span class="nav-chevron" aria-hidden="true">⌄</span>
+              </button>
               <div class="nav-children" id="quality-navigation" hidden>
                 <a class="nav-item" href="/"><span>Requirements</span></a>
                 <a class="nav-item" href="/?view=stories"><span>Stories</span></a>
@@ -71,7 +85,9 @@
             <a class="nav-item" href="/quality-lifecycle"
               ><span class="nav-icon">◎</span><span>Quality lifecycle</span></a
             >
-            <a class="nav-item" href="/usage"><span class="nav-icon" aria-hidden="true">▤</span><span>Usage</span></a>
+            <a class="nav-item" href="/usage"
+              ><span class="nav-icon" aria-hidden="true">▤</span><span>Usage</span></a
+            >
             <span class="nav-label explore-nav-label">Explore</span>
             <a class="nav-item" href="/static/user-guide.html"
               ><span class="nav-icon" aria-hidden="true">?</span><span>User guide</span></a
@@ -80,18 +96,36 @@
               ><span class="nav-icon">□</span><span>Documentation</span></a
             >
             <div class="nav-group">
-              <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="knowledge-navigation"><span class="nav-icon" aria-hidden="true">◈</span><span>Knowledge</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+              <button
+                class="nav-item nav-parent"
+                type="button"
+                aria-expanded="false"
+                aria-controls="knowledge-navigation"
+              >
+                <span class="nav-icon" aria-hidden="true">◈</span><span>Knowledge</span
+                ><span class="nav-chevron" aria-hidden="true">⌄</span>
+              </button>
               <div class="nav-children" id="knowledge-navigation" hidden>
                 <a class="nav-item" href="/knowledge"><span>Saved knowledge</span></a>
                 <a class="nav-item" href="/knowledge?view=graph"><span>Knowledge graph</span></a>
               </div>
             </div>
             <div class="nav-group">
-              <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="finance-navigation"><span class="nav-icon" aria-hidden="true">◇</span><span>Auto finance</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+              <button
+                class="nav-item nav-parent"
+                type="button"
+                aria-expanded="false"
+                aria-controls="finance-navigation"
+              >
+                <span class="nav-icon" aria-hidden="true">◇</span><span>Auto finance</span
+                ><span class="nav-chevron" aria-hidden="true">⌄</span>
+              </button>
               <div class="nav-children" id="finance-navigation" hidden>
                 <a class="nav-item" href="/products"><span>Products</span></a>
                 <a class="nav-item" href="/knowledge?view=domain"><span>Domain pack</span></a>
-                <a class="nav-item" href="/knowledge?view=calculations"><span>Calculation validators</span></a>
+                <a class="nav-item" href="/knowledge?view=calculations"
+                  ><span>Calculation validators</span></a
+                >
               </div>
             </div>
             <a class="nav-item" href="/logs"
@@ -101,7 +135,15 @@
               ><span class="nav-icon" aria-hidden="true">⌘</span><span>API reference</span></a
             >
             <div class="nav-group admin-navigation" data-permission="admin" hidden>
-              <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="admin-navigation"><span class="nav-icon" aria-hidden="true">⚙</span><span>Admin actions</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+              <button
+                class="nav-item nav-parent"
+                type="button"
+                aria-expanded="false"
+                aria-controls="admin-navigation"
+              >
+                <span class="nav-icon" aria-hidden="true">⚙</span><span>Admin actions</span
+                ><span class="nav-chevron" aria-hidden="true">⌄</span>
+              </button>
               <div class="nav-children" id="admin-navigation" hidden>
                 <a class="nav-item" href="/admin/users"><span>Manage users</span></a>
               </div>
@@ -114,7 +156,6 @@
             </div>
             <div class="model">WORKSPACE HELP</div>
           </div>
-
         </div>
       </aside>
 
@@ -185,8 +226,8 @@
     <script src="/static/scripts/user-profile.js?v=20261010-shared" defer></script>
     <script src="/static/scripts/workflow-stages.js?v=20261010-shared" defer></script>
     <script src="/static/scripts/navigation.js?v=20261115-system-knowledge" defer></script>
-    <script src="/static/scripts/theme.js?v=20261128-settings-theme" defer></script>
-    <script src="/static/scripts/help-chat.js?v=3" defer></script>
+    <script src="/static/scripts/theme.js?v=autofinancequality" defer></script>
+    <script src="/static/scripts/help-chat.js?v=autofinancequality" defer></script>
     <script src="/static/scripts/workspace-profile.js?v=20261010-simplified" defer></script>
     <script src="/static/scripts/auth.js?v=20261126-signout" defer></script>
     <script src="/static/vendor/swagger-ui/swagger-ui-bundle.js" defer></script>

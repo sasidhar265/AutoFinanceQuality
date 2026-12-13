@@ -9,10 +9,12 @@ from pathlib import Path
 from uuid import uuid4
 
 from app.core.config import Settings
+from app.repositories import persistence
+from app.utils.child_environment import child_environment
 
 
 def report_directory(settings: Settings) -> Path:
-    return settings.automation_project_path.resolve().parent / "TestResults" / "Reports"
+    return persistence.provider.reports(settings)
 
 
 def report_path(settings: Settings, identifier: str) -> Path:
@@ -27,7 +29,7 @@ def report_path(settings: Settings, identifier: str) -> Path:
     previous_checkout = (
         Path(__file__).resolve().parents[2] / "automation/TestResults/Reports" / current.name
     )
-    if current.exists():
+    if settings.persistence_root is not None or current.exists():
         return current
     if (
         settings.automation_project_path.resolve().parent
@@ -86,6 +88,7 @@ async def generate_report(
             "--clean",
             "--output",
             str(output),
+            env=child_environment("JAVA_HOME"),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.STDOUT,
             start_new_session=os.name == "posix",

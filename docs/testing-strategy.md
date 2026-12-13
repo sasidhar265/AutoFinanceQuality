@@ -26,7 +26,7 @@ repository, UI and invalid-target scenarios exercised in the audit.
 dotnet test automation/frameworks/repository/QualityLifecycle.Automation.csproj --list-tests
 dotnet test automation/frameworks/repository/QualityLifecycle.Automation.csproj \
   --filter 'FullyQualifiedName!~UnderstandTheRequestedTaskOutcome&FullyQualifiedName!~TC_WEB_001&FullyQualifiedName!~TC_FRAMEWORK_001' \
-  --results-directory /tmp/testpilot-repository-bdd --logger 'trx;LogFileName=repository.trx'
+  --results-directory /tmp/autofinancequality-repository-bdd --logger 'trx;LogFileName=repository.trx'
 ```
 
 A pack check records which generation inputs produced it, the approved bindings and data files,

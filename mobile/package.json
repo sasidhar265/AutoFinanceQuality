@@ -24,7 +24,7 @@
     "@capacitor/share": "^8.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.0.0",
+    "@capacitor/cli": "^8.7.1",
     "@playwright/test": "^1.58.0",
     "esbuild": "^0.25.0"
   }

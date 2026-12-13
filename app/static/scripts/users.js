@@ -1,4 +1,11 @@
-const roleLabels = {ba: "Business analyst", functional_tester: "Functional tester", automation_tester: "Automation tester", non_functional_tester: "Non-functional tester", test_lead: "Test lead", admin: "Admin"};
+const roleLabels = {
+  ba: "Business analyst",
+  functional_tester: "Functional tester",
+  automation_tester: "Automation tester",
+  non_functional_tester: "Non-functional tester",
+  test_lead: "Test lead",
+  admin: "Admin",
+};
 const status = document.getElementById("users-status"),
   list = document.getElementById("users-list"),
   form = document.getElementById("create-user");

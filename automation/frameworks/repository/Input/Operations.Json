@@ -1,0 +1,5 @@
+{
+  "live": "/api/live",
+  "ready": "/api/ready",
+  "metrics": "/api/operations/metrics"
+}

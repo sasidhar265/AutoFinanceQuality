@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from app.repositories import persistence
 from app.schemas.models import TestSuite
 
 _ACTIVE: dict[str, dict[str, Any]] = {}
@@ -20,8 +21,8 @@ class DashboardStore:
     def __init__(self, memory_path: Path) -> None:
         self.path = memory_path.with_name("dashboard.db")
 
-    def start(self, operation: str) -> str:
-        identifier = uuid4().hex
+    def start(self, operation: str, *, job_id: str | None = None) -> str:
+        identifier = job_id or uuid4().hex
         from app.core.observability import request_id_context
 
         _ACTIVE[identifier] = {
@@ -50,10 +51,9 @@ class DashboardStore:
 
         if record["request_id"] != "-":
             record["events"] = lifecycle_events.read(record["request_id"], 0).get("events", [])
-        from app.services.usage import UsageStore
 
         try:
-            UsageStore(self.path).generation(record)
+            persistence.provider.usage(self.path).generation(record)
         except (OSError, sqlite3.Error):
             logging.getLogger(__name__).warning("generation_usage_record_unavailable")
         self.path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -27,10 +27,15 @@ async def test_copilot_session_pins_model_even_after_unvalidated_settings_copy()
     client = AsyncMock()
     client.__aenter__.return_value = client
     client.create_session.side_effect = RuntimeError("stop before generation")
-    runner = CopilotAgentRunner(settings, lambda **kwargs: client)
+    factory = Mock(return_value=client)
+    runner = CopilotAgentRunner(settings, factory)
     with pytest.raises(CopilotGenerationError, match="runtime could not start"):
         await runner.invoke(instructions="test", prompt="test", timeout_error="timeout")
     assert client.create_session.call_args.kwargs["model"] == COPILOT_MODEL
+    assert (
+        not {"OPENAI_API_KEY", "API_AUTH_TOKEN", "APP_PASSWORD", "SESSION_SECRET"}
+        & factory.call_args.kwargs["env"].keys()
+    )
 
 
 @pytest.mark.asyncio
@@ -43,6 +48,11 @@ async def test_codex_suite_command_pins_astra(monkeypatch):
         await CodexGenerator(settings).generate(
             GenerateRequest(description="Generate quotation tests", llm_model=LlmModel.CODEX)
         )
+    environment = spawn.call_args.kwargs["env"]
+    assert "APP_PASSWORD" not in environment
+    assert "SESSION_SECRET" not in environment
+    assert "API_AUTH_TOKEN" not in environment
+    assert "COPILOT_GITHUB_TOKEN" not in environment
     command = spawn.call_args.args
     assert command[command.index("--model") + 1] == CODEX_MODEL
 

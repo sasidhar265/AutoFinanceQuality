@@ -28,13 +28,13 @@ COPY .github/agents ./.github/agents
 COPY .github/agent-profiles ./.github/agent-profiles
 COPY .github/skills ./.github/skills
 COPY .github/guardrails ./.github/guardrails
-RUN python -m pip install . \
+RUN python -m pip install --upgrade "pip>=26.3.1,<27" \
+    && python -m pip install . \
     && python -m pip check \
     && python -c "from cryptography.fernet import Fernet, InvalidToken; import app.repositories.protected_memory" \
     && python -c "from app.agents.agent_instructions import AGENT_FILES, load_agent_instructions, with_runtime_guardrails; [load_agent_instructions(agent) for agent in AGENT_FILES]; with_runtime_guardrails('')"
 
-# Restore and build during deployment; unchanged runtime tests reuse these binaries.
-# Installing a generated pack marks the project for restore/build on its next run.
+# Build the production smoke tests once. Only the report directory needs runtime writes.
 RUN dotnet build automation/frameworks/repository/QualityLifecycle.Automation.csproj \
     && dotnet tool install --tool-path /opt/powershell PowerShell --version 7.4.6 \
     && /opt/powershell/pwsh automation/frameworks/repository/bin/Debug/net8.0/playwright.ps1 install --with-deps chromium \
@@ -49,7 +49,9 @@ RUN curl --fail --location --retry 3 \
     && rm /tmp/allure.tgz \
     && allure --version
 
-RUN mkdir -p /srv/app/.agent-memory && chown -R app:app /srv/app /srv/nuget
+RUN mkdir -p .agent-memory output automation/frameworks/repository/TestResults/Reports \
+    && chown -R app:app .agent-memory output .github/agents automation/frameworks/repository/TestResults/Reports \
+    && chmod 700 .agent-memory output automation/frameworks/repository/TestResults/Reports
 USER app
 
 EXPOSE 10000

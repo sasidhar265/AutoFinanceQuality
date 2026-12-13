@@ -2,6 +2,8 @@ import asyncio
 import io
 import logging
 import os
+import sqlite3
+import tempfile
 import zipfile
 from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
@@ -53,7 +55,7 @@ from app.api.dependencies import (
     get_test_generation_service,
 )
 from app.api.finance_routes import router as finance_router
-from app.api.role_access import enforce_role_access
+from app.api.role_access import enforce_role_access, principal_role
 from app.api.stlc_routes import router as stlc_router
 from app.api.user_routes import router as user_router
 from app.api.workflow_routes import router as workflow_router
@@ -68,6 +70,7 @@ from app.core.auth import (
     valid_session,
 )
 from app.core.config import Settings, get_settings
+from app.core.monitoring import METRICS_PATH, MonitorHTTP, RuntimeMetrics, worker_available
 from app.core.observability import (
     OrganizationHttpMiddleware,
     configure_logging,
@@ -82,7 +85,7 @@ from app.integrations.jira import JiraClient
 from app.orchestration.agent_runtime import AgentEvent
 from app.orchestration.generator import FallbackGenerator, copilot_error_message
 from app.orchestration.pipeline import MultiAgentTestPipeline, TestGenerationService
-from app.repositories.memory import OrganizationalMemory
+from app.repositories import persistence
 from app.repositories.protected_memory import MemoryProtectionError
 from app.repositories.users import authenticate
 from app.schemas.models import (
@@ -110,9 +113,9 @@ from app.schemas.models import (
     TestFormat,
     TestSuite,
 )
-from app.services.accepted_outputs import AcceptanceError, AcceptedOutputService
+from app.services.accepted_outputs import AcceptanceError
 from app.services.appearance import router as appearance_router
-from app.services.dashboard import DashboardStore, suite_details
+from app.services.dashboard import suite_details
 from app.services.document_ingestion import (
     DocumentIngestionError,
     DocumentIngestionService,
@@ -147,9 +150,8 @@ configure_logging(
 )
 
 app = FastAPI(
-    dependencies=[Depends(enforce_role_access)],
     lifespan=memory_lifespan,
-    title="Quality Lifecycle Studio API",
+    title="AutoFinanceQuality API",
     version="0.1.0",
     description="Governed multi-agent conversion of product requirements into validated tests.",
     docs_url=None,
@@ -164,6 +166,81 @@ app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=settings_at_startup.allowed_host_list,
 )
+runtime_metrics = RuntimeMetrics()
+app.add_middleware(MonitorHTTP, metrics=runtime_metrics)
+
+
+# Keep process probes independent of workspace role and domain lookups. HTTP middleware
+# still validates the host and requires the dedicated bearer for the metrics route.
+@app.get(METRICS_PATH, include_in_schema=False)
+def operations_metrics() -> Response:
+    return Response(
+        runtime_metrics.scrape(settings_at_startup),
+        media_type="text/plain; version=0.0.4; charset=utf-8",
+    )
+
+
+@app.get("/api/live")
+async def liveness() -> dict[str, bool]:
+    """Report process liveness without touching providers or persistent storage."""
+    return {"ok": True}
+
+
+def readiness_settings() -> Settings:
+    try:
+        return get_settings()
+    except (OSError, sqlite3.Error) as error:
+        raise HTTPException(
+            503, detail={"ready": False, "checks": {"agent_profile": False}}
+        ) from error
+
+
+@app.get("/api/ready")
+def readiness(settings: Settings = Depends(readiness_settings)) -> dict[str, object]:
+    """Verify local dependencies needed to accept work; no premium AI request is consumed."""
+    checks: dict[str, bool] = {
+        "configuration": True,
+        "agent_profile": True,
+        "memory": True,
+    }
+    profile = (
+        settings.copilot_working_directory / ".github" / "agent-profiles" / settings.agent_profile
+    )
+
+    checks["agent_profile"] = (
+        profile.is_dir()
+        or persistence.provider.profiles(settings).custom(settings.agent_profile) is not None
+    )
+    checks["worker"] = worker_available(settings)
+    try:
+        for folder in {
+            settings.organizational_memory_path.parent,
+            settings.user_database_path.parent,
+        }:
+            folder.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryFile(dir=folder) as probe:
+                probe.write(b"ok")
+                probe.flush()
+        checks["storage"] = True
+    except OSError:
+        checks["storage"] = False
+    if settings.organizational_memory_enabled:
+        memory_parent = settings.organizational_memory_path.parent
+        try:
+            memory_parent.mkdir(parents=True, exist_ok=True)
+            checks["memory"] = os.access(memory_parent, os.W_OK)
+            if checks["memory"]:
+                persistence.provider.memory(settings).count()
+        except (OSError, sqlite3.Error, MemoryProtectionError):
+            checks["memory"] = False
+    ready = all(checks.values())
+    if not ready:
+        raise HTTPException(status_code=503, detail={"ready": False, "checks": checks})
+    return {"ready": True, "checks": checks, "upstream_copilot_checked": False}
+
+
+# Apply role checks to every workspace router and endpoint registered below.
+app.router.dependencies.append(Depends(enforce_role_access))
 app.include_router(domain_profiles_router)
 app.include_router(knowledge_agents_router)
 app.include_router(appearance_router)
@@ -501,17 +578,13 @@ async def company_document(document_id: str) -> CompanyDocument:
 
 
 @app.get("/api/health")
-async def health(settings: Settings = Depends(get_settings)) -> dict[str, bool | str | int]:
-    memory = OrganizationalMemory(
-        settings.organizational_memory_path,
-        enabled=settings.organizational_memory_enabled,
-        protection=settings.memory_protection,
-    )
-    output_agent = OutputAgent(
-        settings.organizational_memory_path,
-        enabled=settings.organizational_memory_enabled,
-        protection=settings.memory_protection,
-    )
+async def health(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> dict[str, bool | str | int]:
+    if not settings.direct_workspace_access and principal_role(request, settings) is None:
+        return {"ok": True, "execution_host": "local-fastapi-uvicorn"}
+    memory = persistence.provider.memory(settings)
+    output_agent = persistence.provider.outputs(memory)
     return {
         "ok": True,
         "execution_host": "local-fastapi-uvicorn",
@@ -562,47 +635,6 @@ async def llm_model_access(
         ) from error
 
 
-@app.get("/api/live")
-async def liveness() -> dict[str, bool]:
-    """Report process liveness without touching providers or persistent storage."""
-    return {"ok": True}
-
-
-@app.get("/api/ready")
-async def readiness(settings: Settings = Depends(get_settings)) -> dict[str, object]:
-    """Verify local dependencies needed to accept work; no premium AI request is consumed."""
-    checks: dict[str, bool] = {
-        "configuration": True,
-        "agent_profile": True,
-        "memory": True,
-    }
-    profile = (
-        settings.copilot_working_directory / ".github" / "agent-profiles" / settings.agent_profile
-    )
-    from app.services.domain_profiles import DomainProfileStore
-
-    checks["agent_profile"] = (
-        profile.is_dir()
-        or DomainProfileStore(settings.user_database_path).custom(settings.agent_profile)
-        is not None
-    )
-    if settings.organizational_memory_enabled:
-        memory_parent = settings.organizational_memory_path.parent
-        try:
-            memory_parent.mkdir(parents=True, exist_ok=True)
-            checks["memory"] = os.access(memory_parent, os.W_OK)
-            if checks["memory"]:
-                OrganizationalMemory(
-                    settings.organizational_memory_path, protection=settings.memory_protection
-                ).count()
-        except (OSError, MemoryProtectionError):
-            checks["memory"] = False
-    ready = all(checks.values())
-    if not ready:
-        raise HTTPException(status_code=503, detail={"ready": False, "checks": checks})
-    return {"ready": True, "checks": checks, "upstream_copilot_checked": False}
-
-
 @app.get("/api/agents")
 async def list_agents() -> list[dict[str, object]]:
     """List the functional agents in execution order."""
@@ -633,10 +665,9 @@ async def list_agents() -> list[dict[str, object]]:
             MetricsAgent.descriptor,
         )
     ]
-    from app.services.knowledge_agents import KnowledgeAgentStore
 
     settings = get_settings()
-    for item in KnowledgeAgentStore(settings.user_database_path).inventory():
+    for item in persistence.provider.knowledge(settings).inventory():
         published = item["published"]
         if published and published["definition"]["profile"] == settings.agent_profile:
             definition = published["definition"]
@@ -710,7 +741,7 @@ async def summarize_execution(
     """Validate and summarize results supplied by an approved execution source."""
     try:
         summary = ExecutionAgent().summarize(request)
-        dashboard = DashboardStore(settings.organizational_memory_path)
+        dashboard = persistence.provider.dashboard(settings.organizational_memory_path)
         details = suite_details(request.suite, False)
         statuses = {item.case_id: item.status.value for item in summary.results}
         recorded_results = {item.case_id: item for item in summary.results}
@@ -766,11 +797,7 @@ async def save_review_feedback(
     settings: Settings = Depends(get_settings),
 ) -> dict[str, str]:
     """Save requirement-scoped corrections before requesting a new generation."""
-    memory = OrganizationalMemory(
-        settings.organizational_memory_path,
-        settings.organizational_memory_enabled,
-        protection=settings.memory_protection,
-    )
+    memory = persistence.provider.memory(settings)
     try:
         request = BusinessRulesAgent().enrich(review.request, settings)
         review_id = memory.save_review(request, review.suite, review.comments, review.test_case_id)
@@ -869,16 +896,12 @@ async def generate_from_document(
         rules = parse_business_rule_lines(business_rules)
         calculation_context: dict[str, object] | None = None
         if finance_calculation:
-            from pydantic import TypeAdapter
-
-            from app.services.finance_calculations import CalculationInput
+            from app.services.finance_calculations import calculation_adapter
 
             try:
-                calculation_context = (
-                    TypeAdapter(CalculationInput)
-                    .validate_json(finance_calculation)
-                    .model_dump(mode="json")
-                )
+                calculation_context = calculation_adapter.validate_json(
+                    finance_calculation
+                ).model_dump(mode="json")
             except ValueError:
                 raise DocumentIngestionError(
                     "Invalid finance reference calculation context"
@@ -1008,11 +1031,9 @@ async def convert_validated_context(
     """Convert only quality-gate-approved output into Xray/Jira interchange files."""
     try:
         artifact = ContextConverterAgent().convert(request.suite, request.validation, output_format)
-        OutputAgent(
-            settings.organizational_memory_path,
-            enabled=settings.organizational_memory_enabled,
-            protection=settings.memory_protection,
-        ).store(request.suite, output_format, artifact)
+        persistence.provider.outputs(persistence.provider.memory(settings)).store(
+            request.suite, output_format, artifact
+        )
         complete_lifecycle_action(
             "Context Converter → Output Agent",
             "convert_and_store",
@@ -1034,7 +1055,7 @@ async def accept_selected_tests(
 ) -> AcceptanceReceipt:
     """Persist explicitly selected, quality-gate-approved manual and automation artifacts."""
     try:
-        receipt = AcceptedOutputService(settings.accepted_output_directory).accept(request)
+        receipt = persistence.provider.accepted(settings).accept(request)
         complete_lifecycle_action(
             "Output Agent",
             "accept_selected_tests",

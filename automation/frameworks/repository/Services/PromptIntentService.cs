@@ -2,6 +2,7 @@ using System.Text.Json;
 using NUnit.Framework;
 using QualityLifecycle.Automation.Builders;
 namespace QualityLifecycle.Automation.Services;
+
 public sealed class PromptIntentService(ApiService api)
 {
     public async Task Interpret(string fixture)

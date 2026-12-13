@@ -72,7 +72,7 @@
       <h2 id="help-chat-title">Help chatbot</h2>
       <form method="dialog"><button type="submit" autofocus aria-label="Close help chatbot">Close</button></form>
     </header>
-    <p>Choose a preset question about using TestPilotAI.</p>
+    <p>Choose a preset question about using AutoFinanceQuality.</p>
     <div class="help-chat-exchange" aria-live="polite" aria-atomic="true"></div>
     <div class="help-chat-questions" role="group" aria-label="Preset questions"></div>
   `;
@@ -111,7 +111,10 @@
       for (const banner of progressBanners) {
         if (banner.hidden || banner.dataset.compact !== "true" || !banner.getClientRects().length)
           continue;
-        clearance = Math.max(clearance, window.innerHeight - banner.getBoundingClientRect().top + 12);
+        clearance = Math.max(
+          clearance,
+          window.innerHeight - banner.getBoundingClientRect().top + 12,
+        );
       }
       document.documentElement.style.setProperty("--help-chat-banner-clearance", `${clearance}px`);
     };
@@ -119,7 +122,7 @@
     const visibilityObserver = new MutationObserver(positionAboveProgress);
     for (const banner of progressBanners) {
       resizeObserver.observe(banner);
-      visibilityObserver.observe(banner, {attributeFilter: ["hidden", "data-compact"]});
+      visibilityObserver.observe(banner, { attributeFilter: ["hidden", "data-compact"] });
     }
     window.addEventListener("resize", positionAboveProgress);
     positionAboveProgress();

@@ -6,10 +6,21 @@
   --control-gap: 12px;
   --control-font-size: var(--text-control, 0.8125rem);
 }
-:root body :is(input:not([type]), input[type="text"], input[type="search"],
-  input[type="email"], input[type="password"], input[type="number"],
-  input[type="url"], input[type="tel"], input[type="date"],
-  input[type="datetime-local"], select) {
+:root
+  body
+  :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="search"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="datetime-local"],
+    select
+  ) {
   box-sizing: border-box;
   height: var(--control-height) !important;
   min-height: var(--control-height) !important;
@@ -31,10 +42,15 @@
   display: block;
   padding-right: 38px !important;
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
-  background-size: 5px 5px, 5px 5px;
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 12px) 50%;
+  background-size:
+    5px 5px,
+    5px 5px;
   background-repeat: no-repeat;
 }
 :root body textarea:not(.code-editor) {
@@ -47,11 +63,25 @@
   line-height: 1.6 !important;
 }
 /* The attached-file and source controls occupy the bottom of this composer. */
-:root body .textarea-wrap > textarea { padding-bottom: 72px !important; }
-:root body .password-field > input { padding-right: 52px !important; }
-:root body :is(button.button, button.primary, button.secondary, button.quiet-button,
-  button.stop, button.inspect-button, button.log-toolbar-action,
-  .log-view-menu > summary, a.button) {
+:root body .textarea-wrap > textarea {
+  padding-bottom: 72px !important;
+}
+:root body .password-field > input {
+  padding-right: 52px !important;
+}
+:root
+  body
+  :is(
+    button.button,
+    button.primary,
+    button.secondary,
+    button.quiet-button,
+    button.stop,
+    button.inspect-button,
+    button.log-toolbar-action,
+    .log-view-menu > summary,
+    a.button
+  ) {
   box-sizing: border-box;
   min-height: var(--control-height) !important;
   margin-block: 0 !important;
@@ -84,28 +114,61 @@
   outline: 3px solid var(--primary, #087e83);
   outline-offset: 3px;
 }
-:root body :is(.generation-actions, .tools, .graph-toolbar,
-  .log-page-controls, .users-form-actions, .ba-actions) {
+:root
+  body
+  :is(
+    .generation-actions,
+    .tools,
+    .graph-toolbar,
+    .log-page-controls,
+    .users-form-actions,
+    .ba-actions
+  ) {
   align-items: center;
   gap: var(--control-gap);
 }
-:root body :is(.generation-options, .graph-controls, .finance-input-grid,
-  .finance-domain-selection) { align-items: start; gap: var(--control-gap); }
+:root
+  body
+  :is(.generation-options, .graph-controls, .finance-input-grid, .finance-domain-selection) {
+  align-items: start;
+  gap: var(--control-gap);
+}
 :root body .generation-options {
   grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
 }
-:root body .tools { align-items: flex-end; }
-:root body :is(.generation-options, .graph-controls, .finance-input-grid,
-  .finance-domain-selection) label { min-width: 0; }
-:root body .option-help { min-height: 2.4em; }
-:root body :is(.graph-controls, .finance-input-grid, .finance-domain-selection) :is(input, select) { width: 100%; }
+:root body .tools {
+  align-items: flex-end;
+}
+:root
+  body
+  :is(.generation-options, .graph-controls, .finance-input-grid, .finance-domain-selection)
+  label {
+  min-width: 0;
+}
+:root body .option-help {
+  min-height: 2.4em;
+}
+:root body :is(.graph-controls, .finance-input-grid, .finance-domain-selection) :is(input, select) {
+  width: 100%;
+}
 /* Empty role-filtered action groups must not leave an empty row. */
-:root body :is(.generation-actions, .tools, .users-form-actions):empty { display: none; }
+:root body :is(.generation-actions, .tools, .users-form-actions):empty {
+  display: none;
+}
 /* Preserve visibility controlled by generation state and role authorization. */
-:root body :is(button, a.button):is([hidden], .hidden) { display: none; }
+:root body :is(button, a.button):is([hidden], .hidden) {
+  display: none;
+}
 @media (max-width: 700px) {
-  :root body :is(.generation-actions, .users-form-actions, .graph-toolbar,
-    .log-page-controls, .tools) { flex-wrap: wrap; }
-  :root body .generation-options { grid-template-columns: 1fr; }
-  :root body .generation-actions > :is(button, a.button) { width: 100%; }
+  :root
+    body
+    :is(.generation-actions, .users-form-actions, .graph-toolbar, .log-page-controls, .tools) {
+    flex-wrap: wrap;
+  }
+  :root body .generation-options {
+    grid-template-columns: 1fr;
+  }
+  :root body .generation-actions > :is(button, a.button) {
+    width: 100%;
+  }
 }

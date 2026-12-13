@@ -23,16 +23,16 @@ from publication in this library or successful execution of a test.
 
 ## Approval backlog
 
-| Gap | Required deliverable | Responsible function | Current status |
-| --- | --- | --- | --- |
-| Market and regulatory applicability | Confirm jurisdiction and agreement/customer classifications | Legal / Compliance | Pending; domain market unspecified |
-| Product definitions and eligibility | Seven signed product definitions and brand/customer eligibility matrices | Product | Pending |
-| Limits and effective configuration | Approved deposit, term, mileage, price, campaign and fallback rules | Product / Pricing | Pending |
-| Calculation methods | Product methods, APR, tax, residuals, fees, rounding and tolerances | Finance / Compliance | Pending |
-| Independent expected examples | Reviewed synthetic golden examples and oracle provenance | Finance / QA | Pending |
-| Lifecycle policy | State transitions, decision matrices, servicing, arrears and settlement methods | Credit Risk / Operations / Collections | Pending |
-| Approved business baseline | Source text with accountable approval and effective dates | Business owner | Pending; no effective approved sources supplied |
-| Rule traceability | Exact BR wording and explicit project requirement versions | Business owner / QA | Pending; no approved domain rules/mappings supplied |
+| Gap                                 | Required deliverable                                                            | Responsible function                   | Current status                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------- |
+| Market and regulatory applicability | Confirm jurisdiction and agreement/customer classifications                     | Legal / Compliance                     | Pending; domain market unspecified                  |
+| Product definitions and eligibility | Seven signed product definitions and brand/customer eligibility matrices        | Product                                | Pending                                             |
+| Limits and effective configuration  | Approved deposit, term, mileage, price, campaign and fallback rules             | Product / Pricing                      | Pending                                             |
+| Calculation methods                 | Product methods, APR, tax, residuals, fees, rounding and tolerances             | Finance / Compliance                   | Pending                                             |
+| Independent expected examples       | Reviewed synthetic golden examples and oracle provenance                        | Finance / QA                           | Pending                                             |
+| Lifecycle policy                    | State transitions, decision matrices, servicing, arrears and settlement methods | Credit Risk / Operations / Collections | Pending                                             |
+| Approved business baseline          | Source text with accountable approval and effective dates                       | Business owner                         | Pending; no effective approved sources supplied     |
+| Rule traceability                   | Exact BR wording and explicit project requirement versions                      | Business owner / QA                    | Pending; no approved domain rules/mappings supplied |
 
 ## Promotion procedure
 

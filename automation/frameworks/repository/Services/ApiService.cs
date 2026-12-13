@@ -39,12 +39,17 @@ public sealed class ApiService(HttpClient http) : IDisposable
         + FormatHeaders(response.Content.Headers)
         + $"\n{Redact(body)}";
 
+    private static readonly HashSet<string> SensitiveHeaders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Authorization", "Proxy-Authorization", "Cookie", "Set-Cookie", "X-API-Key"
+    };
+
     private static string FormatHeaders(IEnumerable<KeyValuePair<string, IEnumerable<string>>> headers) =>
-        string.Join("\n", headers.Select(header => $"{header.Key}: {Redact(string.Join(", ", header.Value))}"));
+        string.Join("\n", headers.Select(header => $"{header.Key}: {(SensitiveHeaders.Contains(header.Key) ? "[REDACTED]" : Redact(string.Join(", ", header.Value)))}"));
 
     private static string Redact(string value)
     {
-        foreach (var name in new[] { "API_AUTH_TOKEN", "API_SESSION_COOKIE", "APP_PASSWORD", "OPENAI_API_KEY", "GEMINI_API_KEY", "COPILOT_GITHUB_TOKEN" })
+        foreach (var name in new[] { "API_AUTH_TOKEN", "API_BEARER_TOKEN", "API_SESSION_COOKIE", "APP_PASSWORD", "OPENAI_API_KEY", "GEMINI_API_KEY", "COPILOT_GITHUB_TOKEN" })
         {
             var secret = ConfigurationUtility.GetValue(name);
             if (!string.IsNullOrWhiteSpace(secret))

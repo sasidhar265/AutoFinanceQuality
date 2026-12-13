@@ -1,7 +1,5 @@
 """Administrator-only account management and current-user identity."""
 
-import secrets
-import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -19,7 +17,8 @@ from app.core.auth import (
 )
 from app.core.config import Settings, get_settings
 from app.core.roles import Role, capabilities
-from app.repositories.users import database, get_user, password_hash, public_user
+from app.repositories import persistence
+from app.repositories.users import get_user, password_hash, public_user
 
 router = APIRouter()
 Config = Annotated[Settings, Depends(get_settings)]
@@ -100,11 +99,10 @@ def users_page(admin: Admin) -> FileResponse:
 
 @router.get("/api/admin/users")
 def list_users(settings: Config, admin: Admin) -> list[dict[str, Any]]:
-    with database(settings) as connection:
-        rows = connection.execute("SELECT * FROM users ORDER BY username").fetchall()
+    rows = persistence.provider.accounts(settings).list_users()
     bootstrap = get_user(settings, settings.app_username)
     assert bootstrap is not None
-    return [public_user(bootstrap)] + [public_user(dict(row) | {"managed": True}) for row in rows]
+    return [public_user(bootstrap)] + [public_user(row) for row in rows]
 
 
 @router.post("/api/admin/users", status_code=201)
@@ -114,23 +112,15 @@ def create_user(payload: NewUser, settings: Config, admin: Admin) -> dict[str, A
     if get_user(settings, payload.username):
         raise HTTPException(409, "Username already exists")
     try:
-        with database(settings) as connection:
-            connection.execute(
-                "INSERT INTO users (username, display_name, password_hash, role, enabled, "
-                "first_name, last_name, version) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    payload.username,
-                    f"{payload.first_name.strip()} {payload.last_name.strip()}",
-                    password_hash(payload.password),
-                    payload.role,
-                    payload.enabled,
-                    payload.first_name.strip(),
-                    payload.last_name.strip(),
-                    secrets.randbits(52) + 1,
-                ),
-            )
-    except sqlite3.IntegrityError as error:
+        persistence.provider.accounts(settings).create(
+            payload.username,
+            payload.first_name.strip(),
+            payload.last_name.strip(),
+            password_hash(payload.password),
+            payload.role,
+            payload.enabled,
+        )
+    except persistence.DuplicateUsername as error:
         raise HTTPException(409, "Username already exists") from error
     created = get_user(settings, payload.username)
     assert created is not None
@@ -146,12 +136,7 @@ def update_access(
         raise HTTPException(404, "User not found")
     if not user["managed"] or username.casefold() == admin["username"].casefold():
         raise HTTPException(409, "You cannot change your own access or the initial admin account")
-    with database(settings) as connection:
-        connection.execute(
-            "UPDATE users SET enabled = ?, role = COALESCE(?, role), version = version + 1 "
-            "WHERE username = ? AND (enabled != ? OR role != COALESCE(?, role))",
-            (payload.enabled, payload.role, username, payload.enabled, payload.role),
-        )
+    persistence.provider.accounts(settings).change_access(username, payload.enabled, payload.role)
     updated = get_user(settings, username)
     assert updated is not None
     return public_user(updated)
@@ -178,13 +163,9 @@ def update_user(
     if not first or not last:
         raise HTTPException(422, "First and last names cannot be blank")
     hashed = password_hash(payload.password) if payload.password is not None else None
-    with database(settings) as connection:
-        connection.execute(
-            "UPDATE users SET first_name = ?, last_name = ?, display_name = ?, "
-            "role = ?, enabled = ?, password_hash = COALESCE(?, password_hash), "
-            "version = version + 1 WHERE username = ?",
-            (first, last, f"{first} {last}", payload.role, payload.enabled, hashed, username),
-        )
+    persistence.provider.accounts(settings).update(
+        username, first, last, payload.role, payload.enabled, hashed
+    )
     updated = get_user(settings, username)
     assert updated is not None
     return public_user(updated)
@@ -197,6 +178,5 @@ def delete_user(username: str, settings: Config, admin: Admin) -> dict[str, bool
         raise HTTPException(404, "User not found")
     if not user["managed"] or username.casefold() == admin["username"].casefold():
         raise HTTPException(409, "You cannot delete your own account or the initial admin account")
-    with database(settings) as connection:
-        connection.execute("DELETE FROM users WHERE username = ?", (username,))
+    persistence.provider.accounts(settings).delete(username)
     return {"deleted": True}

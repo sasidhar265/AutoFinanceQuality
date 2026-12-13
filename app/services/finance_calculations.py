@@ -3,7 +3,7 @@
 from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal, localcontext
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, TypeAdapter, model_validator
 
 from app.services.finance_domain import DomainModel, DomainPack
 
@@ -51,6 +51,7 @@ class Vat(Calculation):
 
 
 CalculationInput = Annotated[Annuity | Principal | Vat, Field(discriminator="kind")]
+calculation_adapter: TypeAdapter[CalculationInput] = TypeAdapter(CalculationInput)
 
 
 def calculate(payload: Annuity | Principal | Vat, pack: DomainPack) -> dict[str, object]:

@@ -330,3 +330,122 @@ async def test_browser_only_auth_is_forwarded_as_redacted_session(tmp_path, monk
     assert report.status == "passed"
     assert captured["cookie"] not in report.output
     assert "[redacted]" in report.output
+
+
+@pytest.fixture
+def production_runner(tmp_path):
+    from app.repositories.users import database
+
+    settings = Settings(
+        _env_file=None,
+        environment="production",
+        api_auth_token="t" * 32,
+        app_password="production-admin-password",
+        session_secret="s" * 32,
+        automation_runner_username="bdd-tester",
+        automation_timeout_seconds=90,
+        user_database_path=tmp_path / "accounts.db",
+        quality_lifecycle_base_url="https://workspace.example",
+        allowed_hosts="workspace.example",
+        api_bearer_token="target-only",
+    )
+    with database(settings) as connection:
+        connection.execute(
+            "INSERT INTO users (username, display_name, password_hash, role) "
+            "VALUES ('bdd-tester', 'BDD tester', 'unused', 'automation_tester')"
+        )
+    return settings
+
+
+@pytest.mark.asyncio
+async def test_production_runner_uses_revocable_session_and_prebuilt_project(
+    production_runner, monkeypatch, tmp_path
+):
+    import time
+
+    from app.core.auth import session_username
+    from app.repositories.users import database
+
+    settings = production_runner
+    monkeypatch.chdir(tmp_path)
+    project = tmp_path / settings.automation_project_path
+    project.parent.mkdir(parents=True)
+    project.write_text("<Project />")
+    for key in (
+        "APP_PASSWORD",
+        "API_AUTH_TOKEN",
+        "API_BEARER_TOKEN",
+        "OPENAI_API_KEY",
+        "SESSION_SECRET",
+    ):
+        monkeypatch.setenv(key, "ambient-secret")
+    sessions = []
+
+    class Process:
+        returncode = 0
+
+        async def wait(self):
+            return 0
+
+    async def spawn(*command, **kwargs):
+        assert "--no-build" in command and "--no-restore" in command
+        assert command[command.index("--filter") + 1] == "TestCategory=production-smoke"
+        env = kwargs["env"]
+        assert (
+            not {
+                "APP_PASSWORD",
+                "API_AUTH_TOKEN",
+                "API_BEARER_TOKEN",
+                "OPENAI_API_KEY",
+                "SESSION_SECRET",
+            }
+            & env.keys()
+        )
+        session = env["API_SESSION_COOKIE"].split("=", 1)[1]
+        sessions.append(session)
+        assert session_username(session, settings) == "bdd-tester"
+        assert 0 < int(session.split(".")[1]) - time.time() <= 120
+        folder = Path(command[command.index("--results-directory") + 1])
+        (folder / "results.trx").write_text(
+            '<TestRun><Results><UnitTestResult outcome="Passed"/></Results></TestRun>'
+        )
+        process = Process()
+        process.stdout = asyncio.StreamReader()
+        process.stdout.feed_data(session.encode())
+        process.stdout.feed_eof()
+        return process
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", spawn)
+    report = await AutomationExecutionAgent(settings).run(AutomationRunRequest())
+    assert report.output == "[redacted]"
+    (project.parent / ".automation-build-required").write_text("new revision")
+    with pytest.raises(AutomationExecutionError, match="clean prebuilt"):
+        await AutomationExecutionAgent(settings).run(AutomationRunRequest())
+    assert len(sessions) == 1
+    with database(settings) as connection:
+        connection.execute("UPDATE users SET enabled=0")
+    assert session_username(sessions[0], settings) is None
+    with pytest.raises(AutomationExecutionError, match="AUTOMATION_RUNNER_USERNAME"):
+        await AutomationExecutionAgent(settings).run(AutomationRunRequest())
+
+
+@pytest.mark.parametrize("username", ["", "admin", "missing"])
+def test_production_runner_refuses_missing_or_admin_account(production_runner, username):
+    from app.agents.automation_execution_agent import _runner_environment
+
+    with pytest.raises(AutomationExecutionError, match="AUTOMATION_RUNNER_USERNAME"):
+        _runner_environment(
+            production_runner.model_copy(update={"automation_runner_username": username})
+        )
+
+
+@pytest.mark.parametrize(
+    "url", ["http://workspace.example", "https://other.example", "https://workspace.example/other"]
+)
+def test_production_runner_requires_approved_https_origin(production_runner, url):
+    from app.agents.automation_execution_agent import _runner_environment
+
+    with pytest.raises(AutomationExecutionError, match="HTTPS"):
+        _runner_environment(
+            production_runner.model_copy(update={"quality_lifecycle_base_url": url})
+        )

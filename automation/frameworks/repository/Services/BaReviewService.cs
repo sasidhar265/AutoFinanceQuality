@@ -5,6 +5,7 @@ using QualityLifecycle.Automation.Builders;
 using QualityLifecycle.Automation.Models;
 using QualityLifecycle.Automation.Utilities;
 namespace QualityLifecycle.Automation.Services;
+
 public sealed class BaReviewService : IDisposable
 {
     private readonly HttpClient client = new() { BaseAddress = new Uri(ConfigurationUtility.BaseUrl), Timeout = TimeSpan.FromSeconds(30) };
@@ -26,5 +27,9 @@ public sealed class BaReviewService : IDisposable
         Assert.That(data.RootElement.TryGetProperty("detail", out _), Is.True);
         Assert.That(data.RootElement.TryGetProperty("outcome", out _), Is.False);
     }
-    public void Dispose() { response?.Dispose(); client.Dispose(); }
+    public void Dispose()
+    {
+        response?.Dispose();
+        client.Dispose();
+    }
 }

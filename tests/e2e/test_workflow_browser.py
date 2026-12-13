@@ -75,6 +75,7 @@ def test_workflow_stage_handoffs_and_source_invalidation(mode):
             result = {"business_rules": []}
         elif path == "/api/auth/profile":
             result = {
+                "username": "reviewer",
                 "display_name": "Reviewer",
                 "role": "test_lead",
                 "is_admin": False,
@@ -417,6 +418,8 @@ def test_workflow_stage_handoffs_and_source_invalidation(mode):
         pw.expect(page.locator("#stage-stories")).to_be_disabled()
         pw.expect(page.locator("#story-jira-open")).to_be_disabled()
         pw.expect(page.locator("#review-stories")).to_be_disabled()
+        page.locator("#next-story-review").click()
+        pw.expect(first_story).to_be_focused()
         page.locator("#select-all-stories").uncheck()
         pw.expect(page.locator("#accept-selected-stories")).to_be_disabled()
         page.locator("#select-all-stories").check()
@@ -560,6 +563,15 @@ def test_workflow_stage_handoffs_and_source_invalidation(mode):
         first_scenario.locator(".scenario-open-edit").click()
         pw.expect(first_scenario.get_by_role("dialog")).to_be_visible()
         first_scenario.locator('[data-field="title"]').fill("Discard this draft")
+        pw.expect(page.locator("#accept-scenarios")).to_be_disabled()
+        pw.expect(page.locator("#scenario-review-progress")).to_contain_text("unsaved")
+        if mode == "manual":
+            page.reload()
+            pw.expect(page.locator("#accept-scenarios")).to_be_disabled()
+            first_scenario.locator(".scenario-open-edit").click()
+            pw.expect(first_scenario.locator('[data-field="title"]')).to_have_value(
+                "Discard this draft"
+            )
         first_scenario.locator(".scenario-discard").click()
         pw.expect(first_scenario.get_by_role("dialog")).not_to_be_visible()
         pw.expect(first_scenario.locator("h3")).to_have_text("Read the supplied source")
@@ -695,6 +707,13 @@ def test_workflow_stage_handoffs_and_source_invalidation(mode):
         page.screenshot(path="/tmp/workflow-dark.png", full_page=True)
         first_story.locator(".story-open-edit").click()
         first_story.locator('[data-field="title"]').fill("Unaccepted draft change")
+        if mode == "automation":
+            page.reload()
+            pw.expect(first_story.locator(".story-review-state")).to_have_text("Unsaved edits")
+            first_story.locator(".story-open-edit").click()
+            pw.expect(first_story.locator('[data-field="title"]')).to_have_value(
+                "Unaccepted draft change"
+            )
         assert page.evaluate("suite") is not None
         first_story.locator(".story-cancel-edit").click()
         pw.expect(first_story.get_by_role("dialog")).not_to_be_visible()

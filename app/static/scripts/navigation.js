@@ -103,6 +103,11 @@
         ],
         ["Code map", "/documentation#code-map", "View this repository’s folder-structure guide."],
         [
+          "Calculation checks",
+          "/knowledge?view=calculations",
+          "Check finance calculations and compare observed amounts.",
+        ],
+        [
           "Business view",
           "/knowledge?view=domain",
           "Explore configured products, journeys, rules and terminology.",

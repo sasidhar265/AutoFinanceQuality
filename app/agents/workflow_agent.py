@@ -37,7 +37,9 @@ class WorkflowAgent:
         from app.services.workspace_policy import apply_rules
 
         request = apply_rules(handoff.request, self.settings)
-        sources, _, limitations = self.business_analyst.knowledge(stage="test_cases")
+        sources, _, limitations = self.business_analyst.knowledge(
+            stage="test_cases", query=request.description
+        )
         sources.extend(
             {**source, "authority": "reference_only"}
             for source in profile_knowledge_sources(self.settings.agent_profile, self.settings)
@@ -92,7 +94,7 @@ class WorkflowAgent:
             return result
 
         sources, knowledge_fingerprint, limitations = self.business_analyst.knowledge(
-            stage="stories"
+            stage="stories", query=request.description
         )
         publish_lifecycle_event(
             "Knowledge Agent",
@@ -124,6 +126,7 @@ class WorkflowAgent:
                 "Story generation timed out.",
                 "No stories returned.",
                 "Story generation returned invalid output.",
+                knowledge_query=request.description,
             ),
             instructions=load_agent_instructions("story-generator"),
             llm_model=request.llm_model,
@@ -185,6 +188,7 @@ class WorkflowAgent:
                 "Scenario generation timed out.",
                 "No scenarios returned.",
                 "Scenario generation returned invalid output.",
+                knowledge_query=handoff.request.description,
             ),
             instructions=load_agent_instructions("scenario-generator"),
             llm_model=handoff.request.llm_model,

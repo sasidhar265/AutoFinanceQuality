@@ -67,10 +67,30 @@ def guest_request_allowed(path: str, method: str) -> bool:
 
 
 def issue_browser_session(username: str, settings: Settings) -> str:
-    expires = int(time.time()) + settings.session_ttl_seconds
-    encoded_user = base64.urlsafe_b64encode(username.encode()).decode().rstrip("=")
     user = get_user(settings, username)
-    version = user["version"] if user else -1
+    return _sign_session(
+        username, user["version"] if user else -1, settings, settings.session_ttl_seconds
+    )
+
+
+def issue_runner_session(settings: Settings) -> str:
+    """Bind each production run to a managed tester and its current account version."""
+    username = settings.automation_runner_username
+    user = get_user(settings, username) if username and settings.browser_login_enabled else None
+    if (
+        not user
+        or not user["managed"]
+        or not user["enabled"]
+        or user["role"] != "automation_tester"
+    ):
+        raise ValueError("Configure AUTOMATION_RUNNER_USERNAME with an enabled automation tester.")
+    ttl = min(settings.session_ttl_seconds, int(settings.automation_timeout_seconds) + 30)
+    return _sign_session(username, user["version"], settings, ttl)
+
+
+def _sign_session(username: str, version: int, settings: Settings, ttl: int) -> str:
+    expires = int(time.time()) + ttl
+    encoded_user = base64.urlsafe_b64encode(username.encode()).decode().rstrip("=")
     payload = f"{encoded_user}.{expires}.{version}"
     signature = hmac.new(
         settings.session_secret_value.encode(), payload.encode(), hashlib.sha256

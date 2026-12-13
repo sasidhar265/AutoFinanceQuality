@@ -106,9 +106,9 @@ def test_mobile_navigation_and_page_layout(path, engine, width, height):
         pw.expect(page.locator(".workflow-shortcuts")).to_have_count(0)
         if urlparse(path).path == "/":
             pw.expect(page.locator(".workflow-navigation")).to_be_visible()
-            pw.expect(page.locator(".workflow-navigation .stage-tabs > button")).to_have_count(6)
+            pw.expect(page.locator(".workflow-navigation .stage-tabs > button")).to_have_count(9)
         else:
-            pw.expect(page.locator(".workflow-navigation")).to_have_count(0)
+            pw.expect(page.locator(".workflow-navigation")).to_be_hidden()
         toggle = page.locator("#sidebar-toggle")
         pw.expect(toggle).to_have_attribute("aria-expanded", "false")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
@@ -121,14 +121,13 @@ def test_mobile_navigation_and_page_layout(path, engine, width, height):
         assert bounds["y"] >= page.locator(".sidebar-header").bounding_box()["height"]
         assert bounds["y"] + bounds["height"] <= height + 1
         assert page.locator("main").evaluate("e => e.inert")
-        page.locator("#theme-gear").tap()
-        page.locator('[data-theme-option="dark"]').tap()
+        search = page.get_by_role("searchbox", name="Search navigation")
+        search.fill("Saved outputs")
+        pw.expect(page.locator('.primary-nav a[href="/knowledge"]')).to_be_visible()
+        search.clear()
+        assert page.evaluate("window.workspaceTheme.save('dark')")
         pw.expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        page.locator("#theme-gear").tap()
-        page.keyboard.press("Escape")
-        pw.expect(page.locator("#theme-menu")).to_be_hidden()
-        pw.expect(toggle).to_have_attribute("aria-expanded", "true")
         page.keyboard.press("Escape")
         pw.expect(toggle).to_have_attribute("aria-expanded", "false")
         pw.expect(toggle).to_be_focused()
@@ -137,7 +136,7 @@ def test_mobile_navigation_and_page_layout(path, engine, width, height):
         page.touchscreen.tap(width - 12, 160)
         pw.expect(toggle).to_have_attribute("aria-expanded", "false")
         toggle.tap()
-        parent = page.locator(".nav-parent", has_text="Knowledge")
+        parent = page.locator(".nav-parent", has_text="Data")
         if parent.get_attribute("aria-expanded") == "false":
             parent.tap()
         page.locator('.primary-nav a[href="/knowledge"]').tap()
@@ -173,11 +172,14 @@ def test_mobile_scroll_focus_popovers_and_landscape(engine, width, height):
         assert drawer.bounding_box()["y"] + drawer.bounding_box()["height"] <= height + 1
         page.locator(".sidebar .brand").focus()
         page.keyboard.press("Shift+Tab")
-        pw.expect(page.locator("#theme-gear")).to_be_focused()
+        last = page.locator(
+            ".sidebar a[href]:visible, .sidebar button:enabled:visible, "
+            ".sidebar input:enabled:visible"
+        ).last
+        pw.expect(last).to_be_focused()
         page.keyboard.press("Tab")
         pw.expect(page.locator(".sidebar .brand")).to_be_focused()
-        page.locator("#theme-gear").tap()
-        page.locator('[data-theme-option="dark"]').tap()
+        assert page.evaluate("window.workspaceTheme.save('dark')")
         pw.expect(page.locator(".primary-nav a:not(.active)").first).to_have_css(
             "color", "rgb(216, 219, 232)"
         )

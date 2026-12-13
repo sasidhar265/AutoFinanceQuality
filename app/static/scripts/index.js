@@ -171,15 +171,30 @@ function syncSelectedRuntimeDetails() {
   const selection = $("llm-model").value || "auto-fallback";
   const explicit = {
     codex: { provider: "Codex CLI", model: "gpt-6-astra", auth: "Codex sign-in" },
-    openai: { provider: "OpenAI API", model: runtimeDetails.health.openai_model, auth: "OpenAI API key" },
-    gemini: { provider: "Gemini API", model: runtimeDetails.health.gemini_model, auth: "Gemini API key" },
+    openai: {
+      provider: "OpenAI API",
+      model: runtimeDetails.health.openai_model,
+      auth: "OpenAI API key",
+    },
+    gemini: {
+      provider: "Gemini API",
+      model: runtimeDetails.health.gemini_model,
+      auth: "Gemini API key",
+    },
   };
-  const detail = selection === "auto-fallback" ? runtimeDetails
-    : explicit[selection] || { provider: "GitHub Copilot", model: "claude-haiku-4.5", auth: "Copilot account" };
+  const detail =
+    selection === "auto-fallback"
+      ? runtimeDetails
+      : explicit[selection] || {
+          provider: "GitHub Copilot",
+          model: "claude-haiku-4.5",
+          auth: "Copilot account",
+        };
   $("generation-llm-provider").textContent = detail.provider;
   $("generation-llm-model").textContent = detail.model;
   $("generation-llm-auth").textContent = detail.auth;
-  $("generation-service-caption").textContent = `Selected route: ${detail.provider} · ${detail.model}`;
+  $("generation-service-caption").textContent =
+    `Selected route: ${detail.provider} · ${detail.model}`;
   $("model-name").textContent = detail.provider;
   $("llm-model-detail").textContent = detail.model;
   $("auth-mode").textContent = detail.auth;
@@ -195,7 +210,7 @@ async function loadRuntimeStatus() {
     showRuntimeDetails(health);
     $("runtime-health").textContent = health.ok ? "● Service online" : "● Service unavailable";
     $("runtime-health").classList.toggle("live", Boolean(health.ok));
-    $("active-agent").textContent = "Auto Finance Quality Agent";
+    $("active-agent").textContent = "AutoFinanceQuality Agent";
     $("runtime-id").textContent = health.agent_runtime_id;
     $("model-name").textContent = "Automatic fallback";
     $("llm-model-detail").textContent =
@@ -292,9 +307,24 @@ function elapsed(ms) {
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 const generationStages = {
-  orchestrate: {label: "Task orchestration", agent: "OrchestratorAgent", title: "Understanding your request", message: "Choosing the workflow for the outcome you asked for."},
-  "ba-review": {label: "BA review", agent: "BA Agent", title: "Reviewing BRD", message: "Assessing the BRD against available domain knowledge."},
-  "test-plan": {label: "Test planning", agent: "Test Planning Agent", title: "Drafting the test plan", message: "Analyzing requirements, reviewed stories and workspace knowledge."},
+  orchestrate: {
+    label: "Task orchestration",
+    agent: "OrchestratorAgent",
+    title: "Understanding your request",
+    message: "Choosing the workflow for the outcome you asked for.",
+  },
+  "ba-review": {
+    label: "BA review",
+    agent: "BA Agent",
+    title: "Reviewing BRD",
+    message: "Assessing the BRD against available domain knowledge.",
+  },
+  "test-plan": {
+    label: "Test planning",
+    agent: "Test Planning Agent",
+    title: "Drafting the test plan",
+    message: "Analyzing requirements, reviewed stories and workspace knowledge.",
+  },
   stories: {
     label: "Story generation",
     agent: "Story Agent",
@@ -376,11 +406,15 @@ function showGenerationOverlay(target) {
   }
   if (generationFinishedAt !== null) {
     $("generation-agent-label").textContent = generationOperation.status;
-    $("generation-overlay-title").textContent = `${stage?.label || "Generation"} · ${generationOperation.status}`;
-    $("generation-overlay-message").textContent = "Review the recorded agent progress and validation evidence for this operation.";
+    $("generation-overlay-title").textContent =
+      `${stage?.label || "Generation"} · ${generationOperation.status}`;
+    $("generation-overlay-message").textContent =
+      "Review the recorded agent progress and validation evidence for this operation.";
   }
   document.querySelector(".generation-agent-pulse").classList.toggle("hidden", !running);
-  $("generation-overlay").querySelector(".generation-progress").classList.toggle("hidden", !running);
+  $("generation-overlay")
+    .querySelector(".generation-progress")
+    .classList.toggle("hidden", !running);
   document
     .querySelector(".generation-llm-details")
     .classList.toggle("hidden", Boolean(stage?.runtime));
@@ -400,7 +434,6 @@ function showGenerationOverlay(target) {
   updateGenerationClock();
   if (generationFinishedAt === null)
     generationOverlayTimer = setInterval(updateGenerationClock, 250);
-
 }
 function hideGenerationOverlay(releaseBusy = true) {
   if (releaseBusy && generationOverlayTimer) {
@@ -423,8 +456,13 @@ function updateGenerationClock() {
 }
 function updateGenerationBanner() {
   // Provider/lifecycle events report activity, not a measurable fraction of remaining work.
-  generationOperation.render($("background-run-tray"), $("background-run-percent"),
-    "operation", "Completion percentage is unavailable while the operation is running", true);
+  generationOperation.render(
+    $("background-run-tray"),
+    $("background-run-percent"),
+    "operation",
+    "Completion percentage is unavailable while the operation is running",
+    true,
+  );
 }
 
 function showBackgroundProgress() {
@@ -437,10 +475,12 @@ function showBackgroundProgress() {
   updateGenerationBanner();
   $("background-run-body").append($("generation-progress-panel"));
   stopGenerationHome.prepend($("stop-generation"));
-  $("background-run-title").textContent = generationStages[lastGenerationTarget]?.label || "Generation progress";
-  $("background-run-summary").textContent = generationFinishedAt === null
-    ? "Running in the background. Agent updates continue below."
-    : `Operation ${generationOperation.status.toLowerCase()}. Recorded progress is available below.`;
+  $("background-run-title").textContent =
+    generationStages[lastGenerationTarget]?.label || "Generation progress";
+  $("background-run-summary").textContent =
+    generationFinishedAt === null
+      ? "Running in the background. Agent updates continue below."
+      : `Operation ${generationOperation.status.toLowerCase()}. Recorded progress is available below.`;
   $("dismiss-generation-progress").hidden = generationFinishedAt === null;
   $("background-run-tray").hidden = false;
 }
@@ -449,16 +489,19 @@ $("background-generation-overlay").onclick = () => {
   backgroundProgressUsed = true;
   hideGenerationOverlay(false);
   showBackgroundProgress();
-  if (activeGeneration) $("status").textContent =
-    `${generationStages[activeGeneration.kind]?.label || "Generation"} continues in the background. Keep this page open; open progress to return to the pop-up.`;
-  $("reopen-generation").focus({preventScroll: true});
+  if (activeGeneration)
+    $("status").textContent =
+      `${generationStages[activeGeneration.kind]?.label || "Generation"} continues in the background. Keep this page open; open progress to return to the pop-up.`;
+  $("reopen-generation").focus({ preventScroll: true });
 };
 $("reopen-generation").onclick = () => {
   if (activeGeneration) activeGeneration.background = false;
   showGenerationOverlay(lastGenerationTarget);
   if (!activeGeneration) $("background-generation-overlay").focus();
 };
-$("dismiss-generation-progress").onclick = () => { $("background-run-tray").hidden = true; };
+$("dismiss-generation-progress").onclick = () => {
+  $("background-run-tray").hidden = true;
+};
 $("notification-bell").onclick = (event) => {
   event.stopPropagation();
   setProfilePanel(false);
@@ -630,12 +673,14 @@ function syncGenerateAvailability() {
     modelUnavailable = ["checking", "blocked"].includes($("llm-model").dataset.access);
   const reviewTask = $("review-brd-task");
   reviewTask.hidden = !attachedFile;
-  reviewTask.disabled = !attachedFile || modelUnavailable || Boolean(activeGeneration || generationSubmitPending);
+  reviewTask.disabled =
+    !attachedFile || modelUnavailable || Boolean(activeGeneration || generationSubmitPending);
   $("generate").disabled =
     Boolean(activeGeneration || generationSubmitPending) ||
     !hasInput ||
-    (modelUnavailable && (!document.querySelector(".stage-workspace") ||
-      (attachedFile && document.body.dataset.role === "admin")));
+    (modelUnavailable &&
+      (!document.querySelector(".stage-workspace") ||
+        (attachedFile && document.body.dataset.role === "admin")));
 }
 function setDescription(value) {
   $("description").value = value;
@@ -685,54 +730,104 @@ function recordOperationResult(stage, result) {
     "test-cases": result.suite?.test_cases?.length,
     "execution-plan": result.cases?.length,
   };
-  const labels = { stories: "stories", scenarios: "scenarios", "test-cases": "test cases", "execution-plan": "planned cases" };
+  const labels = {
+    stories: "stories",
+    scenarios: "scenarios",
+    "test-cases": "test cases",
+    "execution-plan": "planned cases",
+  };
   generationResultSummary = {
     stage,
-    output: stage === "ba-review" ? `Review: ${String(result.outcome).replaceAll("_", " ")}`
-      : stage === "test-plan" ? "Scope, risks and exit criteria drafted"
-      : stage === "execution" ? `Run: ${result.status || "reported"}`
-      : counts[stage] !== undefined ? `${counts[stage]} ${labels[stage]}` : "Result available",
-    next: stage === "ba-review" ? result.outcome === "ready_for_business_review"
-      ? "Review the BA findings before confirming the requirements and creating stories."
-      : "Review the findings and resolve open questions before continuing."
-      : stage === "stories" ? "Review and accept the stories to create scenarios."
-      : stage === "test-plan" ? "Ask a test lead to evaluate the draft in Test planning."
-      : stage === "scenarios" ? "Review and accept the scenarios to create test cases."
-      : stage === "execution-plan" ? "Review the plan and runtime prerequisites before starting execution."
-      : stage === "execution" ? "Review the runner-reported results and any failures in the Execution stage."
-      : result.validation?.passed === false ? "Resolve the validation findings before accepting the test cases."
-      : "Review and accept the test cases before building automation or recording execution.",
+    output:
+      stage === "ba-review"
+        ? `Review: ${String(result.outcome).replaceAll("_", " ")}`
+        : stage === "test-plan"
+          ? "Scope, risks and exit criteria drafted"
+          : stage === "execution"
+            ? `Run: ${result.status || "reported"}`
+            : counts[stage] !== undefined
+              ? `${counts[stage]} ${labels[stage]}`
+              : "Result available",
+    next:
+      stage === "ba-review"
+        ? result.outcome === "ready_for_business_review"
+          ? "Review the BA findings before confirming the requirements and creating stories."
+          : "Review the findings and resolve open questions before continuing."
+        : stage === "stories"
+          ? "Review and accept the stories to create scenarios."
+          : stage === "test-plan"
+            ? "Ask a test lead to evaluate the draft in Test planning."
+            : stage === "scenarios"
+              ? "Review and accept the scenarios to create test cases."
+              : stage === "execution-plan"
+                ? "Review the plan and runtime prerequisites before starting execution."
+                : stage === "execution"
+                  ? "Review the runner-reported results and any failures in the Execution stage."
+                  : result.validation?.passed === false
+                    ? "Resolve the validation findings before accepting the test cases."
+                    : "Review and accept the test cases before building automation or recording execution.",
   };
   renderGenerationOverview();
 }
 function renderGenerationOverview() {
   const finished = generationFinishedAt !== null;
-  $("generation-overview-status").textContent = finished ? generationOperation.status : "In progress";
+  $("generation-overview-status").textContent = finished
+    ? generationOperation.status
+    : "In progress";
   $("generation-overview-output").textContent = generationResultSummary?.output || "Not available";
   const statuses = [...validationEvidence.values()].map((entry) => entry.status);
-  $("generation-overview-validation").textContent = finished && generationOperation.status === "Failed"
-    ? "Needs attention"
-    : !statuses.length
-    ? finished ? "Not reported" : "Not reported yet"
-    : statuses.includes("failed") || statuses.includes("blocked") ? "Needs attention"
-    : statuses.every((value) => ["passed", "aligned"].includes(value)) ? "Reported checks passed"
-    : statuses.every((value) => value === "pending") ? finished ? "Result not reported" : "Awaiting result"
-    : "Results reported";
+  $("generation-overview-validation").textContent =
+    finished && generationOperation.status === "Failed"
+      ? "Needs attention"
+      : !statuses.length
+        ? finished
+          ? "Not reported"
+          : "Not reported yet"
+        : statuses.includes("failed") || statuses.includes("blocked")
+          ? "Needs attention"
+          : statuses.every((value) => ["passed", "aligned"].includes(value))
+            ? "Reported checks passed"
+            : statuses.every((value) => value === "pending")
+              ? finished
+                ? "Result not reported"
+                : "Awaiting result"
+              : "Results reported";
   $("generation-next-step").textContent = finished
-    ? generationOperation.status === "Completed" ? generationResultSummary?.next || "Review the operation output and recorded evidence."
-      : generationOperation.status === "Cancelled" ? "The operation was cancelled. Review any retained output before retrying."
-      : generationFailureMessage || "The operation stopped with an error. Open the activity log for details before retrying."
+    ? generationOperation.status === "Completed"
+      ? generationResultSummary?.next || "Review the operation output and recorded evidence."
+      : generationOperation.status === "Cancelled"
+        ? "The operation was cancelled. Review any retained output before retrying."
+        : generationFailureMessage ||
+          "The operation stopped with an error. Open the activity log for details before retrying."
     : "Keep this page open. You can continue in the background or cancel the operation.";
   $("generation-view-result").hidden = !finished || !generationResultSummary;
-  $("generation-activity-count").textContent = `${$("generation-background-events").querySelectorAll("li:not(.empty-event)").length} updates`;
+  $("generation-activity-count").textContent =
+    `${$("generation-background-events").querySelectorAll("li:not(.empty-event)").length} updates`;
 }
 $("generation-view-result").addEventListener("click", () => {
   const stage = generationResultSummary?.stage;
-  const view = {"ba-review": "brd-validation", "test-plan": "test-planning", "execution-plan": "execution"}[stage] || stage;
+  const view =
+    { "ba-review": "brd-validation", "test-plan": "test-planning", "execution-plan": "execution" }[
+      stage
+    ] || stage;
   hideGenerationOverlay();
   $("background-run-tray").hidden = true;
-  if (view && window.navigateWorkspace) window.navigateWorkspace(window.workflowStageUrl(view), false);
-  const target = stage === "ba-review" ? $("ba-report") : $("stage-panel-" + ({ stories: 2, "test-plan": 8, scenarios: 3, "test-cases": 4, execution: 5, "execution-plan": 5 }[stage] || 4));
+  if (view && window.navigateWorkspace)
+    window.navigateWorkspace(window.workflowStageUrl(view), false);
+  const target =
+    stage === "ba-review"
+      ? $("ba-report")
+      : $(
+          "stage-panel-" +
+            ({
+              stories: 2,
+              "test-plan": 8,
+              scenarios: 3,
+              "test-cases": 4,
+              execution: 5,
+              "execution-plan": 5,
+            }[stage] || 4),
+        );
   target?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 function renderValidationEvidence(event) {
@@ -757,9 +852,10 @@ function renderValidationEvidence(event) {
 function paintValidationEvidence() {
   renderGenerationOverview();
   if (!validationEvidence.size) {
-    $("generation-validation-evidence").textContent = generationFinishedAt === null
-      ? "Waiting for validation evidence. No checks have been reported yet."
-      : "No validation evidence was reported before this operation ended. Completion alone does not establish that checks passed.";
+    $("generation-validation-evidence").textContent =
+      generationFinishedAt === null
+        ? "Waiting for validation evidence. No checks have been reported yet."
+        : "No validation evidence was reported before this operation ended. Completion alone does not establish that checks passed.";
     return;
   }
   $("generation-validation-evidence").innerHTML = [...validationEvidence.entries()]
@@ -778,10 +874,16 @@ function recordReturnedEvidence(agent, status, basis, sources = [], replace = fa
 }
 function recordSuiteValidation(report, generated) {
   if (!report) return;
-  recordReturnedEvidence("Quality Gate", report.passed ? "passed" : "failed",
+  recordReturnedEvidence(
+    "Quality Gate",
+    report.passed ? "passed" : "failed",
     `Returned design-validation report: ${report.passed ? "passed" : "failed"}, score ${report.score}/100. Recognized criteria covered: ${report.acceptance_criteria_covered ?? "not reported"}/${report.acceptance_criteria_total ?? "not reported"}. ${(report.findings || []).length} findings returned. This is not test execution or business approval.`,
-    [`Returned suite: ${generated?.feature_name || "unnamed"}. Case IDs: ${(generated?.test_cases || []).map((c) => c.id).join(", ") || "none"}. Detailed live checkpoints may be unavailable.`],
-    validationEvidence.has("Quality Gate") && validationEvidence.get("Quality Gate").status !== (report.passed ? "passed" : "failed"));
+    [
+      `Returned suite: ${generated?.feature_name || "unnamed"}. Case IDs: ${(generated?.test_cases || []).map((c) => c.id).join(", ") || "none"}. Detailed live checkpoints may be unavailable.`,
+    ],
+    validationEvidence.has("Quality Gate") &&
+      validationEvidence.get("Quality Gate").status !== (report.passed ? "passed" : "failed"),
+  );
 }
 const lifecycleWaitingRows = new Map();
 function resetLifecycleFeed() {
@@ -803,7 +905,8 @@ function resetLifecycleFeed() {
   runCompletionNotified = false;
   runFailed = false;
   $("generation-current-agent").textContent = "Preparing request";
-  $("generation-current-activity").textContent = "Waiting for backend activity. The request may still be preparing its source and knowledge context.";
+  $("generation-current-activity").textContent =
+    "Waiting for backend activity. The request may still be preparing its source and knowledge context.";
   $("generation-feed-health").textContent = "Connecting to backend activity…";
 }
 function lifecycleItem(event) {
@@ -811,13 +914,18 @@ function lifecycleItem(event) {
   const item = document.createElement("li");
   item.className = event.status;
   const time = event.timestamp ? new Date(event.timestamp).toLocaleTimeString() : "";
-  const label = event.action === "provider_wait" ? "waiting update"
-    : ["running", "started"].includes(event.status) ? "started" : event.status;
+  const label =
+    event.action === "provider_wait"
+      ? "waiting update"
+      : ["running", "started"].includes(event.status)
+        ? "started"
+        : event.status;
   item.innerHTML = `<strong>${esc(event.agent)}</strong><p>${esc(event.summary)}</p><em>${esc(label)} · ${esc((event.action || "activity").replaceAll("_", " "))}${time ? ` · ${esc(time)}` : ""}</em>`;
   return item;
 }
 function renderLifecycleRow(event) {
-  const live = lifecycleItem(event), background = lifecycleItem(event);
+  const live = lifecycleItem(event),
+    background = lifecycleItem(event);
   if (event.action === "provider_wait") {
     const key = event.summary.replace(/\(\d+s elapsed\)/g, "(elapsed)");
     const previous = lifecycleWaitingRows.get(event.agent);
@@ -843,7 +951,8 @@ function renderLifecycleEvents(events) {
     $("generation-current-agent").textContent = event.agent;
     $("generation-current-activity").textContent = event.summary;
     $("generation-feed-health").textContent = event.timestamp
-      ? `Last backend update: ${new Date(event.timestamp).toLocaleTimeString()}` : "Backend activity received";
+      ? `Last backend update: ${new Date(event.timestamp).toLocaleTimeString()}`
+      : "Backend activity received";
     renderValidationEvidence(event);
     updateAgentWorkflow(event);
     updateGenerationBanner(event);
@@ -868,18 +977,25 @@ async function pollLifecycle(requestId) {
       const data = await response.json();
       if (requestId !== activeLifecycleRequestId) return;
       renderLifecycleEvents(data.events || []);
-      if (lifecycleSequence && !data.events?.length && $("generation-feed-health").textContent.includes("temporarily unavailable"))
-        $("generation-feed-health").textContent = "Live activity reconnected. Waiting for the next backend update.";
+      if (
+        lifecycleSequence &&
+        !data.events?.length &&
+        $("generation-feed-health").textContent.includes("temporarily unavailable")
+      )
+        $("generation-feed-health").textContent =
+          "Live activity reconnected. Waiting for the next backend update.";
       if (!lifecycleSequence)
         $("generation-feed-health").textContent = data.complete
-          ? "Backend finished without reporting activity." : "Connected. Waiting for the backend to report its first activity.";
+          ? "Backend finished without reporting activity."
+          : "Connected. Waiting for the backend to report its first activity.";
       if (data.complete) {
         $("live-agent-feed-state").textContent = "COMPLETE";
         $("generation-background-state").textContent = "COMPLETE";
       }
     } catch {
       if (requestId === activeLifecycleRequestId)
-        $("generation-feed-health").textContent = "Live activity temporarily unavailable. Retrying; the operation may still be running.";
+        $("generation-feed-health").textContent =
+          "Live activity temporarily unavailable. Retrying; the operation may still be running.";
     } finally {
       clearTimeout(timeout);
     }
@@ -903,14 +1019,16 @@ function startLifecycleFeed(requestId) {
   $("background-run-tray").hidden = true;
   $("generation-progress-slot").append($("generation-progress-panel"));
   resetLifecycleFeed();
-  $("generation-activity-log").href = `/logs?request_id=${encodeURIComponent(requestId)}&view=activity`;
+  $("generation-activity-log").href =
+    `/logs?request_id=${encodeURIComponent(requestId)}&view=activity`;
   $("generation-request-reference").textContent = requestId;
   beginAgentWorkflow(activeGeneration?.kind || null);
   addNotification(
     "Generation started",
     activeGeneration?.kind === "stories"
       ? "Your requirements are being converted into stories."
-      : generationStages[activeGeneration?.kind]?.message || "An agent operation is now processing.",
+      : generationStages[activeGeneration?.kind]?.message ||
+          "An agent operation is now processing.",
   );
   pollLifecycle(requestId);
   activeLifecycleTimer = setInterval(() => pollLifecycle(requestId), 500);
@@ -945,9 +1063,10 @@ function showFile(file) {
   $("description").closest(".textarea-wrap").classList.add("has-attachment");
   if (document.body.dataset.guest === "true") {
     $("description").setAttribute("placeholder", "Select Run task to generate your guest preview.");
-    window.dispatchEvent(new CustomEvent("guest-requirement-file", {detail: file}));
+    window.dispatchEvent(new CustomEvent("guest-requirement-file", { detail: file }));
   } else {
-    $("status").textContent = `${file.name} attached. Choose an AI provider before starting a review or running a task.`;
+    $("status").textContent =
+      `${file.name} attached. Choose an AI provider before starting a review or running a task.`;
   }
   syncGenerateAvailability();
   setSourceMenu(false);
@@ -960,7 +1079,7 @@ function clearFile() {
   $("source-state").textContent = "";
   $("description").closest(".textarea-wrap").classList.remove("has-attachment");
   if (document.body.dataset.guest === "true") {
-    window.dispatchEvent(new CustomEvent("guest-requirement-file", {detail: null}));
+    window.dispatchEvent(new CustomEvent("guest-requirement-file", { detail: null }));
   }
   syncGenerateAvailability();
 }
@@ -1019,7 +1138,7 @@ async function saveSharedRules(options = {}) {
     signal: options.signal,
     headers: {
       "Content-Type": "application/json",
-      ...(window.workspaceDomain ? {"X-Domain-Profile": window.workspaceDomain.id} : {}),
+      ...(window.workspaceDomain ? { "X-Domain-Profile": window.workspaceDomain.id } : {}),
     },
     body: JSON.stringify({ business_rules: rules }),
   });
@@ -1317,10 +1436,8 @@ $("cases").addEventListener("click", (e) => {
   if (button && suite)
     copyText(suite.test_cases[Number(button.dataset.index)].gherkin, "BDD scenario");
 });
-$("select-all").onclick = () =>
-  document.querySelectorAll(".jira-case").forEach((b) => (b.checked = true));
-$("select-none").onclick = () =>
-  document.querySelectorAll(".jira-case").forEach((b) => (b.checked = false));
+$("select-all").onclick = () => selectVisibleCases(true);
+$("select-none").onclick = () => selectVisibleCases(false);
 function selectedCaseIds() {
   return [...document.querySelectorAll(".jira-case:checked")].map(
     (b) => suite.test_cases[Number(b.dataset.index)].id,
@@ -1342,10 +1459,19 @@ $("accepted-by").addEventListener("input", (event) => {
   if (event.target.value.trim().length >= 2) setReviewerError(false);
 });
 $("accept-selected").onclick = async () => {
-  if (!suite || !validationReport) return alert("Generate and validate a suite first.");
+  if (approvalPending || activeGeneration || !suite || !validationReport?.passed) return;
+  const snapshot = suite;
   const selected = selectedCaseIds(),
     acceptedBy = $("accepted-by").value.trim();
-  if (!selected.length) return alert("Select at least one reviewed test case.");
+  if (!selected.length) return approvalFeedback("Select at least one reviewed test case.");
+  if ($("cases").querySelector(".case[hidden] .case-check:checked")) {
+    $("case-search").value = "";
+    $("case-filter").value = "selected";
+    syncCaseList();
+    approvalFeedback("All selected cases are now visible. Check them before approving.", true);
+    $("case-filter").focus();
+    return;
+  }
   if (acceptedBy.length < 2) {
     setReviewerError(true);
     $("accepted-by").focus();
@@ -1353,7 +1479,9 @@ $("accept-selected").onclick = async () => {
   }
   setReviewerError(false);
   const button = $("accept-selected");
-  button.disabled = true;
+  approvalPending = true;
+  approvalFeedback("");
+  syncReviewControls();
   button.textContent = "Approving…";
   try {
     const response = await api("/api/output/accept", {
@@ -1365,17 +1493,22 @@ $("accept-selected").onclick = async () => {
       workflow_context: window.workflowApprovalContext?.() || null,
     });
     const receipt = await response.json();
-    $("review-state").textContent = "Approved";
-    $("review-state").classList.add("accepted");
+    if (suite !== snapshot) return;
+    receipt.selected_case_ids.forEach((id) => approvedCaseIds.add(id));
+    const total = suite.test_cases.length;
+    const approved = suite.test_cases.filter((test) => approvedCaseIds.has(test.id)).length;
+    $("review-state").textContent =
+      approved === total ? "Approved" : `${approved} of ${total} approved`;
+    $("review-state").classList.toggle("accepted", approved === total);
     $("acceptance-receipt").classList.remove("hidden");
     $("acceptance-receipt").innerHTML =
-      `<strong>${receipt.selected_case_ids.length} cases approved</strong><span>Stored in ${esc(receipt.output_directory)}</span><ul>${receipt.artifacts.map((item) => `<li>${esc(item.filename)} · ${item.case_count} case${item.case_count === 1 ? "" : "s"}</li>`).join("")}</ul>`;
-    setWorkflowStage(4);
+      `<strong>${receipt.selected_case_ids.length} case${receipt.selected_case_ids.length === 1 ? "" : "s"} approved</strong><span>Stored in ${esc(receipt.output_directory)}</span><ul>${receipt.artifacts.map((item) => `<li>${esc(item.filename)} · ${item.case_count} case${item.case_count === 1 ? "" : "s"}</li>`).join("")}</ul>`;
+    if (approved === total) setWorkflowStage(4);
   } catch (err) {
-    alert(err.message);
+    if (suite === snapshot) approvalFeedback(err.message);
   } finally {
-    button.disabled = false;
-    button.textContent = "✓ Approve selected";
+    approvalPending = false;
+    syncReviewControls();
   }
 };
 function setJiraKeyError(show) {
@@ -1516,14 +1649,21 @@ function renderStepDefinitions(artifact) {
 let agentWorkflowRun = null;
 function renderAgentWorkflow() {
   const validationView = document.body.dataset.qualityView === "brd-validation";
-  const run = agentWorkflowRun && (agentWorkflowRun.kind === "ba-review") === validationView ? agentWorkflowRun : null;
+  const run =
+    agentWorkflowRun && (agentWorkflowRun.kind === "ba-review") === validationView
+      ? agentWorkflowRun
+      : null;
   const badge = document.querySelector(".agent-route-badge");
   const context = document.querySelector(".agent-route-orchestrator");
   badge.textContent = run ? run.status : "Ready";
   badge.dataset.status = run?.status || "ready";
-  context.textContent = run ? run.status === "Running"
-    ? "Updates reported by the running agents" : "Recorded activity for this finished operation"
-    : validationView ? "How BRD review works" : "Available actions";
+  context.textContent = run
+    ? run.status === "Running"
+      ? "Updates reported by the running agents"
+      : "Recorded activity for this finished operation"
+    : validationView
+      ? "How BRD review works"
+      : "Available actions";
   $("agent-workflow-summary").textContent = run
     ? generationStages[run.kind]?.label || "Agent operation"
     : validationView
@@ -1533,14 +1673,20 @@ function renderAgentWorkflow() {
   $("brd-workflow-actions").hidden = Boolean(run) || !validationView;
   $("agent-workflow-steps").hidden = !run;
   const steps = run ? [...run.agents.values()] : [];
-  $("agent-workflow-steps").innerHTML = steps.length ? steps.map((event, index) => {
-    const timestamp = event.timestamp ? new Date(event.timestamp) : null;
-    const time = timestamp && !Number.isNaN(timestamp.getTime())
-      ? `<time datetime="${esc(event.timestamp)}" title="${esc(timestamp.toLocaleString())}">${esc(timestamp.toLocaleTimeString())}</time>` : "";
-    return `<li class="agent-route-step" data-status="${esc(event.status)}"><span class="agent-route-number">${String(index + 1).padStart(2, "0")}</span><div><strong>${esc(event.agent)}</strong><small>${esc(event.summary)}</small><span class="agent-route-state">${esc(event.status)} ${time}</span></div></li>`;
-  }).join("") : run?.status === "Running"
-    ? '<li class="agent-route-waiting">Waiting for an agent update…</li>'
-    : "";
+  $("agent-workflow-steps").innerHTML = steps.length
+    ? steps
+        .map((event, index) => {
+          const timestamp = event.timestamp ? new Date(event.timestamp) : null;
+          const time =
+            timestamp && !Number.isNaN(timestamp.getTime())
+              ? `<time datetime="${esc(event.timestamp)}" title="${esc(timestamp.toLocaleString())}">${esc(timestamp.toLocaleTimeString())}</time>`
+              : "";
+          return `<li class="agent-route-step" data-status="${esc(event.status)}"><span class="agent-route-number">${String(index + 1).padStart(2, "0")}</span><div><strong>${esc(event.agent)}</strong><small>${esc(event.summary)}</small><span class="agent-route-state">${esc(event.status)} ${time}</span></div></li>`;
+        })
+        .join("")
+    : run?.status === "Running"
+      ? '<li class="agent-route-waiting">Waiting for an agent update…</li>'
+      : "";
 }
 function syncAgentWorkflow() {
   if (agentWorkflowRun?.status === "Running") return;
@@ -1548,29 +1694,40 @@ function syncAgentWorkflow() {
   renderAgentWorkflow();
 }
 function beginAgentWorkflow(kind) {
-  agentWorkflowRun = {kind, status: "Running", agents: new Map()};
+  agentWorkflowRun = { kind, status: "Running", agents: new Map() };
   renderAgentWorkflow();
 }
 function updateAgentWorkflow(event) {
   if (!agentWorkflowRun) return;
   const previous = agentWorkflowRun.agents.get(event.agent);
   const status = event.status === "info" && previous ? previous.status : event.status;
-  agentWorkflowRun.agents.set(event.agent, {...event, status});
+  agentWorkflowRun.agents.set(event.agent, { ...event, status });
   renderAgentWorkflow();
 }
 function finishAgentWorkflow(status) {
   if (!runCompletionNotified) {
     const stage = generationStages[activeGeneration?.kind];
-    addNotification(status === "Completed" ? `${stage?.label || "Generation"} completed` : `Operation ${status.toLowerCase()}`,
-      status === "Completed" ? "The operation finished. Review its output and validation evidence in the workspace." : generationFailureMessage || "The operation stopped. Review its status and recorded validation evidence.",
-      status === "Completed" ? "success" : status === "Cancelled" ? "info" : "error");
+    addNotification(
+      status === "Completed"
+        ? `${stage?.label || "Generation"} completed`
+        : `Operation ${status.toLowerCase()}`,
+      status === "Completed"
+        ? "The operation finished. Review its output and validation evidence in the workspace."
+        : generationFailureMessage ||
+            "The operation stopped. Review its status and recorded validation evidence.",
+      status === "Completed" ? "success" : status === "Cancelled" ? "info" : "error",
+    );
     runCompletionNotified = true;
   }
   if (agentWorkflowRun) {
     agentWorkflowRun.status = status;
     agentWorkflowRun.agents.forEach((event, key) => {
       if (["running", "started", "pending"].includes(event.status))
-        agentWorkflowRun.agents.set(key, { ...event, status: "finished", summary: `Last reported: ${event.summary}` });
+        agentWorkflowRun.agents.set(key, {
+          ...event,
+          status: "finished",
+          summary: `Last reported: ${event.summary}`,
+        });
     });
   }
   generationOperation.finish(status);
@@ -1582,12 +1739,15 @@ function finishAgentWorkflow(status) {
   $("generation-background-state").textContent = status.toUpperCase();
   $("live-agent-feed-state").textContent = status.toUpperCase();
   $("generation-current-agent").textContent = `Operation ${status.toLowerCase()}`;
-  $("generation-current-activity").textContent = status === "Completed"
-    ? "Processing has finished. Review the output and recorded validation evidence."
-    : "Processing has stopped. Review the operation result and recorded activity.";
+  $("generation-current-activity").textContent =
+    status === "Completed"
+      ? "Processing has finished. Review the output and recorded validation evidence."
+      : "Processing has stopped. Review the operation result and recorded activity.";
   $("generation-agent-label").textContent = status;
-  $("generation-overlay-title").textContent = `${generationStages[lastGenerationTarget]?.label || "Generation"} · ${status}`;
-  $("generation-overlay-message").textContent = "Review the recorded agent progress and validation evidence for this operation.";
+  $("generation-overlay-title").textContent =
+    `${generationStages[lastGenerationTarget]?.label || "Generation"} · ${status}`;
+  $("generation-overlay-message").textContent =
+    "Review the recorded agent progress and validation evidence for this operation.";
   $("cancel-generation-overlay").hidden = true;
   $("background-generation-label").textContent = "Back to progress";
   document.querySelector(".generation-agent-pulse").classList.add("hidden");
@@ -1596,10 +1756,11 @@ function finishAgentWorkflow(status) {
   generationOverlayTimer = null;
   if (!lifecycleSequence) {
     const empty = $("generation-background-events").querySelector(".empty-event");
-    if (empty) empty.textContent =
-      `Request ${status.toLowerCase()}. No backend agent activity was received; review the operation result or detailed logs.`;
+    if (empty)
+      empty.textContent = `Request ${status.toLowerCase()}. No backend agent activity was received; review the operation result or detailed logs.`;
     $("generation-current-agent").textContent = `Request ${status.toLowerCase()}`;
-    $("generation-current-activity").textContent = "No backend activity was reported for this request.";
+    $("generation-current-activity").textContent =
+      "No backend activity was reported for this request.";
   }
   if (backgroundProgressUsed) showBackgroundProgress();
   renderAgentWorkflow();
@@ -1607,7 +1768,9 @@ function finishAgentWorkflow(status) {
 window.addEventListener("workspace-role-ready", syncAgentWorkflow);
 renderAgentWorkflow();
 function selectedGenerationTarget() {
-  return $("output-target").value === "non_functional" ? "manual" : $("output-target").value || "auto";
+  return $("output-target").value === "non_functional"
+    ? "manual"
+    : $("output-target").value || "auto";
 }
 function syncManualTestingType() {
   const nonFunctional = $("output-target").value === "non_functional";
@@ -1664,9 +1827,7 @@ async function loadAvailableModels() {
       select.disabled = false;
       const selected = models.find((model) => model.model === select.value);
       select.dataset.access = selected.can_use ? "allowed" : "blocked";
-      $("llm-model-status").textContent = selected.can_use
-        ? ""
-        : selected.reason;
+      $("llm-model-status").textContent = selected.can_use ? "" : selected.reason;
       syncSelectedRuntimeDetails();
     } else {
       select.replaceChildren(new Option("No models available", ""));
@@ -1713,7 +1874,8 @@ loadUserProfile();
 // Shared by the direct agent submission and the reviewed requirements workspace.
 window.isWebsiteFrameworkPrompt = (text) =>
   /\b(build|create|generate|set\s+up|scaffold)\b/i.test(text) &&
-  /\b(automation|framework|selenium|playwright)\b/i.test(text) && /https?:\/\//i.test(text);
+  /\b(automation|framework|selenium|playwright)\b/i.test(text) &&
+  /https?:\/\//i.test(text);
 let frameworkDownloadUrl = null;
 window.generatedWebsiteFramework = null;
 window.generatedSuitePack = null;
@@ -1722,10 +1884,23 @@ window.syncGeneratedPackSettings = (metadata = null) => {
   const active = metadata || window.generatedWebsiteFramework || window.generatedSuitePack;
   config.hidden = !active;
   $("automation-language").disabled = Boolean(active);
-  $("automation-language").title = active ? "Language is fixed by the generated automation pack." : "Coding language";
+  $("automation-language").title = active
+    ? "Language is fixed by the generated automation pack."
+    : "Coding language";
   if (!active) return;
-  const language = {"C#": "csharp", "Java": "java", "Python": "python", "JavaScript": "javascript", "TypeScript": "typescript", "Ruby": "ruby"}[active.language] || active.language || "csharp";
-  $("automation-language").value = language;
+  const language =
+    {
+      "C#": "csharp",
+      Java: "java",
+      Python: "python",
+      JavaScript: "javascript",
+      TypeScript: "typescript",
+      Ruby: "ruby",
+    }[active.language] ||
+    active.language ||
+    "csharp";
+  $("automation-language").value =
+    active.automation_tool === "Playwright" ? "playwright-" + language : language;
   $("automation-language").title = "Language is fixed by the generated automation pack.";
   const fields = {
     "generated-pack-framework": active.framework,
@@ -1750,19 +1925,28 @@ window.mapGeneratedSuitePack = (artifact, navigate = true) => {
 };
 window.clearWebsiteFramework = () => {
   window.generatedWebsiteFramework = null;
+  const language = $("automation-language");
+  if (language.dataset.beforePreview) {
+    language.value = language.dataset.beforePreview;
+    delete language.dataset.beforePreview;
+  }
   document.getElementById("website-framework-result")?.remove();
   if (frameworkDownloadUrl) URL.revokeObjectURL(frameworkDownloadUrl);
   frameworkDownloadUrl = null;
   window.syncGeneratedPackSettings?.();
   window.dispatchEvent(new Event("generated-pack-changed"));
 };
-window.renderWebsiteFramework = (result, navigate = true) => {
+window.renderWebsiteFramework = (result, navigate = true, preserveSuite = false) => {
   window.clearWebsiteFramework();
-  suite = null;
-  validationReport = null;
-  reviewSourceRequest = null;
-  resetSuiteFiles();
-  $("results").classList.add("hidden");
+  if (!preserveSuite) {
+    suite = null;
+    validationReport = null;
+    reviewSourceRequest = null;
+    resetSuiteFiles();
+    $("results").classList.add("hidden");
+  }
+  if (preserveSuite)
+    $("automation-language").dataset.beforePreview = $("automation-language").value;
   window.generatedWebsiteFramework = result;
   window.syncGeneratedPackSettings();
   const panel = document.createElement("section");
@@ -1771,66 +1955,128 @@ window.renderWebsiteFramework = (result, navigate = true) => {
   const heading = document.createElement("h3");
   heading.textContent = "Website automation framework ready for review";
   const summary = document.createElement("p");
-  summary.textContent = `${result.stack}. ${Object.entries(result.scenario_counts).map(([key, count]) => `${key}: ${count}`).join(" · ")}. Execution: not run.`;
+  summary.textContent = `${result.stack}. ${Object.entries(result.scenario_counts)
+    .map(([key, count]) => `${key}: ${count}`)
+    .join(" · ")}. Execution: not run.`;
   const pages = document.createElement("p");
   pages.textContent = `Page objects: ${(result.page_objects || []).join(", ") || "See the Pages folder in the downloaded framework."}`;
   const suites = document.createElement("div");
   suites.className = "framework-suites";
   for (const suite of result.test_suites || []) {
-    const card = document.createElement("section"); card.className = "framework-suite";
-    const title = document.createElement("h4"); title.textContent = `${suite.name} · ${suite.scenario_count} ${suite.scenario_count === 1 ? "test" : "tests"}`;
-    const path = document.createElement("p"); path.textContent = suite.feature_file;
-    const scenarios = document.createElement("ul"); scenarios.tabIndex = 0;
+    const card = document.createElement("section");
+    card.className = "framework-suite";
+    const title = document.createElement("h4");
+    title.textContent = `${suite.name} · ${suite.scenario_count} ${suite.scenario_count === 1 ? "test" : "tests"}`;
+    const path = document.createElement("p");
+    path.textContent = suite.feature_file;
+    const scenarios = document.createElement("ul");
+    scenarios.tabIndex = 0;
     scenarios.setAttribute("aria-label", `${suite.name} test scenarios`);
     for (const name of suite.scenarios) {
-      const item = document.createElement("li"); item.textContent = name; scenarios.append(item);
+      const item = document.createElement("li");
+      item.textContent = name;
+      scenarios.append(item);
     }
-    const command = document.createElement("code"); command.textContent = suite.command;
-    card.append(title, path, scenarios, command); suites.append(card);
+    const command = document.createElement("code");
+    command.textContent = suite.command;
+    card.append(title, path, scenarios, command);
+    suites.append(card);
   }
   const list = document.createElement("ul");
   result.limitations.forEach((text) => {
-    const item = document.createElement("li"); item.textContent = text; list.append(item);
+    const item = document.createElement("li");
+    item.textContent = text;
+    list.append(item);
   });
   const details = document.createElement("details");
-  const label = document.createElement("summary"); label.textContent = "Review website observations and pack files";
+  const label = document.createElement("summary");
+  label.textContent = "Review website observations and pack files";
   const evidence = document.createElement("pre");
   evidence.style.whiteSpace = "pre-wrap";
   evidence.textContent = `${result.observations}\n\nFiles:\n${result.file_names.join("\n")}`;
   details.append(label, evidence);
   const link = document.createElement("a");
-  const bytes = Uint8Array.from(atob(result.archive_base64), char => char.charCodeAt(0));
+  const bytes = Uint8Array.from(atob(result.archive_base64), (char) => char.charCodeAt(0));
   frameworkDownloadUrl = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
-  link.href = frameworkDownloadUrl; link.download = result.filename;
-  link.className = "button secondary"; link.textContent = "Download automation framework (.zip)";
-  const fileBrowser = document.createElement("section"); fileBrowser.className = "framework-file-browser";
-  const fileLabel = document.createElement("label"); fileLabel.textContent = "View generated file";
-  const picker = document.createElement("select"); picker.id = "generated-framework-file";
-  const preview = document.createElement("pre"); preview.id = "generated-framework-file-content";
-  preview.tabIndex = 0; preview.setAttribute("aria-label", "Generated file content (read only)");
+  link.href = frameworkDownloadUrl;
+  link.download = result.filename;
+  link.className = "button secondary";
+  link.textContent = "Download automation framework (.zip)";
+  const fileBrowser = document.createElement("section");
+  fileBrowser.className = "framework-file-browser";
+  const fileLabel = document.createElement("label");
+  fileLabel.textContent = "View generated file";
+  const picker = document.createElement("select");
+  picker.id = "generated-framework-file";
+  const preview = document.createElement("pre");
+  preview.id = "generated-framework-file-content";
+  preview.tabIndex = 0;
+  preview.setAttribute("aria-label", "Generated file content (read only)");
   const sourceFiles = result.files || [];
   sourceFiles.forEach((file, index) => picker.add(new Option(file.path, String(index))));
-  const showFile = () => { preview.textContent = sourceFiles[Number(picker.value)]?.content || "File contents are unavailable in this older pack. Regenerate it to preview files."; };
+  const showFile = () => {
+    preview.textContent =
+      sourceFiles[Number(picker.value)]?.content ||
+      "File contents are unavailable in this older pack. Regenerate it to preview files.";
+  };
   picker.onchange = showFile;
-  const initialFile = sourceFiles.findIndex(file => file.path === "README.md");
+  const initialFile = sourceFiles.findIndex((file) => file.path === "README.md");
   if (initialFile >= 0) picker.value = String(initialFile);
   showFile();
-  fileLabel.append(picker); fileBrowser.append(fileLabel, preview);
-  const copy = document.createElement("button"); copy.type = "button"; copy.className = "secondary";
-  copy.textContent = "Copy file"; copy.disabled = !sourceFiles.length;
-  copy.onclick = () => copyText(preview.textContent, sourceFiles[Number(picker.value)]?.path || "Generated file");
+  fileLabel.append(picker);
+  fileBrowser.append(fileLabel, preview);
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "secondary";
+  copy.textContent = "Copy file";
+  copy.disabled = !sourceFiles.length;
+  copy.onclick = () =>
+    copyText(preview.textContent, sourceFiles[Number(picker.value)]?.path || "Generated file");
   fileBrowser.append(copy);
   panel.append(heading, summary, pages, suites, fileBrowser, list, details, link);
+  if (preserveSuite) {
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "secondary";
+    close.textContent = "Close preview";
+    close.onclick = () => {
+      window.clearWebsiteFramework();
+      syncSuiteFileActions();
+      $("automation-language").focus();
+    };
+    panel.append(close);
+  }
   document.getElementById("automation-workspace").append(panel);
   window.handleGeneratedFrameworkAction = (action) => {
     if (!window.generatedWebsiteFramework) return;
-    if (action === "download-csharp-pack") { link.click(); return; }
-    const prefix = action === "view-feature" ? "Features/" : action === "generate-step-definitions" ? "StepDefinitions/" : "";
-    const index = sourceFiles.findIndex(file => prefix ? file.path.startsWith(prefix) && file.path.endsWith(action === "view-feature" ? ".feature" : ".cs") : file.path === "README.md");
-    if (index >= 0) { picker.value = String(index); showFile(); }
+    if (action === "download-csharp-pack") {
+      link.click();
+      return;
+    }
+    const prefix =
+      action === "view-feature"
+        ? "Features/"
+        : action === "generate-step-definitions"
+          ? "StepDefinitions/"
+          : "";
+    const runner =
+      result.automation_tool === "Playwright" && action === "generate-step-definitions";
+    const index = sourceFiles.findIndex((file) =>
+      runner
+        ? /^Reqnroll\/Website/.test(file.path)
+        : prefix
+          ? file.path.startsWith(prefix) &&
+            file.path.endsWith(action === "view-feature" ? ".feature" : ".cs")
+          : file.path === "README.md",
+    );
+    if (index >= 0) {
+      picker.value = String(index);
+      showFile();
+    }
     fileBrowser.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   window.dispatchEvent(new Event("generated-pack-changed"));
   if (navigate) window.navigateWorkspace?.("/?view=automation", true);
-  document.getElementById("status").textContent = "Framework prepared from website observations. Review and download the pack; tests have not run.";
+  document.getElementById("status").textContent =
+    "Framework prepared from website observations. Review and download the pack; tests have not run.";
 };

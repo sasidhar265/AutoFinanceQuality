@@ -1,1 +1,1 @@
-"""TestPilotAI tests."""
+"""AutoFinanceQuality tests."""

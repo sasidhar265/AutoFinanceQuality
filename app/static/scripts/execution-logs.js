@@ -10,7 +10,7 @@
   let detailRefreshTimer = null;
   let detailRevision = 0;
   const isRunning = (item) =>
-    !item.finished_at && ["running", "queued", "pending"].includes(item.status);
+    !item.finished_at && ["running", "queued", "pending", "stopping"].includes(item.status);
   let pageNumber = 1;
   let casePageNumber = 1;
   const pageSize = 10;
@@ -195,7 +195,8 @@
             .slice(index + 1)
             .some((next) => next.agent === event.agent && next.action === event.action);
           const historicalStart =
-            ["running", "queued", "pending"].includes(originalStatus) && (!live || laterUpdate);
+            ["running", "queued", "pending", "stopping"].includes(originalStatus) &&
+            (!live || laterUpdate);
           const status = historicalStart ? "recorded" : originalStatus;
           const label = historicalStart ? "Progress recorded" : originalStatus;
           return `<li><span class="timeline-node ${safe(status)}" aria-hidden="true"></span><div class="execution-agent-event"><div class="execution-agent-event-head"><time>${safe(when(event.timestamp))}</time><span class="execution-agent-status ${safe(status)}">${safe(label)}</span></div><strong>${safe(event.agent || fallbackAgent)}</strong><span class="execution-agent-action">${safe(event.action || "Activity")}</span><p>${safe(event.summary || "No summary was recorded.")}</p></div></li>`;

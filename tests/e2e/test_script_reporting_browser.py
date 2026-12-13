@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 
 import pytest
 
+from app.services.appearance import Appearance
 from automation.generators.script_packs import ScriptPackRequest, build_pack
 
 
@@ -51,9 +52,13 @@ def test_script_builder_and_reporting(tmp_path):
 
     def route(r):
         path = urlparse(r.request.url).path
-        if path == "/" or path.startswith("/static/"):
-            file = static / ("index.html" if path == "/" else path.removeprefix("/static/"))
+        if path in {"/", "/progress"} or path.startswith("/static/"):
+            file = static / (
+                "index.html" if path in {"/", "/progress"} else path.removeprefix("/static/")
+            )
             r.fulfill(body=file.read_bytes(), content_type=mimetypes.guess_type(file)[0])
+        elif path == "/api/appearance":
+            r.fulfill(json=Appearance().model_dump(mode="json"))
         elif path.startswith("/api/script-packs/"):
             pack = build_pack(ScriptPackRequest.model_validate(r.request.post_data_json))
             if path.endswith("generate"):
@@ -138,6 +143,7 @@ def test_script_builder_and_reporting(tmp_path):
         page.screenshot(path=str(tmp_path / "scripts-mobile.png"), full_page=True)
         page.locator("#close-script-pack").click()
         page.set_viewport_size({"width": 1440, "height": 1000})
+        page.locator('.nav-parent[aria-controls="workspace-delivery"]').click()
         page.locator('.primary-nav a[href="/progress"]').click()
         pw.expect(page.locator("#bdd-insight")).to_contain_text(
             "1 failing test requires investigation"

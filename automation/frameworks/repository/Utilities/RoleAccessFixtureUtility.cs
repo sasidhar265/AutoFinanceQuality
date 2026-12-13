@@ -3,6 +3,7 @@ using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using QualityLifecycle.Automation.Models;
 namespace QualityLifecycle.Automation.Utilities;
+
 public static class RoleAccessFixtureUtility
 {
     public static RoleAccessFixtureModel Read(string name)
@@ -27,7 +28,8 @@ public static class RoleAccessFixtureUtility
                 client.Timeout = TimeSpan.FromSeconds(30);
             }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
             {
-                CookieContainer = new CookieContainer(), AllowAutoRedirect = false
+                CookieContainer = new CookieContainer(),
+                AllowAutoRedirect = false
             });
         return services.BuildServiceProvider();
     }

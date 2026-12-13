@@ -426,6 +426,13 @@ def execution_plan(request: ExecutionPlanRequest, settings: Settings) -> dict[st
         }
         for match in re.finditer(r"^\s*Scenario(?: Outline)?:\s*(.+)$", expected, re.MULTILINE)
     ]
+    if settings.is_production:
+        return {
+            "ready": False,
+            "cases": generated_cases,
+            "reason": "Download the generated pack for reviewed execution in isolated CI. "
+            "Production repository checks run only the prebuilt suite.",
+        }
     cases = []
     matched = False
     for path in sorted((project.parent / "Features").rglob("*.feature")):

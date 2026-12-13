@@ -8,7 +8,7 @@ also invalidate generated-suite reuse while preserving saved review feedback.
 | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Approved shared business rules                             | `business-rules.agent.md`, between the shared-business-rules markers   |
 | Routing and test-design decisions                          | `reqforge.agent.md`                                                    |
-| Coordination and lifecycle workflow                        | `testpilot-coordinator.agent.md`                                       |
+| Coordination and lifecycle workflow                        | `autofinancequality-coordinator.agent.md`                              |
 | Manual test design and discipline-specific conditions      | `manual-test-generator.agent.md`, `manual-testing-specialist.agent.md` |
 | Automation generation, layout and implementation repair    | `automation-test-generator.agent.md`                                   |
 | C# binding implementation, coverage and reuse              | `reqnroll-step-definition-generator.agent.md`                          |

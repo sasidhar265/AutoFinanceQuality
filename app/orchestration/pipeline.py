@@ -14,6 +14,7 @@ from app.agents.lifecycle_agents import BusinessRulesAgent, KnowledgeAgent, Test
 from app.agents.requirements_validation import RequirementsValidationAgent
 from app.core.observability import publish_lifecycle_event
 from app.orchestration.agent_runtime import AgentEvent, AgentRuntime
+from app.repositories import persistence
 from app.repositories.memory import OrganizationalMemory
 from app.schemas.models import (
     BusinessRule,
@@ -66,9 +67,9 @@ class MultiAgentTestPipeline:
         self.requirements_validator = requirements_validator or RequirementsValidationAgent()
 
     async def run(self, request: GenerateRequest) -> PipelineResult:
-        from app.services.dashboard import DashboardStore, suite_details
+        from app.services.dashboard import suite_details
 
-        dashboard = DashboardStore(self.storage.memory.path)
+        dashboard = persistence.provider.dashboard(self.storage.memory.path)
         run_id = dashboard.start("test_generation")
         try:
             result = await self._run(request)
@@ -234,7 +235,6 @@ class TestGenerationService:
         memory: OrganizationalMemory,
         requirements_validator: RequirementsValidationAgent | None = None,
     ) -> None:
-        from app.agents.output_agent import OutputAgent
         from app.agents.test_case_generator_agent import TestCaseGeneratorAgent
         from app.agents.test_case_validator import TestCaseValidatorAgent
 
@@ -242,7 +242,7 @@ class TestGenerationService:
         self.memory = memory
         self.requirements_validator = requirements_validator or RequirementsValidationAgent()
         validator = TestCaseValidatorAgent()
-        knowledge_source = OutputAgent(memory.path, memory.enabled, protection=memory.protection)
+        knowledge_source = persistence.provider.outputs(memory)
         self.pipeline = MultiAgentTestPipeline(
             InputAgent(),
             TestCaseGeneratorAgent(registry, validator, knowledge_source),
@@ -255,10 +255,10 @@ class TestGenerationService:
         return (await self.pipeline.run(request)).suite
 
     async def expand(self, expansion: ExpandRequest) -> TestSuite:
-        from app.services.dashboard import DashboardStore, suite_details
+        from app.services.dashboard import suite_details
 
         await self.requirements_validator.require(expansion.request)
-        dashboard = DashboardStore(self.memory.path)
+        dashboard = persistence.provider.dashboard(self.memory.path)
         run_id = dashboard.start("test_generation")
         try:
             suite = await self.registry.get_test_design_agent().generate(

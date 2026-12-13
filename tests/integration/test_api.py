@@ -145,7 +145,7 @@ def test_home_has_format_radios_and_generation_timer() -> None:
     assert 'id="close-model-access"' in response.text
     assert 'aria-label="Close model access details"' in response.text
     assert 'id="save-business-rules"' in response.text
-    assert ".github/agents/business-rules.agent.md" in response.text
+    assert "Rules are saved for the active domain profile" in response.text
     assert 'id="automation-language"' in response.text
     assert 'id="work-dashboard"' in response.text
     assert 'id="agent-workspace"' in response.text
@@ -417,7 +417,7 @@ def test_agents_endpoint_lists_functional_pipeline_in_order() -> None:
     assert agents[18]["id"] == "automation-execution-agent"
     assert agents[7]["runtime"] == "local-orchestrator"
     assert agents[8]["runtime"] == "local-router"
-    assert agents[7]["instruction_file"] == ".github/agents/testpilot-coordinator.agent.md"
+    assert agents[7]["instruction_file"] == ".github/agents/autofinancequality-coordinator.agent.md"
     assert agents[8]["instruction_file"] == ".github/agents/reqforge.agent.md"
     assert agents[13]["instruction_file"] == ".github/agents/context-converter.agent.md"
     assert agents[14]["runtime"] == "local-sqlite"

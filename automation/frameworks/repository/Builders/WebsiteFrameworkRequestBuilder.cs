@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using QualityLifecycle.Automation.Utilities;
 namespace QualityLifecycle.Automation.Builders;
+
 public static class WebsiteFrameworkRequestBuilder
 {
     public static HttpRequestMessage Build(string fixture)

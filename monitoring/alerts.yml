@@ -1,0 +1,45 @@
+groups:
+  - name: autofinancequality
+    rules:
+      - alert: AFQScrapeFailed
+        expr: up{job="autofinancequality"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Metrics unavailable on {{ $labels.instance }}. Check the service, TLS and scrape credential."
+      - alert: AFQServerErrors
+        expr: |
+          sum by (instance) (increase(afq_http_requests_total{job="autofinancequality",status=~"5.."}[5m])) >= 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Repeated HTTP server errors on {{ $labels.instance }}. Check readiness and correlated logs."
+      - alert: AFQReadLatency
+        expr: |
+          histogram_quantile(0.95, sum by (instance, le) (rate(afq_http_duration_seconds_bucket{job="autofinancequality",group="probe"}[5m]))) > 0.75
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow health probes on {{ $labels.instance }}. Inspect storage and request capacity."
+      - alert: AFQCapacity
+        expr: |
+          sum by (instance) (increase(afq_http_requests_total{job="autofinancequality",status=~"429|503"}[5m])) >= 3
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Repeated 429 or 503 responses on {{ $labels.instance }}. Check concurrency limits and dependency health."
+      - alert: AFQAutomationUnavailable
+        expr: |
+          afq_external_worker_up{job="autofinancequality"} == 0
+          or afq_automation_store_readable{job="autofinancequality"} == 0
+          or (afq_automation_job_age_seconds{job="autofinancequality"} > 30
+              and on (instance, job) afq_automation_jobs{job="autofinancequality",status="queued"} > 0)
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Automation blocked on {{ $labels.instance }}. Inspect the worker, database and queue."

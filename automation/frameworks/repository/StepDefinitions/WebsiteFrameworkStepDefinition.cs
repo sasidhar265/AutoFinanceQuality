@@ -2,6 +2,7 @@ using Reqnroll;
 using QualityLifecycle.Automation.Services;
 using QualityLifecycle.Automation.TestContext;
 namespace QualityLifecycle.Automation.StepDefinitions;
+
 [Binding]
 public sealed class WebsiteFrameworkStepDefinition(AutomationContext context)
 {

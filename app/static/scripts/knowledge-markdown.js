@@ -31,40 +31,62 @@
     let i = 0;
     while (i < lines.length) {
       const line = lines[i].trim();
-      if (!line || /^# /.test(line) || /^(Version|Status|Owner|Reviewed|Scope|Authority):/.test(line)) { i++; continue; }
+      if (
+        !line ||
+        /^# /.test(line) ||
+        /^(Version|Status|Owner|Reviewed|Scope|Authority):/.test(line)
+      ) {
+        i++;
+        continue;
+      }
       if (/^#{2,4} /.test(line)) {
         const heading = node("h3");
         inline(heading, line.replace(/^#+ /, ""));
-        target.append(heading); i++; continue;
+        target.append(heading);
+        i++;
+        continue;
       }
       if (line.startsWith("|")) {
         const wrap = node("div", "", "library-table");
         const table = node("table");
         let rowIndex = 0;
         while (i < lines.length && lines[i].trim().startsWith("|")) {
-          const cells = lines[i++].trim().replace(/^\||\|$/g, "").split("|");
+          const cells = lines[i++]
+            .trim()
+            .replace(/^\||\|$/g, "")
+            .split("|");
           if (cells.every((value) => /^[\s:-]+$/.test(value))) continue;
           const row = node("tr");
           cells.forEach((value) => {
             const cell = node(rowIndex === 0 ? "th" : "td");
-            inline(cell, value.trim()); row.append(cell);
+            inline(cell, value.trim());
+            row.append(cell);
           });
-          table.append(row); rowIndex++;
+          table.append(row);
+          rowIndex++;
         }
-        wrap.append(table); target.append(wrap); continue;
+        wrap.append(table);
+        target.append(wrap);
+        continue;
       }
       if (/^([-*] |\d+\. )/.test(line)) {
         const list = node(/^\d/.test(line) ? "ol" : "ul");
         while (i < lines.length && /^([-*] |\d+\. )/.test(lines[i].trim())) {
           let value = lines[i++].trim().replace(/^([-*] |\d+\. )/, "");
           while (i < lines.length && /^\s+\S/.test(lines[i])) value += " " + lines[i++].trim();
-          const item = node("li"); inline(item, value); list.append(item);
+          const item = node("li");
+          inline(item, value);
+          list.append(item);
         }
-        target.append(list); continue;
+        target.append(list);
+        continue;
       }
       let paragraph = lines[i++].trim();
-      while (i < lines.length && lines[i].trim() && !/^(#|\||[-*] |\d+\. )/.test(lines[i].trim())) paragraph += " " + lines[i++].trim();
-      const p = node("p"); inline(p, paragraph); target.append(p);
+      while (i < lines.length && lines[i].trim() && !/^(#|\||[-*] |\d+\. )/.test(lines[i].trim()))
+        paragraph += " " + lines[i++].trim();
+      const p = node("p");
+      inline(p, paragraph);
+      target.append(p);
     }
   };
   window.renderKnowledgeDocument = renderDocument;

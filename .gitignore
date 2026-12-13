@@ -45,3 +45,6 @@ automation/Features/*.feature.cs
 automation/TestResults/Reports/
 tests/csharp/bin/
 tests/csharp/obj/
+
+# Local reviewed knowledge, drafts and audit history
+/workspace/knowledge-base/

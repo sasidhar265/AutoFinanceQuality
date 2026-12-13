@@ -1,0 +1,47 @@
+import { expect } from "@playwright/test";
+@types@
+export class WebsitePage {
+  constructor(@page@) {
+    this.page = page;
+  }
+
+  async open(url@string@) {
+    const response = await this.page.goto(url);
+    expect(response?.ok(), "Page returned an unsuccessful HTTP status").toBeTruthy();
+  }
+
+  async follow(url@string@) {
+    const links = this.page.locator("a[href]");
+    const index = await links.evaluateAll(
+      (items, target) => items.findIndex(item => item.getAttribute("href") && new URL(item.getAttribute("href") || "", document.baseURI).href === target), url
+    );
+    expect(index, "Published destination is missing").toBeGreaterThanOrEqual(0);
+    await links.nth(index).click();
+    await expect(this.page).toHaveURL(url);
+  }
+
+  async verify(item@case@) {
+    const expected = item.expected;
+    const control = () => this.page.locator("css=" + item.selector).first();
+    switch (item.kind) {
+      case "title":
+        return expect(this.page).toHaveTitle(expected);
+      case "document":
+        return expect(await this.page.evaluate(() => document.readyState)).toBe("complete");
+      case "heading":
+        return expect(this.page.getByRole("heading", { name: expected, exact: true }).first()).toBeVisible();
+      case "control":
+        return expect(control()).toBeVisible();
+      case "options":
+        return expect(control().locator("option")).toHaveText(JSON.parse(expected));
+      case "selection":
+        await control().selectOption({ label: expected });
+        return expect(control().locator("option:checked")).toHaveText(expected);
+      case "navigation":
+        await this.follow(expected);
+        return expect(this.page).toHaveTitle(item.destinationTitle);
+      default:
+        throw new Error("Unsupported check " + item.kind);
+    }
+  }
+}

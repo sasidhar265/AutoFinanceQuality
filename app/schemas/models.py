@@ -279,6 +279,8 @@ class AcceptedArtifact(BaseModel):
 
 
 class AcceptanceReceipt(BaseModel):
+    agent_profile: str | None = None
+    selected_suite_sha256: str | None = None
     accepted_at: str
     accepted_by: str
     suite_hash: str

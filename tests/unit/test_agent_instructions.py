@@ -94,7 +94,7 @@ def test_manual_generation_includes_discipline_specialist_policy() -> None:
         "bug-reporter",
         "metrics",
         "test-data",
-        "testpilot-coordinator",
+        "autofinancequality-coordinator",
         "reqnroll-step-definition-generator",
     ],
 )
@@ -112,7 +112,7 @@ def test_unknown_markdown_agent_is_rejected() -> None:
 
 
 def test_project_profile_loads_common_and_agent_override() -> None:
-    body = load_profile_instructions("testpilot", "automation-test-generator")
+    body = load_profile_instructions("autofinancequality", "automation-test-generator")
 
     assert "Quality Lifecycle Studio default project profile" in body
     assert "Quality Lifecycle Studio automation override" in body
@@ -172,7 +172,7 @@ def test_finance_risk_evidence_reaches_framework_generation():
 
 
 def test_finance_risk_evidence_does_not_leak_into_other_profiles():
-    body = load_profile_instructions("testpilot", "automation-test-generator")
+    body = load_profile_instructions("autofinancequality", "automation-test-generator")
     assert "quotation-risk-and-evidence.md" not in body
 
 

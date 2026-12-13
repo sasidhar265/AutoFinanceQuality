@@ -1,3 +1,4 @@
+@production-smoke
 @security
 Feature: Quality Lifecycle Studio security controls
   As a security-conscious QA engineer
@@ -14,3 +15,7 @@ Feature: Quality Lifecycle Studio security controls
     Given the Quality Lifecycle Studio is available
     When I request the health endpoint
     Then the response must not contain a provider secret
+
+  Scenario: TC-SEC-003 - Reject anonymous access to runtime metrics
+    When I request the "metrics" operations endpoint without credentials
+    Then the response status is 401

@@ -14,7 +14,9 @@ public static class FinanceRequestBuilder
     public static HttpRequestMessage Calculation(FinanceFixtureModel fixture)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/finance/calculations")
-        { Content = new StringContent(fixture.Request.GetRawText(), Encoding.UTF8, "application/json") };
+        {
+            Content = new StringContent(fixture.Request.GetRawText(), Encoding.UTF8, "application/json")
+        };
         AuthenticationUtility.Apply(request);
         return request;
     }

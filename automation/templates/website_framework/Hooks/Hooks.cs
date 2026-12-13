@@ -18,11 +18,13 @@ public sealed class Hooks(WebsiteContext context, ScenarioContext scenario)
     [AfterScenario(Order = 0)]
     public void CaptureFailure()
     {
-        if (scenario.TestError is null || context.Driver is not ITakesScreenshot camera) return;
+        if (scenario.TestError is null || context.Driver is not ITakesScreenshot camera)
+            return;
         try
         {
             var root = new DirectoryInfo(AppContext.BaseDirectory);
-            while (root.Parent is not null && !File.Exists(Path.Combine(root.FullName, "Automation.csproj"))) root = root.Parent;
+            while (root.Parent is not null && !File.Exists(Path.Combine(root.FullName, "Automation.csproj")))
+                root = root.Parent;
             var directory = Environment.GetEnvironmentVariable("TEST_RESULTS_DIRECTORY")
                 ?? Path.Combine(root.FullName, "TestResults", "Reports");
             Directory.CreateDirectory(directory);
@@ -38,7 +40,10 @@ public sealed class Hooks(WebsiteContext context, ScenarioContext scenario)
     [AfterScenario(Order = 100)]
     public void Stop()
     {
-        try { context.Driver?.Quit(); }
+        try
+        {
+            context.Driver?.Quit();
+        }
         finally { context.Driver?.Dispose(); }
     }
 }

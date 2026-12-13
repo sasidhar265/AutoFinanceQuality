@@ -4,6 +4,7 @@ using QualityLifecycle.Automation.Builders;
 using QualityLifecycle.Automation.Models;
 using QualityLifecycle.Automation.Utilities;
 namespace QualityLifecycle.Automation.Services;
+
 public sealed class RoleAccessService : IDisposable
 {
     private readonly HttpClient admin;
@@ -68,5 +69,9 @@ public sealed class RoleAccessService : IDisposable
         if (username.Length > 0)
             Assert.That(await Send(admin, new HttpRequestMessage(HttpMethod.Delete, $"/api/admin/users/{username}")), Is.EqualTo(200));
     }
-    public void Dispose() { admin.Dispose(); user.Dispose(); }
+    public void Dispose()
+    {
+        admin.Dispose();
+        user.Dispose();
+    }
 }

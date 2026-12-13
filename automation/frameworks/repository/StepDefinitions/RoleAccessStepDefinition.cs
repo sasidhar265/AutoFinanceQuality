@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using QualityLifecycle.Automation.Utilities;
 using QualityLifecycle.Automation.Services;
 namespace QualityLifecycle.Automation.StepDefinitions;
+
 [Binding]
 public sealed class RoleAccessStepDefinition
 {
@@ -20,5 +21,12 @@ public sealed class RoleAccessStepDefinition
     [Then("its existing browser session is rejected")]
     public void AssertRevoked() => service.AssertRevoked();
     [AfterScenario("role-access")]
-    public async Task Dispose() { try { await service.Cleanup(); } finally { service.Dispose(); provider.Dispose(); } }
+    public async Task Dispose()
+    {
+        try
+        {
+            await service.Cleanup();
+        }
+        finally { service.Dispose(); provider.Dispose(); }
+    }
 }

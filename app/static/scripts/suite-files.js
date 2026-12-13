@@ -13,6 +13,11 @@ const stepDefinitionCache = new Map();
 function selectedLanguage() {
   return $("automation-language").value;
 }
+function generationOptions(selection) {
+  return selection.startsWith("playwright-")
+    ? { language: selection.slice("playwright-".length), automation_tool: "Playwright" }
+    : { language: selection };
+}
 async function artifactPolicyKey() {
   const response = await fetch("/api/workspace/standards");
   if (!response.ok) throw await responseError(response);
@@ -34,13 +39,21 @@ function updatePackBanner(events = []) {
     if (event.action === "file_generated" && event.status === "success") packOperation.advance(70);
     if (event.action === "pack_generation" && event.status === "success") packOperation.advance(90);
   }
-  packOperation.render($("pack-run-tray"), $("pack-run-percent"), "pack", "Progress through completed pack stages");
+  packOperation.render(
+    $("pack-run-tray"),
+    $("pack-run-percent"),
+    "pack",
+    "Progress through completed pack stages",
+  );
   $("dismiss-pack-progress").hidden = packOperation.status === "Running";
 }
 function finishPackBanner(status) {
   packOperation.finish(status);
-  if (status === "Completed") $("cs-generation-message").textContent = "Automation pack complete. Review the recorded generated files.";
-  if (status === "Cancelled") $("cs-generation-message").textContent = "Automation pack generation cancelled.";
+  if (status === "Completed")
+    $("cs-generation-message").textContent =
+      "Automation pack complete. Review the recorded generated files.";
+  if (status === "Cancelled")
+    $("cs-generation-message").textContent = "Automation pack generation cancelled.";
   updatePackBanner();
   if (packBackgroundUsed) $("pack-run-tray").hidden = false;
 }
@@ -202,7 +215,8 @@ function syncSuiteFileActions() {
     $(id).disabled = !approved || containsAutomation;
     $(id).title = containsAutomation ? "Available only for manual test suites." : "";
   });
-  if (window.generatedWebsiteFramework || window.generatedSuitePack) window.syncGeneratedPackSettings?.();
+  if (window.generatedWebsiteFramework || window.generatedSuitePack)
+    window.syncGeneratedPackSettings?.();
 }
 
 function requireApprovedSuite() {
@@ -254,7 +268,13 @@ async function ensureStepDefinitions() {
   const validation = validationReport;
   const language = selectedLanguage();
   const llmModel = $("llm-model").value || "auto-fallback";
-  const cacheKey = "full-pack:" + language + ":" + llmModel + (await artifactPolicyKey()) + JSON.stringify(snapshot);
+  const cacheKey =
+    "full-pack:" +
+    language +
+    ":" +
+    llmModel +
+    (await artifactPolicyKey()) +
+    JSON.stringify(snapshot);
   if (suite !== snapshot || selectedLanguage() !== language)
     throw new Error("Suite or language changed. Try again.");
   if (stepDefinitionCache.has(cacheKey)) {
@@ -279,7 +299,7 @@ async function ensureStepDefinitions() {
   const task = (async () => {
     const response = await api(
       "/api/step-definitions/languages/pack",
-      { suite: snapshot, validation, language, llm_model: llmModel },
+      { suite: snapshot, validation, ...generationOptions(language), llm_model: llmModel },
       {
         requestId: generation.requestId,
         signal: generation.controller.signal,
@@ -319,7 +339,9 @@ async function ensureStepDefinitions() {
     throw error;
   } finally {
     if (stepDefinitionTask === task) {
-      $("automation-language").disabled = Boolean(window.generatedSuitePack || window.generatedWebsiteFramework);
+      $("automation-language").disabled = Boolean(
+        window.generatedSuitePack || window.generatedWebsiteFramework,
+      );
       stepDefinitionTask = null;
       stepDefinitionRequest = null;
       clearInterval(stepDefinitionTimer);
@@ -378,7 +400,7 @@ async function ensureBindingsOnly() {
     const response = await api("/api/step-definitions/languages/bindings", {
       suite: snapshot,
       validation: validationReport,
-      language,
+      ...generationOptions(language),
     });
     const artifact = await response.json();
     if (suite !== snapshot || selectedLanguage() !== language)
@@ -478,11 +500,14 @@ $("reopen-pack-generation").onclick = () => {
     $("cs-generation-title").textContent = `Automation pack · ${packOperation.status}`;
     $("cs-generation-dialog").querySelector('[role="progressbar"]').classList.add("hidden");
     $("cancel-cs-generation").classList.add("hidden");
-    $("hide-cs-generation").querySelector(".generation-action-label").textContent = "Back to progress";
+    $("hide-cs-generation").querySelector(".generation-action-label").textContent =
+      "Back to progress";
   }
   showStepDefinitionProgress();
 };
-$("dismiss-pack-progress").onclick = () => { $("pack-run-tray").hidden = true; };
+$("dismiss-pack-progress").onclick = () => {
+  $("pack-run-tray").hidden = true;
+};
 $("cancel-cs-generation").onclick = cancelFullPackGeneration;
 $("download-step-definitions").onclick = suiteFileAction(async () => {
   const artifact = await ensureStepDefinitions();

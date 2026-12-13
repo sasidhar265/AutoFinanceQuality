@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const groups = window.workspaceKnowledgeSections;
   const icons = ["◇", "◈", "✦"];
-  const itemIcons = ["⌕", "◇", "◈", "▤", "⌘", "◇", "◷", "✦", "▧", "✓"];
+  const itemIcons = ["⌕", "◇", "◈", "▤", "⌘", "∑", "◇", "◷", "✦", "▧", "✓"];
   let selected = "all";
   const node = (tag, text, className) => {
     const element = document.createElement(tag);
@@ -45,10 +45,18 @@
         const mark = node("span", icon, "knowledge-tool-icon");
         mark.setAttribute("aria-hidden", "true");
         const copy = node("span", undefined, "knowledge-tool-copy");
-        const kind = href.startsWith("/documentation#") ? "Source guide"
-          : href.includes("view=search") ? "Content search"
-          : href.includes("view=memory") ? "Saved records" : "Reference view";
-        copy.append(node("strong", title), node("span", description), node("small", kind, "knowledge-tool-kind"));
+        const kind = href.startsWith("/documentation#")
+          ? "Source guide"
+          : href.includes("view=search")
+            ? "Content search"
+            : href.includes("view=memory")
+              ? "Saved records"
+              : "Reference view";
+        copy.append(
+          node("strong", title),
+          node("span", description),
+          node("small", kind, "knowledge-tool-kind"),
+        );
         link.append(mark, copy);
         column.append(link);
       }

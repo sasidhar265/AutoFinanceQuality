@@ -10,6 +10,7 @@ from fastapi.responses import Response
 from app.agents.test_case_validator import TestCaseValidatorAgent
 from app.core.auth import SESSION_COOKIE, session_username
 from app.core.config import Settings, get_settings
+from app.repositories import persistence
 from app.schemas.models import BusinessRule, GenerateRequest, TestSuite
 from app.schemas.stlc_models import (
     AttemptInput,
@@ -25,7 +26,6 @@ from app.schemas.stlc_models import (
     ReviewInput,
     SuiteVersionInput,
 )
-from app.services.accepted_outputs import AcceptedOutputService
 from app.services.stlc import LifecycleError, LifecycleStore
 
 router = APIRouter(prefix="/api/stlc", tags=["STLC"])
@@ -33,7 +33,7 @@ Config = Annotated[Settings, Depends(get_settings)]
 
 
 def store(settings: Config) -> LifecycleStore:
-    return LifecycleStore(settings.organizational_memory_path)
+    return persistence.provider.lifecycle(settings)
 
 
 Store = Annotated[LifecycleStore, Depends(store)]
@@ -57,7 +57,7 @@ Actor = Annotated[str, Depends(actor)]
 @router.get("")
 def snapshot(storage: Store, settings: Config) -> dict[str, Any]:
     data = storage.snapshot()
-    data["accepted_outputs"] = AcceptedOutputService(settings.accepted_output_directory).inventory()
+    data["accepted_outputs"] = persistence.provider.accepted(settings).inventory()
     return data
 
 

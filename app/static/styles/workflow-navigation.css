@@ -1,5 +1,8 @@
 /* Shared workflow bar for workspace and supporting pages. */
-.workflow-navigation { min-width: 0; margin-bottom: 24px; }
+.workflow-navigation {
+  min-width: 0;
+  margin-bottom: 24px;
+}
 .stage-navigation-heading {
   margin: 20px 0 8px;
   color: var(--ink-soft);
@@ -35,7 +38,9 @@
   background: transparent;
   color: var(--ink);
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 .stage-tabs :is(button, a):hover {
   background: var(--surface-soft);
@@ -93,14 +98,72 @@
     transition: none;
   }
 }
-.stage-tabs a { text-decoration: none; font-family: inherit; }
-body[data-access-pending] [data-workflow-step] { visibility: hidden; }
+.stage-tabs a {
+  text-decoration: none;
+  font-family: inherit;
+}
+body[data-access-pending] [data-workflow-step] {
+  visibility: hidden;
+}
 
 /* Supporting pages keep workflow destinations available without a second full navigation bar. */
-.workflow-support-navigation, .workflow-navigation:has(> .workflow-shortcuts) { margin:16px 0 22px; }
-.workflow-home-link { display:inline-block; color:var(--primary); font-size:.85rem; font-weight:600; margin:0 0 10px; }
-.workflow-shortcuts { border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px 16px; }
-.workflow-shortcuts > summary { cursor:pointer; color:var(--muted); font-size:.82rem; font-weight:600; }
-.workflow-shortcuts .stage-tabs { margin:14px 0 0; box-shadow:none; }
-.workflow-shortcuts .stage-navigation-heading { display:none; }
-.workflow-shortcuts > .workflow-navigation { margin:0; }
+.workflow-support-navigation,
+.workflow-navigation:has(> .workflow-shortcuts) {
+  margin: 16px 0 22px;
+}
+.workflow-home-link {
+  display: inline-block;
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+.workflow-shortcuts {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 12px 16px;
+}
+.workflow-shortcuts > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.workflow-shortcuts .stage-tabs {
+  margin: 14px 0 0;
+  box-shadow: none;
+}
+.workflow-shortcuts .stage-navigation-heading {
+  display: none;
+}
+.workflow-shortcuts > .workflow-navigation {
+  margin: 0;
+}
+
+.workflow-navigation .stage-navigation-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#stage-picker {
+  appearance: auto;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+#stage-picker[hidden] {
+  display: none;
+}
+body[data-access-pending] #stage-picker {
+  visibility: hidden;
+}

@@ -1,0 +1,12 @@
+import { test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { WebsitePage } from "../Pages/WebsitePage";
+
+const cases = JSON.parse(readFileSync("Input/CaseData.Json", "utf8"));
+for (const item of cases) {
+  test(item.id + " " + item.title, { tag: "@" + item.category }, async ({ page }) => {
+    const site = new WebsitePage(page);
+    await site.open(item.url);
+    await site.verify(item);
+  });
+}

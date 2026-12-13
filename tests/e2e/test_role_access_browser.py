@@ -54,6 +54,9 @@ def test_role_choices_and_navigation(role):
             if role in {"test_lead", "admin"}:
                 expected_tabs.append("Test completion")
         pw.expect(page.locator(".stage-tabs [role=tab]:visible strong")).to_have_text(expected_tabs)
+        pw.expect(page.locator("#stage-picker option")).to_have_text(
+            [f"{i} of {len(expected_tabs)} · {title}" for i, title in enumerate(expected_tabs, 1)]
+        )
         pw.expect(page.locator("#description")).to_be_visible()
         pw.expect(page.get_by_role("link", name="New Chat", exact=True)).to_have_count(0)
         pw.expect(page.locator("#profile-name")).to_have_text("Role Reviewer")
@@ -97,7 +100,9 @@ def test_role_choices_and_navigation(role):
             pw.expect(page.locator(".topbar h1")).to_have_text("Test scripts")
             pw.expect(page.locator("#automation-title")).to_have_text("Test scripts")
             pw.expect(page.get_by_role("button", name="Build test scripts")).to_be_visible()
-            pw.expect(page.locator('[data-suite-action="generate-step-definitions"]')).to_be_hidden()
+            pw.expect(
+                page.locator('[data-suite-action="generate-step-definitions"]')
+            ).to_be_hidden()
         if not access["test_completion"]:
             current_url = page.url
             page.evaluate("window.navigateWorkspace('/?view=test-completion')")
@@ -185,8 +190,10 @@ def test_admin_can_assign_and_edit_all_roles():
             "nodes => nodes.map(n => n.getBoundingClientRect().height)"
         )
         assert all(height == 44 for height in controls)
-        role_top = page.locator("#user-role").bounding_box()["y"]
-        access_top = page.locator(".account-radio-row").bounding_box()["y"]
+        # Read both controls in the same frame while the editor scrolls into view.
+        role_top, access_top = page.locator("#user-role, .account-radio-row").evaluate_all(
+            "nodes => nodes.map(node => node.getBoundingClientRect().top)"
+        )
         assert abs(role_top - access_top) < 1
         page.screenshot(path="/private/tmp/manage-users-aligned.png", full_page=True)
         page.select_option("#user-role", "automation_tester")

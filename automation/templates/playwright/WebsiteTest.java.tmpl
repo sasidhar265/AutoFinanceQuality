@@ -1,0 +1,27 @@
+import com.fasterxml.jackson.databind.*;
+import com.microsoft.playwright.*;
+import java.io.File;
+import java.util.*;
+import org.junit.jupiter.api.*;
+
+public class WebsiteTest {
+    @TestFactory
+    Collection<DynamicTest> checks() throws Exception {
+        var suite = System.getProperty("suite", "all");
+        var tests = new ArrayList<DynamicTest>();
+        for (JsonNode item : new ObjectMapper().readTree(new File("Input/CaseData.Json"))) {
+            if (!suite.equals("all") && !item.required("category").asText().equals(suite)) continue;
+            String name = item.required("id").asText() + " " + item.required("title").asText();
+            tests.add(DynamicTest.dynamicTest(name, () -> {
+                try (Playwright runtime = Playwright.create();
+                     Browser browser = runtime.chromium().launch()) {
+                    var site = new WebsitePage(browser.newPage());
+                    site.open(item.required("url").asText());
+                    site.verify(item);
+                }
+            }));
+        }
+        Assertions.assertFalse(tests.isEmpty(), "No checks for suite " + suite);
+        return tests;
+    }
+}

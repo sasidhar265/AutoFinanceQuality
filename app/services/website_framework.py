@@ -1,4 +1,4 @@
-"""Route explicit website framework requests to evidence-derived Selenium packs."""
+"""Route explicit website framework requests to evidence-derived browser packs."""
 
 import base64
 import io
@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from app.core.config import Settings
 from app.core.observability import publish_lifecycle_event
 from app.schemas.models import GenerateRequest
+from app.services.playwright_pack import playwright_assets, select_runner
 from app.services.website_framework_assets import SUITES, page_assets
 from app.services.website_inspection import (
     WebsiteInspectionError,
@@ -48,11 +49,7 @@ def website_target(text: str) -> str:
         raise WebsiteInspectionError("Supply a public website URL for the framework.")
     if len(urls) != 1:
         raise WebsiteInspectionError("Use one target website per framework request.")
-    if re.search(r"\b(playwright|java|python|typescript|javascript|cypress)\b", text, re.I):
-        raise WebsiteInspectionError(
-            "Direct website frameworks currently support Selenium, C# and ReqnRoll BDD. "
-            "Specify that stack, or use the existing reviewed test-design workflow."
-        )
+    select_runner(text)
     return normalize_url(urls[0])
 
 
@@ -78,9 +75,9 @@ class WebsiteFrameworkResult(BaseModel):
     observations: str
     limitations: list[str]
     execution_status: Literal["not_run"] = "not_run"
-    language: Literal["csharp"] = "csharp"
-    framework: Literal["ReqnRoll"] = "ReqnRoll"
-    automation_tool: Literal["Selenium"] = "Selenium"
+    language: Literal["csharp", "java", "typescript", "javascript"] = "csharp"
+    framework: Literal["ReqnRoll", "NUnit", "JUnit 5", "Playwright Test"] = "ReqnRoll"
+    automation_tool: Literal["Selenium", "Playwright"] = "Selenium"
     design_pattern: str = "Page Object Model + PageFactory"
     target_framework: str = "net10.0"
     files: list[FrameworkFile] = Field(default_factory=list)
@@ -94,11 +91,12 @@ class WebsiteFrameworkResult(BaseModel):
 async def build_website_framework(
     request: GenerateRequest, target: str, settings: Settings
 ) -> WebsiteFrameworkResult:
+    runner = select_runner(request.description)
     publish_lifecycle_event(
         "Website Framework Agent",
         "discovery",
         "running",
-        "Inspecting public website evidence for a Selenium/C#/BDD page object pack.",
+        "Inspecting public website evidence for a browser automation pack.",
     )
     inspection = await WebsiteInspectionService().inspect(
         WebsiteRequest(url=target, max_pages=5), settings
@@ -107,7 +105,7 @@ async def build_website_framework(
         raise WebsiteInspectionError(
             "No public HTML pages were available for framework generation."
         )
-    generated_files, cases = page_assets(inspection)
+    generated_files, cases = page_assets(inspection, playwright=runner is not None)
     limitations = [
         *inspection.warnings,
         "Checks cover observed public page contracts and published navigation; "
@@ -123,28 +121,37 @@ async def build_website_framework(
         for category in ("smoke", "sanity", "regression")
     }
     files = folder_notes()
-    for path in TEMPLATES.rglob("*"):
-        if path.is_file():
-            files[path.relative_to(TEMPLATES).as_posix()] = path.read_text()
-    files.update(generated_files)
-    files[".gitignore"] = "bin/\nobj/\nTestResults/Reports/*\n!TestResults/Reports/README.md\n"
-    files["Input/CaseData.Json"] = json.dumps(cases, ensure_ascii=False, indent=2)
-    from urllib.parse import urlsplit
+    if runner:
+        generated_files = {
+            name: content
+            for name, content in generated_files.items()
+            if name.startswith("Features/")
+        }
+        generated_files.update(playwright_assets(runner))
+        files.update(generated_files)
+    else:
+        for path in TEMPLATES.rglob("*"):
+            if path.is_file():
+                files[path.relative_to(TEMPLATES).as_posix()] = path.read_text()
+        files.update(generated_files)
+        files[".gitignore"] = "bin/\nobj/\nTestResults/Reports/*\n!TestResults/Reports/README.md\n"
+        from urllib.parse import urlsplit
 
-    origin = urlsplit(inspection.pages[0].url)
-    files["Input/TestData.Json"] = json.dumps(
-        {
-            "baseUrl": f"{origin.scheme}://{origin.netloc}/",
-            "browser": "chrome",
-            "headless": True,
-            "waitTimeoutSeconds": 15,
-            "pageLoadTimeoutSeconds": 45,
-            "commandTimeoutSeconds": 60,
-            "windowWidth": 1440,
-            "windowHeight": 1000,
-        },
-        indent=2,
-    )
+        origin = urlsplit(inspection.pages[0].url)
+        files["Input/TestData.Json"] = json.dumps(
+            {
+                "baseUrl": f"{origin.scheme}://{origin.netloc}/",
+                "browser": "chrome",
+                "headless": True,
+                "waitTimeoutSeconds": 15,
+                "pageLoadTimeoutSeconds": 45,
+                "commandTimeoutSeconds": 60,
+                "windowWidth": 1440,
+                "windowHeight": 1000,
+            },
+            indent=2,
+        )
+    files["Input/CaseData.Json"] = json.dumps(cases, ensure_ascii=False, indent=2)
     files["Input/Discovery.Json"] = inspection.model_dump_json(indent=2)
     files["Input/Request.Json"] = json.dumps(
         {"prompt": request.description, "limitations": limitations}, indent=2
@@ -172,11 +179,13 @@ async def build_website_framework(
             scenarios=[
                 f"{case['id']} - {case['title']}" for case in cases if case["category"] == category
             ],
-            command=f"dotnet test Automation.csproj --filter TestCategory={directory}",
+            command=runner.run + runner.suite_filter + category
+            if runner
+            else f"dotnet test Automation.csproj --filter TestCategory={directory}",
         )
         for category, (_, directory) in SUITES.items()
     ]
-    return WebsiteFrameworkResult(
+    result = WebsiteFrameworkResult(
         target_url=target,
         original_prompt=request.description,
         scenario_counts=counts,
@@ -186,9 +195,22 @@ async def build_website_framework(
             FrameworkFile(path=path, content=content) for path, content in sorted(files.items())
         ],
         page_objects=sorted(
-            path for path in generated_files if path.startswith("Pages/") and path.endswith(".cs")
+            path
+            for path in generated_files
+            if path.startswith("Pages/")
+            and path.endswith("." + (runner.extension if runner else "cs"))
         ),
         test_suites=suites,
         file_names=sorted(files),
         archive_base64=base64.b64encode(archive.getvalue()).decode(),
     )
+
+    if runner:
+        result.language = runner.language
+        result.framework = runner.framework
+        result.automation_tool = "Playwright"
+        result.stack = f"Playwright / {runner.label} / {runner.framework} / Page Object Model"
+        result.design_pattern = "Page Object Model"
+        result.target_framework = runner.runtime
+        result.filename = f"playwright-{runner.language}.zip"
+    return result

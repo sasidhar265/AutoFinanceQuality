@@ -13,6 +13,9 @@ public static class DomainProfileRequestBuilder
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         var model = data.RootElement.GetProperty("profile").Deserialize<DomainProfileModel>(options)
             ?? throw new InvalidOperationException("Domain profile fixture could not be read.");
-        return JsonSerializer.SerializeToNode(model with { Id = model.Id + "-" + Guid.NewGuid().ToString("N") }, options)!.AsObject();
+        return JsonSerializer.SerializeToNode(model with
+        {
+            Id = model.Id + "-" + Guid.NewGuid().ToString("N")
+        }, options)!.AsObject();
     }
 }

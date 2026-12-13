@@ -118,14 +118,14 @@ Use sibling folders Reqnroll/, Features/, StepDefinitions/, Hooks/, TestContext/
 Services/, Builders/, Models/, Utilities/, TestResults/Reports/, Input/.
 Keep dependency manifests and README.md at the framework root. Reqnroll is the
 runner/configuration folder name for EVERY language; retain the selected BDD runtime.
-Use Features/**/*.feature, StepDefinitions/*StepDefinition.<ext>, Hooks/Hooks.<ext>,
+Use Features/\*_/_.feature, StepDefinitions/*StepDefinition.<ext>, Hooks/Hooks.<ext>,
 TestContext/testcontext.<ext>, Services/*Service.<ext>, Builders/*builder.<ext>,
 Models/*Model.<ext>, Utilities/*Utility.<ext>, and Input/TestData.Json.
 Use the selected language's extension and valid class/module identifiers.
 Put real created artifacts into their role's folder, never Support/, src/, or features/.
 Do not invent unnecessary business models or fixture values to fill unused folders.
 Wire imports, feature discovery, hook registration and test-data loading to these paths.
-For browser UI packs, add Pages/*Page.cs and Pages/Components/*Component.cs.
+For browser UI packs, add Pages/*Page.cs and Pages/Components/\*Component.cs.
 For Selenium/C# UI packs, use the compatible DotNetSeleniumExtras.PageObjects.Core
 PageFactory implementation: FindsBy element properties, centralized InitElements after
 page construction, explicit waits and no CacheLookup. Do not add it to API-only packs.

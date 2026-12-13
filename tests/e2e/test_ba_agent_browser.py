@@ -24,6 +24,20 @@ def test_ba_review_upload_summary_and_source_invalidation(provider):
         "regulatory_compliance": "not_assessed",
         "outcome": "needs_clarification",
         "summary": "<img src=x onerror=alert(1)> Document review summary.",
+        "findings": [
+            {
+                "severity": severity,
+                "title": title,
+                "reason": "This decision needs a documented owner response.",
+                "recommendation": "Confirm the expected behavior with the owner.",
+                "document_quote": "Uploaded BRD describes quotation deposit validation.",
+                "evidence": [],
+            }
+            for severity, title in [
+                ("blocker", "Confirm the quotation scope"),
+                ("major", "Clarify deposit eligibility"),
+            ]
+        ],
     }
     from app.services.domain_knowledge import guide_knowledge_sources
 
@@ -162,7 +176,7 @@ def test_ba_review_upload_summary_and_source_invalidation(provider):
         assert page.get_by_role("link", name="BA Agent", exact=True).count() == 0
         pw.expect(page.locator("h1")).to_have_text("Requirements")
         pw.expect(page.locator("#ba-review")).to_be_hidden()
-        workflow = page.locator(".agent-route-card")
+        workflow = page.get_by_role("region", name="Your agent workflow")
         pw.expect(workflow.get_by_role("link")).to_have_text(
             ["Describe a task", "Review BRD", "Create stories"]
         )
@@ -319,7 +333,9 @@ def test_ba_review_upload_summary_and_source_invalidation(provider):
         assert page.locator("#ba-report img").count() == 0
         pw.expect(page.locator(".ba-domain-validation")).to_contain_text("3 relevant guide topics")
         pw.expect(page.locator(".ba-alignment-summary")).to_contain_text("66.7%")
-        pw.expect(page.locator(".ba-alignment-summary")).to_contain_text("Needs refinement")
+        pw.expect(page.locator(".ba-alignment-summary")).to_contain_text(
+            "Blocked for business review"
+        )
         alignment_cards = page.locator(".ba-alignment-summary article")
         first, second = [card.bounding_box() for card in alignment_cards.all()]
         assert first["y"] == second["y"]
@@ -348,12 +364,35 @@ def test_ba_review_upload_summary_and_source_invalidation(provider):
         assert "Personal Contract Purchase" in exported
         assert "66.7%" in exported
         assert "<img src=x" not in exported
+        downloaded_report = browser.new_page()
+        downloaded_report.set_content(exported)
+        pw.expect(downloaded_report.locator("#report-findings .finding summary h4")).to_have_text(
+            ["Confirm the quotation scope", "Clarify deposit eligibility"]
+        )
+        assert downloaded_report.locator("#report-findings .ba-finding").count() == 0
+        downloaded_report.close()
         with page.expect_popup() as popup:
             page.click("#open-ba-validation-report")
         popup.value.wait_for_load_state()
         pw.expect(popup.value.locator("h1")).to_have_text("Business analysis review report")
         pw.expect(popup.value.locator(".ba-domain-check")).to_have_count(3)
         assert popup.value.locator("button").count() == 0
+        pw.expect(popup.value.locator(".metrics")).to_contain_text("66.7%")
+        pw.expect(popup.value.get_by_role("meter", name="Domain alignment")).to_have_attribute(
+            "value", "66.7"
+        )
+        popup.value.set_viewport_size({"width": 390, "height": 844})
+        assert popup.value.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        pw.expect(popup.value.locator(".ba-finding")).to_have_count(0)
+        pw.expect(popup.value.locator(".finding:visible")).to_have_count(2)
+        popup.value.get_by_role("radio", name="blocker · 1").check()
+        pw.expect(popup.value.locator(".finding:visible")).to_have_count(1)
+        pw.expect(popup.value.locator(".finding:visible")).to_contain_text(
+            "Confirm the quotation scope"
+        )
+        popup.value.emulate_media(media="print")
+        pw.expect(popup.value.locator(".filters")).to_be_hidden()
+        pw.expect(popup.value.locator(".finding:visible")).to_have_count(2)
         popup.value.close()
         page.evaluate("window.navigateWorkspace('/auto-finance-guide')")
         page.evaluate("window.navigateWorkspace('/?view=brd-validation')")

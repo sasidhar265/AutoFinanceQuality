@@ -30,7 +30,7 @@ export function buildSettings(args = []) {
 export function capacitorConfig(settings) {
   return {
     appId: settings.appId,
-    appName: "Auto Finance Quality",
+    appName: "AutoFinanceQuality",
     webDir: "dist",
     // All UI is bundled. server.url is deliberately never used.
     server: { androidScheme: "https", cleartext: settings.development },

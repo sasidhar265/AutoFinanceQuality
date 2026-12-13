@@ -17,7 +17,8 @@ public sealed class FinanceService : IDisposable
     public FinanceService()
     {
         var services = new ServiceCollection();
-        services.AddHttpClient<FinanceClient>(http => {
+        services.AddHttpClient<FinanceClient>(http =>
+        {
             http.BaseAddress = new Uri(ConfigurationUtility.BaseUrl);
             http.Timeout = TimeSpan.FromSeconds(30);
         });
@@ -75,5 +76,9 @@ public sealed class FinanceService : IDisposable
         if (fixture.Matches.HasValue)
             Assert.That(root.GetProperty("matches_observed").GetBoolean(), Is.EqualTo(fixture.Matches.Value));
     }
-    public void Dispose() { response?.Dispose(); provider.Dispose(); }
+    public void Dispose()
+    {
+        response?.Dispose();
+        provider.Dispose();
+    }
 }

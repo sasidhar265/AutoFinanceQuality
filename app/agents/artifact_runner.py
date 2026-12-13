@@ -33,6 +33,7 @@ from app.orchestration.generator import (
 from app.schemas.models import LlmModel
 from app.services.model_access import clear_provider_exhausted, mark_provider_exhausted
 from app.services.usage import codex_output, record_provider_usage
+from app.utils.child_environment import provider_environment
 from app.utils.subprocess_cleanup import stop_process_tree
 
 logger = logging.getLogger(__name__)
@@ -64,7 +65,9 @@ class ArtifactGenerationRunner:
             "LanguageArtifact": "automation",
         }.get(definition.output_model.__name__)
         if stage and "PUBLISHED KNOWLEDGE CONTRIBUTOR CONTEXT" not in instructions:
-            instructions += published_context(self.settings, stage)
+            instructions += published_context(
+                self.settings, stage, definition.knowledge_query or prompt
+            )
 
         instructions = with_runtime_guardrails(instructions)
 
@@ -328,6 +331,7 @@ class ArtifactGenerationRunner:
                 process = await asyncio.create_subprocess_exec(
                     *command,
                     cwd=directory,
+                    env=provider_environment("CODEX_HOME", "CODEX_API_KEY", "OPENAI_API_KEY"),
                     start_new_session=os.name == "posix",
                     stdin=asyncio.subprocess.PIPE,
                     stdout=asyncio.subprocess.PIPE,

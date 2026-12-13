@@ -34,6 +34,7 @@ from app.core.auth import (
     valid_session,
 )
 from app.core.config import Settings
+from app.core.monitoring import METRICS_PATH
 
 request_id_context: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
 logger = logging.getLogger(__name__)
@@ -391,6 +392,14 @@ class OrganizationHttpMiddleware:
     def _authorized(self, scope: Scope, headers: dict[bytes, bytes]) -> bool:
         expected = self.settings.api_auth_token_value
         path = str(scope.get("path", ""))
+        if path == METRICS_PATH:
+            secret = self.settings.metrics_token.get_secret_value()
+            scheme, _, value = headers.get(b"authorization", b"").partition(b" ")
+            return bool(
+                secret
+                and scheme.lower() == b"bearer"
+                and hmac.compare_digest(value, secret.encode())
+            )
         public_paths = {
             "/login",
             "/guest",
@@ -411,13 +420,14 @@ class OrganizationHttpMiddleware:
         session = cookie.get(SESSION_COOKIE)
         if session is not None and valid_session(session.value, self.settings):
             return True
-        supplied = headers.get(b"authorization", b"").decode("ascii", "ignore")
-        scheme, separator, token = supplied.partition(" ")
+        supplied = headers.get(b"authorization", b"")
+        scheme, separator, token = supplied.partition(b" ")
         if (
             expected
             and separator
-            and scheme.casefold() == "bearer"
-            and hmac.compare_digest(token, expected)
+            and scheme.lower() == b"bearer"
+            and token.isascii()
+            and hmac.compare_digest(token, expected.encode())
         ):
             return True
         guest = cookie.get(GUEST_COOKIE)
@@ -556,6 +566,13 @@ class OrganizationHttpMiddleware:
             if message["type"] == "http.response.start":
                 status_code = message["status"]
                 response_headers = list(message.get("headers", []))
+                if scope.get("path", "").startswith("/api/"):
+                    response_headers = [
+                        (key, value)
+                        for key, value in response_headers
+                        if key.lower() != b"cache-control"
+                    ]
+                    response_headers.append((b"cache-control", b"no-store"))
                 content_security_policy = (
                     b"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; "
                     b"form-action 'self'; object-src 'none'; img-src 'self' data:; "

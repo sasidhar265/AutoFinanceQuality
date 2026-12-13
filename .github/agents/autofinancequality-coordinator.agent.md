@@ -1,6 +1,6 @@
 ---
 description: "OrchestratorAgent that ingests UI requirements and coordinates scenario-to-test transformation."
-name: "testpilot-coordinator"
+name: "autofinancequality-coordinator"
 tools: ["read"]
 user-invocable: false
 ---

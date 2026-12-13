@@ -82,6 +82,7 @@ def test_explicitly_disabling_file_uses_normal_settings_defaults(runtime_file):
     "contents,message",
     [
         ("unknown_toggle = true\n", "Unknown runtime configuration options"),
+        ('metrics_token = "private-test-token"', "cannot contain credentials"),
         ('api_auth_token = "private-test-token"\n', "cannot contain credentials"),
         ('copilot_github_token = "private-test-token"\n', "cannot contain credentials"),
         ('runtime_config_path = "another.toml"\n', "change its own path"),

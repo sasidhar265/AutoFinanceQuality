@@ -315,7 +315,7 @@ class OrchestratorAgent:
             "scenario-design",
             "decision-agent-orchestration",
         ),
-        instruction_file=".github/agents/testpilot-coordinator.agent.md",
+        instruction_file=".github/agents/autofinancequality-coordinator.agent.md",
     )
 
     def __init__(
