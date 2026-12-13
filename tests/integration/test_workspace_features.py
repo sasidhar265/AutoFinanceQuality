@@ -348,6 +348,14 @@ def test_browser_shared_rules_language_selection_and_dashboard(workspace, reques
                 "." + LANGUAGES[language][2]
             )
         assert selected == list(LANGUAGES)
+        page.locator("#automation-language").select_option("playwright-typescript")
+        playwright.expect(page.locator("#playwright-url, #playwright-pack")).to_have_count(0)
+        playwright.expect(page.locator('[data-suite-action="view-csharp-pack"]')).to_be_enabled()
+        with page.expect_request("**/languages/bindings") as sent:
+            page.locator('[data-suite-action="generate-step-definitions"]').click()
+        assert sent.value.post_data_json["automation_tool"] == "Playwright"
+        playwright.expect(page.locator("#step-definitions")).to_be_visible()
+        assert selected[-1] == "typescript"
         page.locator('.nav-parent[aria-controls="workspace-ai-assure"]').click()
         page.locator('.primary-nav a[href="/quality-lifecycle"]').click()
         playwright.expect(page.locator("#metrics-dashboard")).to_contain_text(
@@ -375,3 +383,88 @@ def test_browser_shared_rules_language_selection_and_dashboard(workspace, reques
         page.screenshot(path="/tmp/workspace-dashboard-mobile.png", full_page=True)
         assert not errors
         browser.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("language", ["csharp", "java", "javascript", "typescript"])
+async def test_playwright_uses_approved_scenarios_without_url(request_model, monkeypatch, language):
+    from app.agents.multilanguage_agent import ArtifactGenerationRunner
+
+    request = LanguageRequest.model_validate(
+        request_model.model_dump() | {"language": language, "automation_tool": "Playwright"}
+    )
+    request.suite.feature_name = "Account"
+    case = request.suite.test_cases[0]
+    case.title = "Profile"
+    case.gherkin = (
+        "Scenario: Profile\n Given I open the account page\n"
+        " When I click Profile\n Then I see my name"
+    )
+    agent = MultiLanguageAgent(Settings(_env_file=None))
+    baseline = agent.bindings(request)
+    runner = AsyncMock(return_value=baseline)
+    monkeypatch.setattr(ArtifactGenerationRunner, "generate_structured", runner)
+    await agent.generate(request)
+    options = runner.call_args.kwargs
+    prompt = json.loads(options["prompt"])
+    assert prompt["bindings"]["automation_tool"] == "Playwright"
+    assert prompt["framework"] == LANGUAGES[language][1]
+    assert prompt["suite"]["test_cases"][0]["gherkin"] == case.gherkin
+    assert "PLAYWRIGHT_BASE_URL" in options["instructions"]
+    with pytest.raises(ValueError, match="pending"):
+        options["validate"](baseline)
+
+
+def test_playwright_pack_preserves_approved_feature_and_input(request_model):
+    request = LanguageRequest.model_validate(
+        request_model.model_dump() | {"language": "javascript", "automation_tool": "Playwright"}
+    )
+    request.suite.feature_name = "Account"
+    case = request.suite.test_cases[0]
+    case.gherkin = (
+        "Scenario: Profile\n Given I open the account page\n"
+        " When I click Profile\n Then I see the Profile heading"
+    )
+    baseline = MultiLanguageAgent(Settings(_env_file=None)).bindings(request)
+    artifact = baseline.model_copy(deep=True)
+    for step, action in zip(
+        artifact.coverage,
+        ["open()", "clickProfile()", "checkHeading()"],
+        strict=True,
+    ):
+        step.status = "generated"
+        binding = artifact.files[0]
+        binding.content = binding.content.replace(
+            "return 'pending';", f"await this.account.{action};", 1
+        )
+    files = {
+        "package.json": '{"dependencies":{"playwright":"1.55.0","@cucumber/cucumber":"11.3.0"}}',
+        "README.md": "Set PLAYWRIGHT_BASE_URL and run cucumber-js --config Reqnroll/config.js",
+        "Reqnroll/config.js": "module.exports = { default: { paths: ['Features/**/*.feature'], "
+        "require: ['Hooks/Hooks.js','StepDefinitions/*.js'] } };",
+        "TestContext/testcontext.js": "exports.url = process.env.PLAYWRIGHT_BASE_URL;",
+        "Hooks/Hooks.js": """
+const {Before, After} = require('@cucumber/cucumber');
+const {chromium} = require('playwright');
+const AccountPage = require('../Pages/AccountPage');
+Before(async function () {
+  this.browser = await chromium.launch();
+  this.account = new AccountPage(await this.browser.newPage());
+});
+After(async function () { await this.browser.close(); });
+""",
+        "Pages/AccountPage.js": """
+module.exports = class AccountPage {
+  constructor(page) { this.page = page; }
+  open() { return this.page.goto(require('../TestContext/testcontext').url); }
+  clickProfile() { return this.page.getByText('Profile').click(); }
+  checkHeading() { return this.page.getByRole('heading', {name:'Profile'}).waitFor(); }
+};
+""",
+    }
+    artifact.files.extend(ArtifactFile(path=k, content=v) for k, v in files.items())
+    result = validate_pack(artifact, request, baseline)
+    output = {f.path: f.content for f in result.files}
+    assert "Scenario: Profile" in output["Features/Smoke/Smoke.feature"]
+    assert case.id in json.loads(output["Input/CaseData.Json"])
+    assert result.automation_tool == "Playwright"

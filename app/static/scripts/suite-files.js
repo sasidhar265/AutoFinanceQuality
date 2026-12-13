@@ -13,6 +13,11 @@ const stepDefinitionCache = new Map();
 function selectedLanguage() {
   return $("automation-language").value;
 }
+function generationOptions(selection) {
+  return selection.startsWith("playwright-")
+    ? { language: selection.slice("playwright-".length), automation_tool: "Playwright" }
+    : { language: selection };
+}
 async function artifactPolicyKey() {
   const response = await fetch("/api/workspace/standards");
   if (!response.ok) throw await responseError(response);
@@ -294,7 +299,7 @@ async function ensureStepDefinitions() {
   const task = (async () => {
     const response = await api(
       "/api/step-definitions/languages/pack",
-      { suite: snapshot, validation, language, llm_model: llmModel },
+      { suite: snapshot, validation, ...generationOptions(language), llm_model: llmModel },
       {
         requestId: generation.requestId,
         signal: generation.controller.signal,
@@ -395,7 +400,7 @@ async function ensureBindingsOnly() {
     const response = await api("/api/step-definitions/languages/bindings", {
       suite: snapshot,
       validation: validationReport,
-      language,
+      ...generationOptions(language),
     });
     const artifact = await response.json();
     if (suite !== snapshot || selectedLanguage() !== language)

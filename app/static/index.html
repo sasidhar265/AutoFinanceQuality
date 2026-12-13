@@ -21,7 +21,7 @@
       #auto-finance-guide-frame { display: block; width: 100%; min-height: 600px; border: 0; background: transparent; }
     </style>
     <link rel="stylesheet" href="/static/styles/generation-overview.css?v=20261013-modern-dialog" />
-    <link rel="stylesheet" href="/static/styles/workflow.css?v=brd-review-layout" />
+    <link rel="stylesheet" href="/static/styles/workflow.css?v=scenario-controls" />
     <link rel="stylesheet" href="/static/styles/domain-library.css?v=20261013" />
     <link rel="stylesheet" href="/static/styles/controls.css?v=20260919-unified-buttons" />
     <link rel="stylesheet" href="/static/styles/finance-modern.css?v=finance-hero-fit" />
@@ -1597,6 +1597,16 @@
                       <option value="javascript">JavaScript · Cucumber</option>
                       <option value="typescript">TypeScript · Cucumber</option>
                       <option value="ruby">Ruby · Cucumber</option>
+                      <option value="playwright-csharp" data-language="C#">C# · Playwright</option>
+                      <option value="playwright-java" data-language="Java">
+                        Java · Playwright
+                      </option>
+                      <option value="playwright-typescript" data-language="TypeScript">
+                        TypeScript · Playwright
+                      </option>
+                      <option value="playwright-javascript" data-language="JavaScript">
+                        JavaScript · Playwright
+                      </option>
                     </select>
                     <span aria-hidden="true">▾</span>
                   </div>
@@ -1813,35 +1823,6 @@
                 Build test scripts
               </button>
             </div>
-            <form id="playwright-pack" class="panel" data-automation-control>
-              <h3>Playwright website automation</h3>
-              <p>
-                Generate smoke, sanity and regression checks from up to five public pages. Use a
-                website you have permission to test.
-              </p>
-              <div class="tools">
-                <label
-                  >Public website URL
-                  <input
-                    id="playwright-url"
-                    type="url"
-                    required
-                    placeholder="https://example.com"
-                  />
-                </label>
-                <label
-                  >Playwright language
-                  <select id="playwright-language">
-                    <option>C#</option>
-                    <option>Java</option>
-                    <option>TypeScript</option>
-                    <option>JavaScript</option>
-                  </select>
-                </label>
-                <button class="primary" type="submit">Generate Playwright pack</button>
-              </div>
-              <p id="playwright-status" role="status"></p>
-            </form>
             <section id="generated-pack-configuration" hidden aria-label="Generated pack settings">
               <p>
                 These settings describe the generated pack and are locked. Start a new generation to
@@ -2929,12 +2910,12 @@
     <script src="/static/scripts/workflow-stages.js?v=role-workflows" defer></script>
     <script src="/static/scripts/operation-progress.js?v=20261013-indeterminate" defer></script>
     <script src="/static/scripts/guest.js?v=guest-requirements-layout" defer></script>
-    <script src="/static/scripts/workspace-pages.js?v=autofinancequality" defer></script>
+    <script src="/static/scripts/workspace-pages.js?v=scenario-controls" defer></script>
     <script src="/static/scripts/navigation.js?v=20261115-system-knowledge" defer></script>
     <script src="/static/scripts/theme.js?v=autofinancequality" defer></script>
     <script src="/static/scripts/help-chat.js?v=autofinancequality" defer></script>
     <script src="/static/scripts/auth.js?v=20261126-signout" defer></script>
-    <script src="/static/scripts/index.js?v=20261212-review" defer></script>
+    <script src="/static/scripts/index.js?v=scenario-controls" defer></script>
     <script src="/static/scripts/suite-review.js?v=20261212-review" defer></script>
     <script
       src="/static/scripts/usage-dashboard.js?v=20261009-automation-alignment-20260919"
@@ -2944,7 +2925,7 @@
     <script src="/static/scripts/dashboard.js?v=20260927-privacy" defer></script>
     <script src="/static/scripts/execution-logs.js?v=20260927-privacy" defer></script>
     <script src="/static/scripts/stlc-report.js?v=20261129-stlc" defer></script>
-    <script src="/static/scripts/suite-files.js?v=20261112-automation-pack-handoff" defer></script>
+    <script src="/static/scripts/suite-files.js?v=scenario-controls" defer></script>
     <script src="/static/scripts/script-packs.js?v=20261013-performance-reporting" defer></script>
     <script src="/static/scripts/brd-pdf.js?v=20260922-readable-pdf" defer></script>
     <script src="/static/scripts/knowledge-markdown.js?v=20261013" defer></script>

@@ -52,9 +52,14 @@ finance BRD or pass through stories/scenarios. No AI call is needed for these st
 checks. The response is identified by `workflow: "website-framework"`; `execution_status`
 is `not_run`. Existing test-generation responses retain their suite/validation shape.
 
-For Playwright, open **Automation packs → Playwright website automation**, enter a public
-website URL, select C#, Java, TypeScript or JavaScript and choose **Generate Playwright pack**.
-Alternatively, ask “Generate a Playwright automation pack using TypeScript for https://example.com”.
+For Playwright, open **Automation packs** and choose C#, Java, TypeScript or JavaScript with
+Playwright in the coding language dropdown. With a validated automation suite, choose
+**View automation pack** or download the pack to generate from approved Gherkin using
+the configured AI provider. C# uses ReqnRoll and the other languages use Cucumber.
+Set PLAYWRIGHT_BASE_URL and any required locator settings at test runtime.
+**Generate bindings** produces declarations only.
+
+For a separate website inspection pack, ask “Generate a Playwright automation pack using TypeScript for https://example.com”.
 Review the detected scenarios, use **View runner** to inspect the tests, then download and
 extract the ZIP. Follow its README to install Chromium and run all tests or an individual suite.
 C# uses NUnit, Java uses JUnit 5, and TypeScript and JavaScript use Playwright Test.

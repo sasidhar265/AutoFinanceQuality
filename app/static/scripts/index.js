@@ -1883,13 +1883,6 @@ window.syncGeneratedPackSettings = (metadata = null) => {
   const config = $("generated-pack-configuration");
   const active = metadata || window.generatedWebsiteFramework || window.generatedSuitePack;
   config.hidden = !active;
-  for (const option of $("automation-language").options) {
-    option.dataset.originalLabel ||= option.text;
-    option.text =
-      active?.automation_tool === "Playwright" && active.language === option.value
-        ? option.dataset.originalLabel.split(" · ")[0] + " · Playwright"
-        : option.dataset.originalLabel;
-  }
   $("automation-language").disabled = Boolean(active);
   $("automation-language").title = active
     ? "Language is fixed by the generated automation pack."
@@ -1906,7 +1899,8 @@ window.syncGeneratedPackSettings = (metadata = null) => {
     }[active.language] ||
     active.language ||
     "csharp";
-  $("automation-language").value = language;
+  $("automation-language").value =
+    active.automation_tool === "Playwright" ? "playwright-" + language : language;
   $("automation-language").title = "Language is fixed by the generated automation pack.";
   const fields = {
     "generated-pack-framework": active.framework,
@@ -1942,36 +1936,6 @@ window.clearWebsiteFramework = () => {
   window.syncGeneratedPackSettings?.();
   window.dispatchEvent(new Event("generated-pack-changed"));
 };
-$("playwright-pack").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const submit = event.currentTarget.querySelector("button");
-  if (submit.disabled) return;
-  const status = $("playwright-status");
-  const language = $("playwright-language").value;
-  const url = $("playwright-url").value.trim();
-  if (!/^https?:\/\/[^\s]+$/i.test(url)) {
-    status.textContent = "Enter a public HTTP or HTTPS website URL.";
-    return;
-  }
-  submit.disabled = true;
-  status.textContent = "Inspecting public pages and building the " + language + " pack…";
-  try {
-    const response = await api("/api/agent/run", {
-      description: "Generate a Playwright automation pack using " + language + " for " + url,
-      generation_target: "automation",
-      interpret_prompt: false,
-    });
-    const result = await response.json();
-    if (result.automation_tool !== "Playwright") throw new Error("No Playwright pack returned.");
-    window.renderWebsiteFramework(result, false, true);
-    status.textContent = "";
-    $("website-framework-result").scrollIntoView({ block: "start" });
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    submit.disabled = false;
-  }
-});
 window.renderWebsiteFramework = (result, navigate = true, preserveSuite = false) => {
   window.clearWebsiteFramework();
   if (!preserveSuite) {
@@ -2078,7 +2042,7 @@ window.renderWebsiteFramework = (result, navigate = true, preserveSuite = false)
     close.onclick = () => {
       window.clearWebsiteFramework();
       syncSuiteFileActions();
-      $("playwright-url").focus();
+      $("automation-language").focus();
     };
     panel.append(close);
   }

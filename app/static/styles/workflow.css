@@ -1189,33 +1189,3 @@ body:has(#background-run-tray:not([hidden])) #pack-run-tray {
     min-width: 116px;
   }
 }
-
-#playwright-pack {
-  margin: 20px 0;
-}
-#playwright-pack .tools {
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-#playwright-pack label {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%;
-}
-#playwright-pack label:first-child {
-  flex: 1 1 280px;
-}
-#playwright-pack :is(input, select, button) {
-  min-height: 44px;
-  width: 100%;
-  min-width: 0;
-}
-#playwright-pack button {
-  width: auto;
-}
-#playwright-status:empty {
-  display: none;
-}
