@@ -259,19 +259,30 @@
             <button class="button" type="button" data-close="ka-learn" aria-label="Close">✕</button>
           </header>
           <form id="ka-learn-form">
-            <p>Choose a case to prepare a reusable example. Only published references reach generation.</p>
+            <p>
+              Choose a case to prepare a reusable example. Only published references reach
+              generation.
+            </p>
             <label>Accepted test case<select id="ka-learn-case" required></select></label>
-            <label class="ka-checkbox"><input id="ka-learn-data" type="checkbox" />
-              Include the case’s test data for review</label>
-            <label>Optional automation examples
+            <label class="ka-checkbox"
+              ><input id="ka-learn-data" type="checkbox" /> Include the case’s test data for
+              review</label
+            >
+            <label
+              >Optional automation examples
               <input id="ka-learn-files" type="file" multiple accept=".cs,.json" disabled />
-              <small>For automation cases, choose bindings, services, request builders or JSON
-              fixtures from an extracted pack. Attached examples are scoped to automation only.
-              Check the contents before saving. The final reference can contain up to 16,000 characters.</small>
+              <small
+                >For automation cases, choose bindings, services, request builders or JSON fixtures
+                from an extracted pack. Attached examples are scoped to automation only. Check the
+                contents before saving. The final reference can contain up to 16,000
+                characters.</small
+              >
             </label>
             <p id="ka-learn-status" role="status"></p>
             <div class="ka-dialog-actions">
-              <button type="submit" class="button primary" id="ka-learn-next" disabled>Preview draft</button>
+              <button type="submit" class="button primary" id="ka-learn-next" disabled>
+                Preview draft
+              </button>
               <button type="button" class="button" data-close="ka-learn">Cancel</button>
             </div>
           </form>
@@ -420,10 +431,7 @@
     <script src="/static/scripts/help-chat.js?v=autofinancequality" defer></script>
     <script src="/static/scripts/workspace-profile.js?v=20261010-simplified" defer></script>
     <script src="/static/scripts/auth.js?v=20261126-signout" defer></script>
-    <script
-      src="/static/scripts/knowledge-agents.js?v=20261213-learning"
-      defer
-    ></script>
+    <script src="/static/scripts/knowledge-agents.js?v=20261213-learning" defer></script>
     <script src="/static/scripts/workflow-navigation.js?v=20261013-sidebar-only" defer></script>
     <script src="/static/scripts/role-access.js?v=20261010-simplified" defer></script>
     <script src="/static/scripts/appearance.js?v=20261110-branding-init" defer></script>
