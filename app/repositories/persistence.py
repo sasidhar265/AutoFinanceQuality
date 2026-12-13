@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 if TYPE_CHECKING:
     from app.agents.output_agent import OutputAgent
     from app.core.config import Settings
+    from app.repositories.file_knowledge import FileKnowledgeStore
     from app.repositories.memory import OrganizationalMemory
     from app.services.accepted_outputs import AcceptedOutputService
     from app.services.appearance import AppearanceStore
@@ -69,7 +70,12 @@ class LocalPersistence:
 
         return DomainProfileStore(settings.user_database_path)
 
-    def knowledge(self, settings: Settings) -> KnowledgeAgentStore:
+    def knowledge(self, settings: Settings) -> KnowledgeAgentStore | FileKnowledgeStore:
+        if settings.knowledge_directory is not None:
+            from app.repositories.file_knowledge import FileKnowledgeStore
+
+            return FileKnowledgeStore(settings.knowledge_directory)
+
         from app.services.knowledge_agents import KnowledgeAgentStore
 
         return KnowledgeAgentStore(settings.user_database_path)
@@ -111,7 +117,7 @@ class LocalPersistence:
     def accepted(self, settings: Settings) -> AcceptedOutputService:
         from app.services.accepted_outputs import AcceptedOutputService
 
-        return AcceptedOutputService(settings.accepted_output_directory)
+        return AcceptedOutputService(settings.accepted_output_directory, settings.agent_profile)
 
     def reports(self, settings: Settings) -> Path:
         if settings.persistence_root is not None:
@@ -131,7 +137,11 @@ class LocalPersistence:
                 "users": str(users),
                 "appearance": str(users.with_name("appearance.db")),
                 "domain_profiles": str(users.with_name("domain_profiles.db")),
-                "knowledge_agents": str(users.with_name("knowledge_agents.db")),
+                **(
+                    {}
+                    if settings.knowledge_directory
+                    else {"knowledge_agents": str(users.with_name("knowledge_agents.db"))}
+                ),
                 "usage": str(memory.with_name("usage.db")),
                 "dashboard": str(memory.with_name("dashboard.db")),
                 "automation_jobs": str(memory.with_name("automation-jobs.db")),
@@ -142,6 +152,11 @@ class LocalPersistence:
                 "enabled": settings.organizational_memory_enabled,
             },
             "files": {
+                **(
+                    {"knowledge_agents": str(settings.knowledge_directory / "registry.json")}
+                    if settings.knowledge_directory
+                    else {}
+                ),
                 "accepted_outputs": str(settings.accepted_output_directory),
                 "reports": str(self.reports(settings)),
                 "profile_rules": str(users.parent / "profile-rules"),

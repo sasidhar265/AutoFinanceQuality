@@ -18,12 +18,19 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.fixture(scope="module")
-def workspace_url(tmp_path_factory):
+def workspace_url(tmp_path_factory, request):
     directory = tmp_path_factory.mktemp("workspace-browser")
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
     environment = os.environ | {"QUALITY_UI_TEST_DIRECTORY": str(directory)}
+    if getattr(request, "param", None) == "learn":
+        from app.services.accepted_outputs import AcceptedOutputService
+        from tests.integration.test_accepted_outputs import acceptance_request
+
+        environment["KNOWLEDGE_DIRECTORY"] = str(directory / "knowledge")
+        environment["KNOWLEDGE_SEMANTIC_ENABLED"] = "false"
+        AcceptedOutputService(directory / "output").accept(acceptance_request())
     with (directory / "server.log").open("w") as output:
         process = subprocess.Popen(
             [
@@ -73,7 +80,9 @@ def workspace_url(tmp_path_factory):
 def live_page(workspace_url):
     playwright = pytest.importorskip("playwright.sync_api")
     with playwright.sync_playwright() as runtime:
-        browser = runtime.chromium.launch()
+        browser = runtime.chromium.launch(
+            executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
+        )
         context = browser.new_context(viewport={"width": 1440, "height": 1000})
         page = context.new_page()
         errors = []
@@ -1283,3 +1292,29 @@ def test_requirements_review_results_remain_scrollable(live_page):
     page.wait_for_function("() => !document.getElementById('ba-report').hidden")
     assert page.locator("#ba-report").is_visible()
     assert page.evaluate("document.documentElement.scrollHeight > innerHeight")
+
+
+@pytest.mark.parametrize("workspace_url", ["learn"], indirect=True)
+def test_learn_from_accepted_automation_case(live_page):
+    page, url = live_page
+    page.set_default_timeout(8000)
+    page.goto(url + "/knowledge-agents")
+    wait_ready(page)
+    page.locator("#ka-learn-button").click()
+    page.locator("#ka-learn-case option").nth(1).wait_for(state="attached")
+    assert page.locator("#ka-learn-files").is_disabled()
+    page.locator("#ka-learn-case").select_option(index=1)
+    page.locator("#ka-learn-files").set_input_files(
+        {"name": "Recovery.cs", "mimeType": "text/plain", "buffer": b"public class Recovery {}"}
+    )
+    page.locator("#ka-learn-next").click()
+    page.locator("#ka-editor").wait_for(state="visible")
+    content = page.locator('#ka-form [name="knowledge"]').input_value()
+    assert "TC-001" not in content and "TC-002" in content and "Recovery.cs" in content
+    assert page.locator("#ka-stages :checked").count() == 1
+    assert page.locator("#ka-stages :checked").input_value() == "automation"
+    page.locator('#ka-form [type="submit"]').click()
+    page.locator(".ka-card").wait_for()
+    assert "Not published" in page.locator(".ka-card").inner_text()
+    review_and_publish(page)
+    assert "Published v1" in page.locator(".ka-card").inner_text()

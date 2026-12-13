@@ -35,6 +35,7 @@ class StructuredAgentDefinition(Generic[OutputModel]):
     timeout_error: str
     empty_error: str
     invalid_error: str
+    knowledge_query: str | None = None
 
 
 def json_object(content: str) -> str:

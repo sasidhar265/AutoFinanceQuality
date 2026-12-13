@@ -65,7 +65,9 @@ class ArtifactGenerationRunner:
             "LanguageArtifact": "automation",
         }.get(definition.output_model.__name__)
         if stage and "PUBLISHED KNOWLEDGE CONTRIBUTOR CONTEXT" not in instructions:
-            instructions += published_context(self.settings, stage)
+            instructions += published_context(
+                self.settings, stage, definition.knowledge_query or prompt
+            )
 
         instructions = with_runtime_guardrails(instructions)
 

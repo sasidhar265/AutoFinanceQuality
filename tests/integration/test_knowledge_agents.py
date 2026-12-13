@@ -11,21 +11,24 @@ from app.core.config import Settings
 from app.schemas.models import LlmModel
 from app.services.knowledge_agents import (
     KnowledgeAgentError,
-    KnowledgeAgentStore,
     KnowledgeDefinition,
     ReviewAction,
     published_context,
     published_fingerprint,
     published_reference_sources,
 )
+from app.services.knowledge_agents import (
+    store as knowledge_store,
+)
 
 
-@pytest.fixture
-def settings(tmp_path):
+@pytest.fixture(params=["legacy", "files"])
+def settings(tmp_path, request):
     return Settings(
         _env_file=None,
         runtime_config_path=None,
         user_secrets_enabled=False,
+        knowledge_directory=tmp_path / "knowledge" if request.param == "files" else None,
         user_database_path=tmp_path / "users.db",
         agent_profile="auto-finance-quotation",
     )
@@ -56,7 +59,7 @@ def reviewed(store, definition):
 
 
 def test_only_published_scoped_knowledge_is_used_and_invalidates_cache(settings, definition):
-    store = KnowledgeAgentStore(settings.user_database_path)
+    store = knowledge_store(settings)
     original = policy_fingerprint(settings)
     identifier = reviewed(store, definition)
     assert policy_fingerprint(settings) == original
@@ -100,7 +103,7 @@ def test_only_published_scoped_knowledge_is_used_and_invalidates_cache(settings,
 
 
 def test_publish_requires_review_and_handles_stale_updates(settings, definition):
-    store = KnowledgeAgentStore(settings.user_database_path)
+    store = knowledge_store(settings)
     item = store.draft(definition, "author")
     with pytest.raises(KnowledgeAgentError, match="latest reviewed"):
         store.publish(item["id"], 1, "publisher")
@@ -118,7 +121,7 @@ def test_publish_requires_review_and_handles_stale_updates(settings, definition)
 
 
 def test_rollback_and_history_preserve_reviewed_versions(settings, definition):
-    store = KnowledgeAgentStore(settings.user_database_path)
+    store = knowledge_store(settings)
     identifier = reviewed(store, definition)
     store.publish(identifier, 1, "publisher")
     store.draft(
@@ -141,7 +144,7 @@ def test_rollback_and_history_preserve_reviewed_versions(settings, definition):
     )
     store.publish(identifier, 2, "publisher")
     store.publish(identifier, 1, "publisher", rollback=True)
-    saved = KnowledgeAgentStore(settings.user_database_path).inventory()[0]
+    saved = knowledge_store(settings).inventory()[0]
     assert saved["published"]["revision"] == 1
     assert saved["latest"]["revision"] == 2
     assert store.history(identifier)["events"][0]["action"] == "rolled_back"
@@ -153,7 +156,7 @@ def test_rollback_and_history_preserve_reviewed_versions(settings, definition):
 
 
 def test_context_size_is_bounded_at_publication(settings, definition):
-    store = KnowledgeAgentStore(settings.user_database_path)
+    store = knowledge_store(settings)
     large = definition.model_copy(update={"knowledge": "Approved reference. " * 800})
     first = reviewed(store, large)
     second = reviewed(store, large)
@@ -171,7 +174,7 @@ async def test_published_knowledge_reaches_selected_provider_instructions(
     class Stories(BaseModel):
         summary: str
 
-    store = KnowledgeAgentStore(settings.user_database_path)
+    store = knowledge_store(settings)
     identifier = reviewed(store, definition)
     store.publish(identifier, 1, "publisher")
     captured = []
@@ -199,7 +202,7 @@ def test_test_case_context_respects_explicit_profile(settings, definition):
     from app.schemas.models import GenerateRequest
 
     definition = definition.model_copy(update={"stages": ["test_cases"]})
-    store = KnowledgeAgentStore(settings.user_database_path)
+    store = knowledge_store(settings)
     identifier = reviewed(store, definition)
     store.publish(identifier, 1, "publisher")
     request = GenerateRequest(
@@ -233,3 +236,58 @@ def test_import_strips_publication_metadata_and_rejects_overrides(definition):
         import_definition(exported | {"schema_version": 99})
     with pytest.raises(KnowledgeAgentError, match="model"):
         import_definition(definition.model_dump() | {"model": "account-default"})
+
+
+def test_file_retrieval_reloads_only_current_publications(tmp_path, definition):
+    config = Settings(
+        _env_file=None,
+        runtime_config_path=None,
+        user_secrets_enabled=False,
+        user_database_path=tmp_path / "users.db",
+        agent_profile=definition.profile,
+        persistence_root=tmp_path,
+        knowledge_directory=Path("knowledge"),
+    )
+    repository = knowledge_store(config)
+    identifier = reviewed(repository, definition)
+    assert not published_context(config, "stories", "keyboard")
+    repository.publish(identifier, 1, "publisher")
+    assert definition.knowledge in published_context(config, "stories", "keyboard")
+    assert not published_context(config, "stories", "arrears")
+    assert not published_reference_sources(config, "stories", "arrears")
+    assert not published_context(config, "automation", "keyboard")
+    repository.withdraw(identifier, 1, "publisher")
+    assert not published_context(config, "stories", "keyboard")
+    assert (tmp_path / "knowledge/registry.json").is_file()
+    assert not (tmp_path / "knowledge_agents.db").exists()
+
+
+def test_file_registry_preserves_previous_version_on_failed_replace(
+    tmp_path, definition, monkeypatch
+):
+    from app.repositories.file_knowledge import FileKnowledgeStore
+
+    repository = FileKnowledgeStore(tmp_path)
+    original = repository.draft(definition, "author")
+
+    def fail_replace(*args):
+        raise OSError("disk failure")
+
+    monkeypatch.setattr("app.repositories.file_knowledge.os.replace", fail_replace)
+    with pytest.raises(OSError, match="disk failure"):
+        repository.draft(definition, "author", original["id"], 1)
+    assert repository.inventory() == [original]
+
+
+def test_concurrent_file_drafts_preserve_all_updates(tmp_path, definition):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.repositories.file_knowledge import FileKnowledgeStore
+
+    def write(index):
+        return FileKnowledgeStore(tmp_path).draft(definition, str(index))["id"]
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        ids = set(executor.map(write, range(8)))
+    assert len(ids) == 8
+    assert {item["id"] for item in FileKnowledgeStore(tmp_path).inventory()} == ids

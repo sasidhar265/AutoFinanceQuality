@@ -77,7 +77,7 @@ def system_prompt(
     configuration = (settings or get_settings()).model_copy(update={"agent_profile": profile})
     return with_runtime_guardrails(
         generation_agent_instructions(request.generation_target.value, profile, configuration)
-        + published_context(configuration, "test_cases")
+        + published_context(configuration, "test_cases", request.description)
     )
 
 

@@ -399,3 +399,20 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+#ka-learn-form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#ka-learn-case {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+#ka-learn-button[hidden] {
+  display: none;
+}

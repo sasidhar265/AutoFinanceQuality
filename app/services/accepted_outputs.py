@@ -29,7 +29,8 @@ class AcceptanceError(ValueError):
 
 
 class AcceptedOutputService:
-    def __init__(self, output_directory: Path) -> None:
+    def __init__(self, output_directory: Path, profile: str | None = None) -> None:
+        self.profile = profile
         self.output_directory = output_directory
         self.converter = ContextConverterAgent()
 
@@ -97,7 +98,10 @@ class AcceptedOutputService:
             )
 
         suite_hash = hashlib.sha256(request.suite.model_dump_json().encode("utf-8")).hexdigest()
+        snapshot = selected_suite.model_dump_json(indent=2).encode()
         receipt = AcceptanceReceipt(
+            agent_profile=self.profile,
+            selected_suite_sha256=hashlib.sha256(snapshot).hexdigest(),
             accepted_at=timestamp.isoformat(),
             accepted_by=request.accepted_by.strip(),
             suite_hash=suite_hash,
@@ -110,7 +114,7 @@ class AcceptedOutputService:
             f"{stem}-suite.json",
             "suite",
             len(selected),
-            selected_suite.model_dump_json(indent=2).encode(),
+            snapshot,
         )
         if context:
             self._store(

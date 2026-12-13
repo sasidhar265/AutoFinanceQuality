@@ -157,7 +157,11 @@ class BusinessAnalystAgent:
         self.runner = ArtifactGenerationRunner(settings)
 
     def knowledge(
-        self, *, include_guide_units: bool = False, stage: str = "business_analysis"
+        self,
+        *,
+        include_guide_units: bool = False,
+        stage: str = "business_analysis",
+        query: str = "",
     ) -> tuple[list[dict[str, str]], str, list[str]]:
         sources: list[dict[str, str]] = []
         limitations = []
@@ -253,7 +257,7 @@ class BusinessAnalystAgent:
             )
         from app.services.knowledge_agents import published_reference_sources
 
-        sources.extend(published_reference_sources(self.settings, stage))
+        sources.extend(published_reference_sources(self.settings, stage, query))
         if not any(s["authority"] == "approved_business_source" for s in sources):
             limitations.append(
                 "No effective approved business sources are available; "
@@ -268,7 +272,9 @@ class BusinessAnalystAgent:
     def review_knowledge(
         self, request: GenerateRequest
     ) -> tuple[list[dict[str, str]], str, list[str], DomainScope]:
-        available, _, limitations = self.knowledge(include_guide_units=True)
+        available, _, limitations = self.knowledge(
+            include_guide_units=True, query=request.description
+        )
         guide = [source for source in available if source["id"].startswith("UK-AUTO-FINANCE:")]
         if self.settings.agent_profile == "auto-finance-quotation":
             selected, scope = scope_guide_sources(request, guide)
@@ -445,6 +451,7 @@ class BusinessAnalystAgent:
                 "BA review timed out.",
                 "No BA review returned.",
                 "Invalid BA review returned.",
+                knowledge_query=request.description,
             ),
             instructions=load_agent_instructions("business-analyst")
             + "\n\n"

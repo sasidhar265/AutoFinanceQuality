@@ -28,7 +28,7 @@
       href="/static/styles/control-alignment.css?v=20261112-screen-alignment"
     />
     <link rel="stylesheet" href="/static/styles/role-access.css?v=20261009-roles" />
-    <link rel="stylesheet" href="/static/styles/knowledge-agents.css?v=20261110-comparison" />
+    <link rel="stylesheet" href="/static/styles/knowledge-agents.css?v=20261213-learning" />
     <link rel="stylesheet" href="/static/styles/appearance.css?v=20261110-branding-init" />
     <link rel="stylesheet" href="/static/styles/ui-spacing.css?v=20261112-screen-alignment" />
     <link rel="stylesheet" href="/static/styles/brand.css?v=20261110-brand-alignment" />
@@ -218,6 +218,9 @@
               /><button class="button" id="ka-import-button" type="button" disabled>
                 Import JSON
               </button>
+              <button class="button" id="ka-learn-button" type="button" hidden>
+                Learn from accepted tests
+              </button>
               <button class="button primary" id="new-knowledge-agent" type="button" disabled>
                 ＋ Add knowledge
               </button>
@@ -250,6 +253,29 @@
           <p id="ka-status" role="status">Loading knowledge information…</p>
           <div id="ka-list" aria-busy="true"></div>
         </article>
+        <dialog class="ka-dialog" id="ka-learn" aria-labelledby="ka-learn-title">
+          <header class="ka-dialog-heading">
+            <h2 id="ka-learn-title">Learn from accepted tests</h2>
+            <button class="button" type="button" data-close="ka-learn" aria-label="Close">✕</button>
+          </header>
+          <form id="ka-learn-form">
+            <p>Choose a case to prepare a reusable example. Only published references reach generation.</p>
+            <label>Accepted test case<select id="ka-learn-case" required></select></label>
+            <label class="ka-checkbox"><input id="ka-learn-data" type="checkbox" />
+              Include the case’s test data for review</label>
+            <label>Optional automation examples
+              <input id="ka-learn-files" type="file" multiple accept=".cs,.json" disabled />
+              <small>For automation cases, choose bindings, services, request builders or JSON
+              fixtures from an extracted pack. Attached examples are scoped to automation only.
+              Check the contents before saving. The final reference can contain up to 16,000 characters.</small>
+            </label>
+            <p id="ka-learn-status" role="status"></p>
+            <div class="ka-dialog-actions">
+              <button type="submit" class="button primary" id="ka-learn-next" disabled>Preview draft</button>
+              <button type="button" class="button" data-close="ka-learn">Cancel</button>
+            </div>
+          </form>
+        </dialog>
         <dialog class="ka-dialog" id="ka-editor" aria-labelledby="ka-editor-title">
           <header class="ka-dialog-heading">
             <div>
@@ -395,7 +421,7 @@
     <script src="/static/scripts/workspace-profile.js?v=20261010-simplified" defer></script>
     <script src="/static/scripts/auth.js?v=20261126-signout" defer></script>
     <script
-      src="/static/scripts/knowledge-agents.js?v=20261110-knowledge-information"
+      src="/static/scripts/knowledge-agents.js?v=20261213-learning"
       defer
     ></script>
     <script src="/static/scripts/workflow-navigation.js?v=20261013-sidebar-only" defer></script>

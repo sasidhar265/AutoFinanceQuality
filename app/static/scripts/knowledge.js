@@ -49,7 +49,7 @@ const loadKnowledge = async () => {
   document.querySelector("#memory-status").textContent = data.enabled ? "Enabled" : "Disabled";
   const stages = data.workflow_counts;
   document.querySelector("#reuse-status").textContent = !data.enabled
-    ? "AI knowledge reuse is disabled. Explicitly approved files remain available below; this setting does not hide your saved approvals."
+    ? "The automatic suite cache is disabled. Approved files remain available below. Separately published references are managed in Manage knowledge."
     : stages
       ? `${data.suite_count} validated test suites · ${stages.stories} story batches · ${stages.scenarios} scenario batches stored. ${data.suite_count === 0 ? "No complete test suites are saved yet; saved workflow stages can still be reused." : "Matching requests can reuse saved knowledge."}`
       : "Workflow-stage counts are unavailable from this server version. The suite count does not include saved stories or scenarios.";

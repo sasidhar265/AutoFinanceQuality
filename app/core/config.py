@@ -118,6 +118,8 @@ class Settings(BaseSettings):
     organizational_memory_enabled: bool = False
     organizational_memory_encryption_key: SecretStr = SecretStr("")
     organizational_memory_retention_days: int = Field(default=30, ge=1, le=365)
+    knowledge_directory: Path | None = None
+    knowledge_semantic_enabled: bool = False
     organizational_memory_path: Path = Path(".agent-memory/test_suites.db")
     accepted_output_directory: Path = Path("output")
     jira_base_url: str = ""
@@ -229,6 +231,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def resolve_storage_paths(self) -> "Settings":
+        if self.knowledge_semantic_enabled and self.knowledge_directory is None:
+            raise ValueError("KNOWLEDGE_SEMANTIC_ENABLED requires KNOWLEDGE_DIRECTORY")
         root = self.persistence_root
         if root is None:
             return self
@@ -236,6 +240,7 @@ class Settings(BaseSettings):
             raise ValueError("PERSISTENCE_ROOT must be an absolute local directory")
         for name in (
             "user_database_path",
+            "knowledge_directory",
             "organizational_memory_path",
             "accepted_output_directory",
             "log_file_path",

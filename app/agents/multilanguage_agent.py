@@ -218,6 +218,11 @@ class MultiLanguageAgent:
             timeout_error="Automation pack generation timed out.",
             empty_error="No automation files returned.",
             invalid_error="Invalid automation pack.",
+            knowledge_query="\n".join(
+                case.title
+                for case in request.suite.test_cases
+                if case.execution_mode == ExecutionMode.AUTOMATION and case.gherkin
+            ),
         )
         return await ArtifactGenerationRunner(self.settings).generate_structured(
             definition,
