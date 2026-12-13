@@ -176,9 +176,15 @@
     $("ka-learn").showModal();
     try {
       acceptedCases = await api("/api/admin/knowledge-agents/accepted-cases");
-      caseSelect.replaceChildren(...acceptedCases.map((item) =>
-        new Option(`${item.accepted_at.slice(0, 10)} · ${item.feature} · ${item.case_id} · ${item.title}`, item.reference),
-      ));
+      caseSelect.replaceChildren(
+        ...acceptedCases.map(
+          (item) =>
+            new Option(
+              `${item.accepted_at.slice(0, 10)} · ${item.feature} · ${item.case_id} · ${item.title}`,
+              item.reference,
+            ),
+        ),
+      );
       caseChanged();
       if (!acceptedCases.length)
         $("ka-learn-status").textContent =
@@ -217,9 +223,10 @@
       $("ka-editor-status").textContent =
         "Remove secrets and personal data. Saving creates a draft only. Review and publish to enable reuse.";
     } catch (error) {
-      $("ka-learn-status").textContent = error instanceof SyntaxError
-        ? "Check the selected JSON file for invalid syntax."
-        : error.message;
+      $("ka-learn-status").textContent =
+        error instanceof SyntaxError
+          ? "Check the selected JSON file for invalid syntax."
+          : error.message;
     } finally {
       busy = false;
       $("ka-learn-next").disabled = false;
@@ -282,7 +289,9 @@
       if (matches.length) {
         const list = node("ul");
         for (const match of matches) {
-          list.append(node("li", `${match.name} · ${match.source_id} · similarity ${match.similarity}`));
+          list.append(
+            node("li", `${match.name} · ${match.source_id} · similarity ${match.similarity}`),
+          );
         }
         status.after(list);
       }
@@ -465,7 +474,8 @@
       ),
     );
     if (definition.knowledge.length > 16000) {
-      $("ka-editor-status").textContent = "Shorten the reference to 16,000 characters before saving.";
+      $("ka-editor-status").textContent =
+        "Shorten the reference to 16,000 characters before saving.";
       return;
     }
     definition.stages = data.getAll("stages");

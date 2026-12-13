@@ -165,7 +165,9 @@
   const syncAutomation = () => {
     const generated = window.generatedWebsiteFramework;
     const playwright =
-      !generated && !window.generatedSuitePack && document.getElementById("automation-language").value.startsWith("playwright-");
+      !generated &&
+      !window.generatedSuitePack &&
+      document.getElementById("automation-language").value.startsWith("playwright-");
     const available = !document.getElementById("results").classList.contains("hidden");
     const scriptsOnly = document.body.dataset.role === "non_functional_tester";
     document.getElementById("automation-workspace-status").textContent = scriptsOnly
